@@ -5,11 +5,16 @@ import Script from 'next/script'
 
 import { ThemeProvider } from './ThemeContext'
 
-const inter = Inter({ subsets: ['latin'] })
+const inter = Inter({
+  subsets: ['latin', 'vietnamese'],
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
+  variable: '--font-inter',
+})
 
 export const metadata: Metadata = {
-  title: 'Dzota - Hệ Thống Thi Trắc Nghiệm',
-  description: 'Hệ thống thi trắc nghiệm và quản lý ngân hàng môn học Dzota',
+  title: 'Dzota — Hệ Thống Học Tập & Khảo Thí Thông Minh',
+  description: 'Hệ thống thi trắc nghiệm, quản lý ngân hàng đề thi, Dược lý lâm sàng và mô phỏng chạy trạm OSCE Dzota',
   icons: {
     icon: '/logo-dzota.png',
     shortcut: '/logo-dzota.png',
@@ -17,8 +22,8 @@ export const metadata: Metadata = {
   },
   manifest: '/manifest.json',
   openGraph: {
-    title: 'Dzota - Thư Viện Đề Thi & Trắc Nghiệm',
-    description: 'Hệ thống thi trắc nghiệm trực quan, hiện đại Dzota. Bấm để bắt đầu làm bài.',
+    title: 'Dzota — Thư Viện Đề Thi & Trắc Nghiệm',
+    description: 'Hệ thống thi trắc nghiệm trực quan, tinh gọn và chính xác Dzota. Bấm để bắt đầu làm bài.',
     url: 'https://dzota.edu.vn',
     siteName: 'Dzota Quiz',
     images: [
@@ -34,8 +39,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Dzota - Hệ Thống Thi Trắc Nghiệm',
-    description: 'Hệ thống thi trắc nghiệm trực quan, hiện đại Dzota',
+    title: 'Dzota — Hệ Thống Thi Trắc Nghiệm',
+    description: 'Hệ thống thi trắc nghiệm trực quan, tinh gọn và chính xác Dzota',
     images: ['https://i.ibb.co/YBCrhtwk/logo-dzota.png'],
   },
 }
@@ -46,7 +51,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="vi" suppressHydrationWarning>
+    <html lang="vi" className={inter.variable} suppressHydrationWarning>
       <head>
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossOrigin="anonymous" />
         <script
@@ -54,17 +59,19 @@ export default function RootLayout({
             __html: `
               try {
                 const saved = localStorage.getItem('dzota_theme');
-                if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                if (saved === 'dark') {
                   document.documentElement.classList.add('dark');
+                  document.documentElement.setAttribute('data-theme', 'dark');
                 } else {
                   document.documentElement.classList.remove('dark');
+                  document.documentElement.setAttribute('data-theme', 'light');
                 }
               } catch (e) {}
             `,
           }}
         />
       </head>
-      <body className={`${inter.className} transition-colors duration-200`}>
+      <body className={`${inter.className} antialiased transition-colors duration-200`}>
         <ThemeProvider>
           {children}
         </ThemeProvider>

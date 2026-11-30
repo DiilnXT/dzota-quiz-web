@@ -4,27 +4,16 @@ import React, { useState } from 'react'
 import Link from 'next/link'
 import {
   FileText,
-  Sparkles,
   Award,
   BarChart3,
   Clock,
-  ArrowRight,
-  Flame,
-  CheckCircle2,
   AlertTriangle,
   RotateCcw,
   BookOpen,
-  Brain,
-  ExternalLink,
-  Target,
-  Zap,
-  TrendingUp,
-  Sun,
-  Sunset,
-  Moon,
+  Activity,
   Bell,
   Key,
-  RefreshCw
+  RefreshCw,
 } from 'lucide-react'
 
 export interface ModernStudentDashboardProps {
@@ -55,71 +44,67 @@ export default function ModernStudentDashboard({
   onRefresh,
   onOpenChangePass,
   onSwitchTab,
-  formatTimeAgo
+  formatTimeAgo,
 }: ModernStudentDashboardProps) {
   const [filterScore, setFilterScore] = useState<'all' | 'high' | 'low'>('all')
 
   const safeHistory = Array.isArray(history) ? history : []
   const totalTests = safeHistory.length
-  const avgScore = totalTests > 0
-    ? (safeHistory.reduce((acc, cur) => acc + (cur.score || 0), 0) / totalTests).toFixed(1)
-    : '0.0'
-  const highestScore = totalTests > 0
-    ? Math.max(...safeHistory.map(h => h.score || 0)).toFixed(1)
-    : '0.0'
-  
+  const avgScore =
+    totalTests > 0
+      ? (safeHistory.reduce((acc, cur) => acc + (cur.score || 0), 0) / totalTests).toFixed(1)
+      : '0.0'
+  const highestScore =
+    totalTests > 0
+      ? Math.max(...safeHistory.map((h) => h.score || 0)).toFixed(1)
+      : '0.0'
+
   const totalCorrect = safeHistory.reduce((acc, cur) => acc + (cur.correctCount || 0), 0)
   const totalAnswered = safeHistory.reduce((acc, cur) => acc + (cur.totalCount || 0), 0)
   const accuracyRate = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0
 
-  // Filter history
-  const filteredHistory = safeHistory.filter(item => {
+  const filteredHistory = safeHistory.filter((item) => {
     if (filterScore === 'high') return (item.score || 0) >= 8
     if (filterScore === 'low') return (item.score || 0) < 5
     return true
   })
 
-  // Greeting
   const hour = new Date().getHours()
-  const greetingText = hour < 12 ? 'Chào buổi sáng bạn học' : hour < 18 ? 'Chào buổi chiều học tốt' : 'Chào buổi tối ôn thi'
+  const greetingText = hour < 12 ? 'Chào buổi sáng' : hour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'
 
   return (
-    <div className="space-y-6 sm:space-y-8 animate-fadeIn">
-      {/* ─── 0. TOP USER PROFILE & ACTION BAR ─── */}
-      <div className="flex items-center justify-between gap-2 bg-[#0B0F19]/90 backdrop-blur-xl border border-slate-800/80 p-3 sm:px-6 sm:py-3.5 rounded-2xl sm:rounded-3xl shadow-xl">
-        <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-amber-500 via-orange-500 to-rose-500 p-0.5 shadow-md shadow-amber-500/20 shrink-0">
-            <div className="w-full h-full bg-[#0B0F19] rounded-[10px] sm:rounded-[14px] overflow-hidden flex items-center justify-center">
-              {session.avatar ? (
-                <img src={session.avatar} alt="Avatar" className="w-full h-full object-cover" />
-              ) : (
-                <img src="/logo-dzota.png" alt="Dzota" className="w-full h-full object-contain p-1" />
-              )}
-            </div>
+    <div className="space-y-6 animate-fadeIn max-w-6xl mx-auto">
+      {/* ─── 1. TOP STUDENT HEADER ─── */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div className="w-11 h-11 rounded-full bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1] overflow-hidden flex items-center justify-center shrink-0">
+            {session.avatar ? (
+              <img src={session.avatar} alt="Avatar" className="w-full h-full object-cover" />
+            ) : (
+              <img src="/logo-dzota.png" alt="Dzota" className="w-full h-full object-contain p-1.5" />
+            )}
           </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <span className="text-xs sm:text-base font-black text-white truncate">{session.name || session.username}</span>
-              <span className="hidden xs:inline-block text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">
-                Học Viên
-              </span>
-            </div>
-            <p className="text-[11px] sm:text-xs text-slate-400 truncate">{session.email || 'Học viên trực tuyến'}</p>
+          <div className="min-w-0">
+            <p className="text-[12px] font-medium text-[#6E6E73] dark:text-[#98989D]">
+              {greetingText} · Học viên Dzota
+            </p>
+            <h1 className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate leading-tight">
+              {session.name || session.username || 'Không gian ôn luyện'}
+            </h1>
           </div>
         </div>
 
-        {/* Action utility buttons */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0 flex-wrap">
           {onOpenNotif && (
             <button
               onClick={onOpenNotif}
-              className="relative p-2.5 sm:px-3 sm:py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 hover:text-white border border-slate-700/80 transition-all cursor-pointer text-xs font-bold flex items-center gap-1.5 shadow-sm"
+              className="relative px-3 py-2 rounded-xl bg-white dark:bg-[#1C1C1E] hover:bg-[#F2F2F7] dark:hover:bg-[#2C2C2E] text-[#1D1D1F] dark:text-[#F5F5F7] border border-black/[0.08] dark:border-white/[0.1] transition cursor-pointer text-[13px] font-medium flex items-center gap-1.5"
               title="Xem thông báo"
             >
-              <Bell className={`w-4 h-4 ${unreadCount > 0 ? 'text-indigo-400 animate-wiggle' : ''}`} />
+              <Bell className="w-4 h-4 text-[#6E6E73] dark:text-[#98989D]" />
               <span className="hidden sm:inline">Thông báo</span>
               {unreadCount > 0 && (
-                <span className="bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.2 rounded-full min-w-4 h-4 flex items-center justify-center">
+                <span className="bg-[#D93025] text-white text-[10px] font-semibold px-1.5 py-0.5 rounded-full min-w-[18px] text-center leading-none tabular-nums">
                   {unreadCount}
                 </span>
               )}
@@ -130,10 +115,10 @@ export default function ModernStudentDashboard({
             <button
               onClick={onRefresh}
               disabled={isLoading}
-              className="p-2.5 sm:px-3 sm:py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 hover:text-white border border-slate-700/80 transition-all cursor-pointer text-xs font-bold flex items-center gap-1.5 shadow-sm"
-              title="Làm mới dữ liệu từ máy chủ"
+              className="px-3 py-2 rounded-xl bg-white dark:bg-[#1C1C1E] hover:bg-[#F2F2F7] dark:hover:bg-[#2C2C2E] text-[#1D1D1F] dark:text-[#F5F5F7] border border-black/[0.08] dark:border-white/[0.1] transition cursor-pointer text-[13px] font-medium flex items-center gap-1.5"
+              title="Làm mới dữ liệu"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-indigo-400' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 text-[#6E6E73] dark:text-[#98989D] ${isLoading ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Làm mới</span>
             </button>
           )}
@@ -141,250 +126,244 @@ export default function ModernStudentDashboard({
           {onOpenChangePass && (
             <button
               onClick={onOpenChangePass}
-              className="p-2.5 sm:px-3 sm:py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 hover:text-white border border-slate-700/80 transition-all cursor-pointer text-xs font-bold flex items-center gap-1.5 shadow-sm"
-              title="Đổi mật khẩu tài khoản"
+              className="px-3 py-2 rounded-xl bg-white dark:bg-[#1C1C1E] hover:bg-[#F2F2F7] dark:hover:bg-[#2C2C2E] text-[#1D1D1F] dark:text-[#F5F5F7] border border-black/[0.08] dark:border-white/[0.1] transition cursor-pointer text-[13px] font-medium flex items-center gap-1.5"
+              title="Đổi mật khẩu"
             >
-              <Key className="w-3.5 h-3.5 text-amber-400" />
-              <span className="hidden sm:inline">Đổi Mật Khẩu</span>
+              <Key className="w-3.5 h-3.5 text-[#6E6E73] dark:text-[#98989D]" />
+              <span className="hidden sm:inline">Mật khẩu</span>
             </button>
           )}
         </div>
       </div>
 
-      {/* ─── 1. STUDENT HERO INTELLIGENCE BANNER ─── */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0B0F19] via-[#0F172A] to-[#1E1B4B] border border-indigo-500/30 p-6 sm:p-8 lg:p-10 shadow-2xl">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-1/3 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
+      {/* ─── 2. CALM PERFORMANCE OVERVIEW CARD ─── */}
+      <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.07] dark:border-white/[0.08] rounded-[20px] p-6 sm:p-7 shadow-[0_1px_2px_rgba(0,0,0,0.03),0_8px_24px_-10px_rgba(0,0,0,0.05)] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="space-y-3 max-w-xl">
+          <h2 className="text-[20px] sm:text-[22px] font-semibold tracking-[-0.02em] text-[#1D1D1F] dark:text-[#F5F5F7] leading-snug">
+            Ôn luyện & đánh giá năng lực
+          </h2>
+          <p className="text-[13.5px] text-[#6E6E73] dark:text-[#98989D] leading-relaxed">
+            Theo dõi kết quả bài thi trắc nghiệm, củng cố lỗi sai trọng tâm và thực hành chạy trạm giải phẫu OSCE.
+          </p>
 
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black tracking-wide bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">
-                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                <span>{greetingText}, {session.name || session.username}!</span>
-              </span>
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <button
+              onClick={() => onSwitchTab('study')}
+              className="px-4 py-2 rounded-full bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] text-white font-medium text-[13px] flex items-center gap-1.5 transition active:scale-[0.98] cursor-pointer"
+            >
+              <BookOpen className="w-4 h-4" />
+              <span>Vào đề thi được giao</span>
+            </button>
 
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-rose-500/10 text-rose-300 border border-rose-500/30">
-                <Flame className="w-3.5 h-3.5 text-rose-400 fill-current animate-pulse" />
-                <span>Chuỗi Học Tập: Đang Tích Cực 🔥</span>
-              </span>
-            </div>
+            <Link
+              href="/dynex"
+              target="_blank"
+              className="px-4 py-2 rounded-full bg-[#F5F5F7] dark:bg-[#2C2C2E] hover:bg-[#E8E8ED] dark:hover:bg-[#3A3A3C] text-[#1D1D1F] dark:text-[#F5F5F7] font-medium text-[13px] flex items-center gap-1.5 transition no-underline"
+            >
+              <Activity className="w-4 h-4 text-[#1E8E3E] dark:text-[#30D158]" />
+              <span>OSCE Giải phẫu</span>
+            </Link>
 
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight leading-snug">
-              Không Gian Ôn Luyện & Đánh Giá Năng Lực
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-300 font-medium leading-relaxed">
-              Theo dõi kết quả làm bài thi trắc nghiệm, phân tích tỷ lệ câu đúng và ôn tập sơ đồ giải phẫu Y khoa chạy trạm DYNEX.
-            </p>
+            <button
+              onClick={() => onSwitchTab('mistakes')}
+              className="px-4 py-2 rounded-full bg-[#F5F5F7] dark:bg-[#2C2C2E] hover:bg-[#E8E8ED] dark:hover:bg-[#3A3A3C] text-[#1D1D1F] dark:text-[#F5F5F7] font-medium text-[13px] flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <AlertTriangle className="w-4 h-4 text-[#C97A00] dark:text-[#FF9F0A]" />
+              <span>Sổ câu sai</span>
+            </button>
+          </div>
+        </div>
 
-            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 pt-2">
-              <button
-                onClick={() => onSwitchTab('study')}
-                className="col-span-2 sm:col-span-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-black text-xs sm:text-sm shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer"
-              >
-                <BookOpen className="w-4 h-4 shrink-0" />
-                <span>Vào Đề Thi Được Cấp Phép</span>
-              </button>
-
-              <Link
-                href="/dynex"
-                target="_blank"
-                className="px-3 sm:px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-black text-xs sm:text-sm shadow-lg shadow-rose-600/30 flex items-center justify-center gap-1.5 transition-all active:scale-95 no-underline cursor-pointer"
-              >
-                <Brain className="w-4 h-4 text-cyan-200 shrink-0" />
-                <span className="truncate">OSCE Giải Phẫu</span>
-              </Link>
-
-              <button
-                onClick={() => onSwitchTab('mistakes')}
-                className="px-3 sm:px-4 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
-              >
-                <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
-                <span className="truncate">Sổ Câu Sai</span>
-              </button>
-            </div>
+        {/* Performance Summary Pill */}
+        <div className="bg-[#F5F5F7] dark:bg-[#2C2C2E]/70 border border-black/[0.06] dark:border-white/[0.07] rounded-2xl p-5 shrink-0 w-full sm:w-auto sm:min-w-[260px]">
+          <div className="flex items-center justify-between pb-3 border-b border-black/[0.06] dark:border-white/[0.08]">
+            <span className="text-[12px] font-medium text-[#6E6E73] dark:text-[#98989D]">
+              Hiệu suất 3 ngày gần đây
+            </span>
+            <span className="text-[12px] font-semibold text-[#1E8E3E] dark:text-[#30D158] tabular-nums">
+              {accuracyRate}% đúng
+            </span>
           </div>
 
-          {/* Quick Metrics Circle */}
-          <div className="bg-[#070b14]/90 border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl shrink-0 w-full sm:w-auto sm:min-w-[260px]">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-              <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">
-                Hiệu Suất 3 Ngày Gần Nhất
-              </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                {accuracyRate}% Chính Xác
-              </span>
+          <div className="grid grid-cols-2 gap-5 pt-4">
+            <div>
+              <span className="text-[11px] font-medium text-[#86868B] block">Điểm trung bình</span>
+              <div className="text-[26px] font-semibold tracking-[-0.03em] text-[#1D1D1F] dark:text-[#F5F5F7] tabular-nums mt-0.5 leading-none">
+                {avgScore}
+                <span className="text-[13px] text-[#86868B] font-normal">/10</span>
+              </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 pt-4">
-              <div>
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Điểm Trung Bình</span>
-                <div className="text-2xl sm:text-3xl font-black text-indigo-400 font-mono mt-0.5">
-                  {avgScore}
-                  <span className="text-xs text-slate-400 font-normal">/10</span>
-                </div>
-              </div>
-
-              <div>
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Điểm Cao Nhất</span>
-                <div className="text-2xl sm:text-3xl font-black text-emerald-400 font-mono mt-0.5">
-                  {highestScore}
-                  <span className="text-xs text-slate-400 font-normal">/10</span>
-                </div>
+            <div>
+              <span className="text-[11px] font-medium text-[#86868B] block">Điểm cao nhất</span>
+              <div className="text-[26px] font-semibold tracking-[-0.03em] text-[#1E8E3E] dark:text-[#30D158] tabular-nums mt-0.5 leading-none">
+                {highestScore}
+                <span className="text-[13px] text-[#86868B] font-normal">/10</span>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* ─── 2. BENTO METRICS FOR STUDENTS ─── */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-        <div className="rounded-3xl bg-[#111827] border border-slate-800 p-5 sm:p-6 shadow-xl flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center font-bold">
-            <FileText className="w-6 h-6" />
+      {/* ─── 3. THREE METRICS STRIP ─── */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="rounded-[20px] bg-white dark:bg-[#1C1C1E] border border-black/[0.07] dark:border-white/[0.08] p-5 flex items-center gap-4">
+          <div className="w-10 h-10 rounded-xl bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 text-[#0071E3] dark:text-[#0A84FF] flex items-center justify-center shrink-0">
+            <FileText className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-[11px] font-black text-slate-400 uppercase tracking-wider">Đề thi đã hoàn thành</p>
-            <p className="text-2xl sm:text-3xl font-black text-white font-mono mt-0.5">{totalTests} bài</p>
+            <p className="text-[12px] font-medium text-[#6E6E73] dark:text-[#98989D]">Đề thi đã hoàn thành</p>
+            <p className="text-[24px] font-semibold tracking-[-0.025em] text-[#1D1D1F] dark:text-[#F5F5F7] tabular-nums leading-tight mt-0.5">
+              {totalTests} bài
+            </p>
           </div>
         </div>
 
-        <div className="rounded-3xl bg-[#111827] border border-slate-800 p-5 sm:p-6 shadow-xl flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
-            <Award className="w-6 h-6" />
+        <div className="rounded-[20px] bg-white dark:bg-[#1C1C1E] border border-black/[0.07] dark:border-white/[0.08] p-5 flex items-center gap-4">
+          <div className="w-10 h-10 rounded-xl bg-[#1E8E3E]/10 dark:bg-[#30D158]/15 text-[#1E8E3E] dark:text-[#30D158] flex items-center justify-center shrink-0">
+            <Award className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-[11px] font-black text-slate-400 uppercase tracking-wider">Số câu trả lời đúng</p>
-            <p className="text-2xl sm:text-3xl font-black text-emerald-400 font-mono mt-0.5">{totalCorrect}/{totalAnswered}</p>
+            <p className="text-[12px] font-medium text-[#6E6E73] dark:text-[#98989D]">Số câu trả lời đúng</p>
+            <p className="text-[24px] font-semibold tracking-[-0.025em] text-[#1D1D1F] dark:text-[#F5F5F7] tabular-nums leading-tight mt-0.5">
+              {totalCorrect}/{totalAnswered}
+            </p>
           </div>
         </div>
 
-        <div className="rounded-3xl bg-[#111827] border border-slate-800 p-5 sm:p-6 shadow-xl flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold">
-            <BarChart3 className="w-6 h-6" />
+        <div className="rounded-[20px] bg-white dark:bg-[#1C1C1E] border border-black/[0.07] dark:border-white/[0.08] p-5 flex items-center gap-4">
+          <div className="w-10 h-10 rounded-xl bg-black/[0.05] dark:bg-white/[0.08] text-[#1D1D1F] dark:text-[#F5F5F7] flex items-center justify-center shrink-0">
+            <BarChart3 className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-[11px] font-black text-slate-400 uppercase tracking-wider">Độ chính xác tổng quan</p>
-            <p className="text-2xl sm:text-3xl font-black text-indigo-400 font-mono mt-0.5">{accuracyRate}%</p>
+            <p className="text-[12px] font-medium text-[#6E6E73] dark:text-[#98989D]">Độ chính xác tổng quan</p>
+            <p className="text-[24px] font-semibold tracking-[-0.025em] text-[#0071E3] dark:text-[#0A84FF] tabular-nums leading-tight mt-0.5">
+              {accuracyRate}%
+            </p>
           </div>
         </div>
       </div>
 
-      {/* ─── 3. DETAILED TEST HISTORY TABLE ─── */}
-      <div className="rounded-3xl bg-[#111827] border border-slate-800 p-6 sm:p-7 shadow-2xl space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+      {/* ─── 4. RECENT TEST HISTORY ─── */}
+      <div className="rounded-[20px] bg-white dark:bg-[#1C1C1E] border border-black/[0.07] dark:border-white/[0.08] p-5 sm:p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-black/[0.06] dark:border-white/[0.08]">
           <div>
-            <h2 className="text-lg font-black text-white tracking-tight flex items-center gap-2">
-              <Clock className="w-5 h-5 text-indigo-400" />
-              <span>Lịch Sử Bài Thi Gần Đây</span>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-mono font-bold">
-                Lưu trong 3 ngày
+            <div className="flex items-center gap-2">
+              <Clock className="w-4 h-4 text-[#0071E3] dark:text-[#0A84FF]" />
+              <h2 className="text-[17px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] tracking-[-0.015em]">
+                Lịch sử bài thi gần đây
+              </h2>
+              <span className="text-[11.5px] px-2 py-0.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#6E6E73] dark:text-[#98989D] font-medium">
+                Lưu 3 ngày
               </span>
-            </h2>
-            <p className="text-xs text-slate-400 mt-1">
-              Hệ thống tự động dọn dẹp dữ liệu cũ sau 3 ngày để tối ưu dung lượng và bộ nhớ máy chủ.
+            </div>
+            <p className="text-[12.5px] text-[#6E6E73] dark:text-[#98989D] mt-1">
+              Dữ liệu lượt thi được tự động dọn gọn sau 3 ngày để tối ưu tốc độ hệ thống.
             </p>
           </div>
 
-          <div className="flex items-center gap-1 bg-[#070b14] p-1 rounded-xl border border-slate-800 shrink-0">
+          <div className="dz-segmented flex items-center shrink-0">
             <button
               onClick={() => setFilterScore('all')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                filterScore === 'all' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
+              className={`dz-segmented-item px-3 py-1.5 text-[12px] font-medium cursor-pointer ${
+                filterScore === 'all' ? 'dz-segmented-item-active' : 'text-[#6E6E73] dark:text-[#98989D]'
               }`}
             >
               Tất cả ({totalTests})
             </button>
             <button
               onClick={() => setFilterScore('high')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                filterScore === 'high' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
+              className={`dz-segmented-item px-3 py-1.5 text-[12px] font-medium cursor-pointer ${
+                filterScore === 'high' ? 'dz-segmented-item-active' : 'text-[#6E6E73] dark:text-[#98989D]'
               }`}
             >
-              Điểm giỏi (&gt;= 8.0)
+              ≥ 8.0
             </button>
             <button
               onClick={() => setFilterScore('low')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                filterScore === 'low' ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
+              className={`dz-segmented-item px-3 py-1.5 text-[12px] font-medium cursor-pointer ${
+                filterScore === 'low' ? 'dz-segmented-item-active' : 'text-[#6E6E73] dark:text-[#98989D]'
               }`}
             >
-              Cần ôn lại (&lt; 5.0)
+              &lt; 5.0
             </button>
           </div>
         </div>
 
         {filteredHistory.length === 0 ? (
-          <div className="p-12 text-center bg-[#070b14] border border-slate-800/80 rounded-2xl space-y-3">
-            <div className="w-14 h-14 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center mx-auto">
-              <FileText className="w-7 h-7" />
+          <div className="p-10 text-center bg-[#F5F5F7] dark:bg-[#2C2C2E]/40 rounded-2xl space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-white dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.08] text-[#86868B] flex items-center justify-center mx-auto">
+              <FileText className="w-6 h-6" />
             </div>
-            <h4 className="text-base font-bold text-white">Chưa có bài thi nào được ghi nhận</h4>
-            <p className="text-xs text-slate-400 max-w-sm mx-auto">
-              Hãy chọn một đề thi trong góc học tập và bắt đầu làm bài để ghi nhận điểm số!
+            <h4 className="text-[15px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+              Chưa có bài thi nào được ghi nhận
+            </h4>
+            <p className="text-[13px] text-[#6E6E73] dark:text-[#98989D] max-w-sm mx-auto">
+              Hãy chọn một đề thi trong góc học tập để bắt đầu làm bài và theo dõi tiến độ.
             </p>
-            <div className="pt-2">
+            <div className="pt-1">
               <button
                 onClick={() => onSwitchTab('study')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-md cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] text-white font-medium text-[13px] cursor-pointer"
               >
                 <BookOpen className="w-4 h-4" />
-                <span>Xem Đề Thi Được Giao</span>
+                <span>Xem đề thi được giao</span>
               </button>
             </div>
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-slate-800">
-            <table className="w-full text-left text-xs sm:text-sm">
-              <thead className="bg-[#070b14] text-slate-400 font-black uppercase text-[11px] border-b border-slate-800">
+          <div className="overflow-x-auto rounded-2xl border border-black/[0.07] dark:border-white/[0.08]">
+            <table className="w-full text-left text-[13px]">
+              <thead className="bg-[#F5F5F7] dark:bg-[#2C2C2E]/70 text-[#6E6E73] dark:text-[#98989D] font-medium text-[12px] border-b border-black/[0.06] dark:border-white/[0.08]">
                 <tr>
-                  <th className="py-3 px-4">Tên Bài Thi</th>
-                  <th className="py-3 px-3 text-center">Điểm Số</th>
-                  <th className="py-3 px-3 text-center">Số Câu Đúng</th>
-                  <th className="py-3 px-3 text-center">Thời Gian Làm</th>
-                  <th className="py-3 px-3 text-right">Thời Điểm Nộp</th>
-                  <th className="py-3 px-4 text-right">Thao Tác</th>
+                  <th className="py-3 px-4">Tên bài thi</th>
+                  <th className="py-3 px-3 text-center">Điểm số</th>
+                  <th className="py-3 px-3 text-center">Số câu đúng</th>
+                  <th className="py-3 px-3 text-center">Thời gian</th>
+                  <th className="py-3 px-3 text-right">Nộp lúc</th>
+                  <th className="py-3 px-4 text-right">Thao tác</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/80 bg-[#070b14]/50">
-                {filteredHistory.map(item => {
-                  const scoreColor = item.score >= 8
-                    ? 'text-emerald-400 bg-emerald-950/60 border-emerald-500/40'
-                    : item.score >= 5
-                    ? 'text-amber-400 bg-amber-950/60 border-amber-500/40'
-                    : 'text-rose-400 bg-rose-950/60 border-rose-500/40'
+              <tbody className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
+                {filteredHistory.map((item) => {
+                  const scoreColor =
+                    item.score >= 8
+                      ? 'text-[#1E8E3E] dark:text-[#30D158] bg-[#1E8E3E]/10 dark:bg-[#30D158]/16'
+                      : item.score >= 5
+                      ? 'text-[#C97A00] dark:text-[#FF9F0A] bg-[#C97A00]/10 dark:bg-[#FF9F0A]/16'
+                      : 'text-[#D93025] dark:text-[#FF453A] bg-[#D93025]/10 dark:bg-[#FF453A]/16'
 
                   return (
-                    <tr key={item.id} className="hover:bg-slate-800/40 transition-colors">
-                      <td className="py-3 px-4 font-bold text-white max-w-xs truncate">
+                    <tr key={item.id} className="hover:bg-[#F5F5F7]/70 dark:hover:bg-white/[0.03] transition-colors">
+                      <td className="py-3 px-4 font-medium text-[#1D1D1F] dark:text-[#F5F5F7] max-w-xs truncate">
                         <a
                           href={`/?id=${item.quizId}`}
-                          className="text-white hover:text-indigo-400 no-underline"
+                          className="text-inherit hover:text-[#0071E3] dark:hover:text-[#0A84FF] no-underline"
                         >
                           {item.quizTitle}
                         </a>
                       </td>
                       <td className="py-3 px-3 text-center">
-                        <span className={`inline-block px-2.5 py-0.5 rounded-full font-black font-mono text-xs border ${scoreColor}`}>
+                        <span className={`inline-block px-2.5 py-0.5 rounded-full font-semibold tabular-nums text-[12px] ${scoreColor}`}>
                           {item.score.toFixed(1)} / 10
                         </span>
                       </td>
-                      <td className="py-3 px-3 text-center font-mono font-bold text-slate-200">
+                      <td className="py-3 px-3 text-center font-medium text-[#1D1D1F] dark:text-[#F5F5F7] tabular-nums">
                         {item.correctCount} / {item.totalCount}
                       </td>
-                      <td className="py-3 px-3 text-center text-slate-400 font-mono">
+                      <td className="py-3 px-3 text-center text-[#6E6E73] dark:text-[#98989D] tabular-nums">
                         {Math.floor(item.timeSpent / 60)}p {item.timeSpent % 60}s
                       </td>
-                      <td className="py-3 px-3 text-right text-slate-400 text-xs">
+                      <td className="py-3 px-3 text-right text-[#86868B] text-[12px]">
                         {formatTimeAgo(item.createdAt)}
                       </td>
                       <td className="py-3 px-4 text-right">
                         <a
                           href={`/?id=${item.quizId}`}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-sm transition-all cursor-pointer no-underline"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0071E3]/10 dark:bg-[#0A84FF]/16 hover:bg-[#0071E3] hover:text-white text-[#0071E3] dark:text-[#0A84FF] font-medium text-[12px] transition no-underline"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
-                          <span>Làm Lại</span>
+                          <span>Làm lại</span>
                         </a>
                       </td>
                     </tr>

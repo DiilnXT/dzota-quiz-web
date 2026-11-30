@@ -1193,24 +1193,24 @@ export default function NotebookAppClient({ currentUser }: { currentUser?: any }
 
         {/* Nội dung chính: Danh sách sổ ghi chú */}
         <main className="flex-1 min-w-0 min-h-0 flex flex-col h-full overflow-hidden">
-          {/* Top Bar thư viện */}
-          <header className="h-14 sm:h-16 shrink-0 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
+          {/* Top Bar thư viện — Google NotebookLM × Apple Notes */}
+          <header className="h-14 sm:h-16 shrink-0 border-b border-black/[0.07] dark:border-white/[0.08] bg-white/85 dark:bg-[#1C1C1E]/88 backdrop-blur-xl px-3.5 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
             <div className="flex items-center gap-2 sm:gap-4 flex-1 max-w-xl min-w-0">
               <a
                 href="/dashboard"
-                className="md:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 transition shrink-0"
+                className="md:hidden p-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#1D1D1F] dark:text-[#F5F5F7] hover:bg-[#E5E5EA] transition shrink-0"
                 title="Về Dashboard Dzota"
               >
-                <Home size={18} />
+                <Home size={17} />
               </a>
               <div className="relative w-full min-w-0">
-                <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#86868B]" />
                 <input
                   type="text"
                   placeholder="Tìm sổ ghi chú..."
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm border-none outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-800 dark:text-slate-100"
+                  className="w-full pl-9 pr-3.5 py-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[13.5px] border border-transparent focus:bg-white dark:focus:bg-[#1C1C1E] focus:border-[#0071E3] focus:outline-none text-[#1D1D1F] dark:text-[#F5F5F7] placeholder:text-[#86868B] transition"
                 />
               </div>
             </div>
@@ -1218,43 +1218,43 @@ export default function NotebookAppClient({ currentUser }: { currentUser?: any }
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setShowCreateModal(true)}
-                className="px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-xs sm:text-sm rounded-2xl shadow-md shadow-blue-500/20 transition flex items-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95 shrink-0"
+                className="px-4 py-2 bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] text-white font-medium text-[13px] rounded-full transition flex items-center gap-1.5 cursor-pointer active:scale-[0.98] shrink-0"
               >
-                <Plus size={16} />
-                <span>+ Sổ Mới</span>
+                <Plus size={15} />
+                <span>Sổ mới</span>
               </button>
             </div>
           </header>
 
-          {/* Vùng danh sách Table / Card View phong cách Google NotebookLM */}
-          <div className="flex-1 min-h-0 p-3 sm:p-6 overflow-y-auto max-w-6xl mx-auto w-full space-y-4 sm:space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          {/* Vùng danh sách Table / Card View */}
+          <div className="flex-1 min-h-0 p-4 sm:p-6 overflow-y-auto max-w-6xl mx-auto w-full space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div>
-                <h2 className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                  Thư Viện Sổ Ghi Chú (Notebook Library)
+                <h2 className="text-[20px] sm:text-[24px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] tracking-[-0.025em]">
+                  Thư viện sổ ghi chú
                 </h2>
-                <p className="text-[11px] sm:text-sm text-slate-500 mt-0.5">
-                  {notebooks.length} sổ ghi chú • Tra cứu tài liệu thông minh & tự động tạo ngân hàng câu hỏi
+                <p className="text-[12.5px] sm:text-[13.5px] text-[#6E6E73] dark:text-[#98989D] mt-0.5 tabular-nums">
+                  {notebooks.length} sổ ghi chú · Nghiên cứu tài liệu và tạo bộ câu hỏi từ giáo trình
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="dz-segmented inline-flex items-center self-start sm:self-auto">
                 <button
                   onClick={() => setLibraryFilter('all')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  className={`dz-segmented-item px-3 py-1.5 text-[12.5px] font-medium cursor-pointer ${
                     libraryFilter === 'all'
-                      ? 'bg-white dark:bg-slate-800 text-blue-600 shadow-xs border border-slate-200 dark:border-slate-700'
-                      : 'text-slate-500'
+                      ? 'dz-segmented-item-active'
+                      : 'text-[#6E6E73] dark:text-[#98989D]'
                   }`}
                 >
                   Tất cả ({notebooks.length})
                 </button>
                 <button
                   onClick={() => setLibraryFilter('favorites')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  className={`dz-segmented-item px-3 py-1.5 text-[12.5px] font-medium cursor-pointer ${
                     libraryFilter === 'favorites'
-                      ? 'bg-white dark:bg-slate-800 text-amber-600 shadow-xs border border-slate-200 dark:border-slate-700'
-                      : 'text-slate-500'
+                      ? 'dz-segmented-item-active'
+                      : 'text-[#6E6E73] dark:text-[#98989D]'
                   }`}
                 >
                   Yêu thích ({notebooks.filter(n => n.isFavorite).length})
@@ -1263,7 +1263,7 @@ export default function NotebookAppClient({ currentUser }: { currentUser?: any }
             </div>
 
             {/* Bảng sổ ghi chú */}
-            <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+            <div className="bg-white dark:bg-[#1C1C1E] rounded-[20px] border border-black/[0.07] dark:border-white/[0.08] shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
               {filteredNotebooks.length === 0 ? (
                 <div className="text-center py-20 px-4 space-y-3">
                   <div className="w-16 h-16 rounded-3xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 mx-auto flex items-center justify-center">

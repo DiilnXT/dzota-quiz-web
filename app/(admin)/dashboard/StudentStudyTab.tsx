@@ -261,16 +261,12 @@ export default function StudentStudyTab({ currentUser, showToast }: StudentStudy
   }
 
   return (
-    <div className="space-y-6 text-left">
-      {/* ─── 1. ELITE STUDENT HERO HUB (GIAO DIỆN HỌC VIÊN CAO CẤP) ─── */}
-      <div className="bg-gradient-to-r from-indigo-700 via-blue-700 to-purple-800 rounded-[28px] sm:rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-indigo-600/20 relative overflow-hidden">
-        {/* Ambient geometric curves */}
-        <div className="absolute -right-16 -top-16 w-80 h-80 rounded-full bg-white/10 blur-2xl pointer-events-none" />
-        <div className="absolute right-1/4 -bottom-16 w-60 h-60 rounded-full bg-cyan-400/15 blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="flex items-start sm:items-center gap-4 sm:gap-5">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/15 backdrop-blur-md p-1.5 flex items-center justify-center flex-shrink-0 border border-white/25 shadow-inner">
+    <div className="space-y-6 text-left max-w-6xl mx-auto">
+      {/* ─── 1. CALM APPLE LEARNING HERO HUB ─── */}
+      <div className="bg-white dark:bg-[#1C1C1E] rounded-[22px] p-6 sm:p-7 border border-black/[0.07] dark:border-white/[0.08] shadow-[0_1px_2px_rgba(0,0,0,0.03),0_8px_24px_-10px_rgba(0,0,0,0.05)]">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="flex items-start sm:items-center gap-4">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] p-1 flex items-center justify-center flex-shrink-0 border border-black/[0.07] dark:border-white/[0.08] overflow-hidden">
               <img
                 src={currentUser?.avatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(currentUser?.username || 'student')}`}
                 alt="Avatar"
@@ -279,27 +275,27 @@ export default function StudentStudyTab({ currentUser, showToast }: StudentStudy
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-1">
-                <span className="text-[11px] font-black uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full border border-white/20 flex items-center gap-1.5">
+                <span className="text-[11.5px] font-medium text-[#0071E3] dark:text-[#0A84FF] bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
                   <GraduationCap size={13} />
-                  Cổng Học Viên • Y Khoa K26
+                  Cổng học viên · Y Khoa K26
                 </span>
-                <span className="text-[11px] font-black bg-amber-400/90 text-amber-950 px-2 py-0.5 rounded-full flex items-center gap-1 shadow-xs">
-                  <Flame size={12} fill="currentColor" /> Streak: 5 Ngày
+                <span className="text-[11.5px] font-medium bg-[#1E8E3E]/10 dark:bg-[#30D158]/16 text-[#1E8E3E] dark:text-[#30D158] px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
+                  <Flame size={12} /> Chuỗi 5 ngày
                 </span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight">
-                Xin chào, {currentUser?.name || currentUser?.username || 'Bạn học viên'}! 👋
+              <h1 className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[#1D1D1F] dark:text-[#F5F5F7] leading-tight">
+                Xin chào, {currentUser?.name || currentUser?.username || 'bạn học viên'}
               </h1>
-              <p className="text-xs sm:text-sm text-blue-100 mt-1 max-w-xl leading-relaxed">
-                Hệ thống rèn luyện khảo thí, kho đề thi chạy trạm y khoa DYNEX OSCE và tài liệu ôn thi độc quyền từ thầy Nhật Duy.
+              <p className="text-[13px] sm:text-[14px] text-[#6E6E73] dark:text-[#98989D] mt-1 max-w-xl leading-relaxed">
+                Đề thi phân quyền lớp học, mô phỏng chạy trạm giải phẫu DYNEX OSCE và tài liệu ôn thi chọn lọc.
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={fetchStudyData}
-              className="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-bold text-xs flex items-center gap-2 transition active:scale-95 border border-white/20 cursor-pointer shadow-xs"
+              className="px-4 py-2 rounded-full bg-[#F5F5F7] dark:bg-[#2C2C2E] hover:bg-[#E8E8ED] dark:hover:bg-[#3A3A3C] text-[#1D1D1F] dark:text-[#F5F5F7] font-medium text-[13px] flex items-center gap-1.5 transition active:scale-[0.98] cursor-pointer"
             >
               <RotateCcw size={14} />
               <span>Đồng bộ</span>
@@ -307,116 +303,120 @@ export default function StudentStudyTab({ currentUser, showToast }: StudentStudy
             <a
               href="/dynex"
               target="_blank"
-              className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs flex items-center gap-2 transition active:scale-95 shadow-md shadow-emerald-700/30 no-underline cursor-pointer"
+              className="px-4 py-2 rounded-full bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] text-white font-medium text-[13px] flex items-center gap-1.5 transition active:scale-[0.98] no-underline cursor-pointer"
             >
-              <Activity size={15} />
+              <Activity size={14} />
               <span>Mở DYNEX OSCE</span>
             </a>
           </div>
         </div>
 
-        {/* Mini progress tracker */}
-        <div className="mt-6 pt-5 border-t border-white/15 grid grid-cols-2 sm:grid-cols-4 gap-4">
+        {/* Clean 4-Metric Strip */}
+        <div className="mt-6 pt-5 border-t border-black/[0.06] dark:border-white/[0.08] grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div>
-            <span className="text-[11px] text-blue-200 font-medium block">Lớp học tham gia</span>
-            <span className="text-xl sm:text-2xl font-black mt-0.5 block">{studyData.enrolledClasses.length} lớp</span>
+            <span className="text-[11.5px] text-[#6E6E73] dark:text-[#98989D] font-medium block">Lớp học tham gia</span>
+            <span className="text-[20px] sm:text-[22px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] tabular-nums mt-0.5 block">
+              {studyData.enrolledClasses.length} lớp
+            </span>
           </div>
           <div>
-            <span className="text-[11px] text-blue-200 font-medium block">Đề thi được giao</span>
-            <span className="text-xl sm:text-2xl font-black mt-0.5 block">{studyData.assignedQuizzes.length} đề thi</span>
+            <span className="text-[11.5px] text-[#6E6E73] dark:text-[#98989D] font-medium block">Đề thi được giao</span>
+            <span className="text-[20px] sm:text-[22px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] tabular-nums mt-0.5 block">
+              {studyData.assignedQuizzes.length} đề
+            </span>
           </div>
           <div>
-            <span className="text-[11px] text-blue-200 font-medium block">Tiến độ hoàn thành</span>
-            <span className="text-xl sm:text-2xl font-black mt-0.5 block text-cyan-300">
+            <span className="text-[11.5px] text-[#6E6E73] dark:text-[#98989D] font-medium block">Tiến độ hoàn thành</span>
+            <span className="text-[20px] sm:text-[22px] font-semibold text-[#0071E3] dark:text-[#0A84FF] tabular-nums mt-0.5 block">
               {studyData.assignedQuizzes.length > 0
                 ? `${Math.round((completedCount / studyData.assignedQuizzes.length) * 100)}%`
                 : '100%'}
             </span>
           </div>
           <div>
-            <span className="text-[11px] text-blue-200 font-medium block">Điểm trung bình</span>
-            <span className="text-xl sm:text-2xl font-black mt-0.5 block text-amber-300">
-              {averageScore > 0 ? `${averageScore}/10` : 'Chưa có điểm'}
+            <span className="text-[11.5px] text-[#6E6E73] dark:text-[#98989D] font-medium block">Điểm trung bình</span>
+            <span className="text-[20px] sm:text-[22px] font-semibold text-[#1E8E3E] dark:text-[#30D158] tabular-nums mt-0.5 block">
+              {Number(averageScore) > 0 ? `${averageScore}/10` : '—'}
             </span>
           </div>
         </div>
       </div>
 
-      {/* ─── 2. SUB-NAVIGATION TABS (CHỌN GÓC HỌC TẬP) ─── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white dark:bg-[#1E293B] p-2 sm:p-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
+      {/* ─── 2. NATIVE IOS SEGMENTED SUB-NAVIGATION ─── */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="dz-segmented grid grid-cols-2 sm:inline-flex items-center gap-0.5 w-full sm:w-auto">
           <button
             onClick={() => setActiveSubTab('assigned')}
-            className={`px-2.5 sm:px-3.5 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center sm:justify-start gap-1.5 transition-all cursor-pointer min-w-0 ${
+            className={`dz-segmented-item px-3.5 py-2 text-[13px] font-medium flex items-center justify-center sm:justify-start gap-1.5 cursor-pointer min-w-0 ${
               activeSubTab === 'assigned'
-                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                : 'text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 sm:bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'dz-segmented-item-active'
+                : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7]'
             }`}
           >
-            <BookOpen size={15} className="shrink-0" />
-            <span className="truncate">Đề Được Giao ({studyData.assignedQuizzes.length})</span>
+            <BookOpen size={14} className="shrink-0" />
+            <span className="truncate">Đề được giao ({studyData.assignedQuizzes.length})</span>
           </button>
 
           <button
             onClick={() => setActiveSubTab('osce')}
-            className={`px-2.5 sm:px-3.5 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center sm:justify-start gap-1.5 transition-all cursor-pointer min-w-0 ${
+            className={`dz-segmented-item px-3.5 py-2 text-[13px] font-medium flex items-center justify-center sm:justify-start gap-1.5 cursor-pointer min-w-0 ${
               activeSubTab === 'osce'
-                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30'
-                : 'text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 sm:bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'dz-segmented-item-active'
+                : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7]'
             }`}
           >
-            <Activity size={15} className="text-emerald-400 shrink-0" />
-            <span className="truncate">Chạy Trạm OSCE ({osceStationExams.length})</span>
+            <Activity size={14} className="shrink-0" />
+            <span className="truncate">Chạy trạm OSCE ({osceStationExams.length})</span>
           </button>
 
           <button
             onClick={() => setActiveSubTab('docs')}
-            className={`px-2.5 sm:px-3.5 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center sm:justify-start gap-1.5 transition-all cursor-pointer min-w-0 ${
+            className={`dz-segmented-item px-3.5 py-2 text-[13px] font-medium flex items-center justify-center sm:justify-start gap-1.5 cursor-pointer min-w-0 ${
               activeSubTab === 'docs'
-                ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30'
-                : 'text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 sm:bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'dz-segmented-item-active'
+                : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7]'
             }`}
           >
-            <FileText size={15} className="shrink-0" />
-            <span className="truncate">Tài Liệu Y ({studyMaterialsList.length})</span>
+            <FileText size={14} className="shrink-0" />
+            <span className="truncate">Tài liệu ({studyMaterialsList.length})</span>
           </button>
 
           <button
             onClick={() => setActiveSubTab('history')}
-            className={`px-2.5 sm:px-3.5 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center sm:justify-start gap-1.5 transition-all cursor-pointer min-w-0 ${
+            className={`dz-segmented-item px-3.5 py-2 text-[13px] font-medium flex items-center justify-center sm:justify-start gap-1.5 cursor-pointer min-w-0 ${
               activeSubTab === 'history'
-                ? 'bg-slate-800 text-white dark:bg-slate-700 shadow-md'
-                : 'text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 sm:bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'dz-segmented-item-active'
+                : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7]'
             }`}
           >
-            <Clock size={15} className="shrink-0" />
-            <span className="truncate">Lịch Sử ({studyData.history.length})</span>
+            <Clock size={14} className="shrink-0" />
+            <span className="truncate">Lịch sử ({studyData.history.length})</span>
           </button>
         </div>
 
         {activeSubTab === 'assigned' && (
-          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+          <div className="dz-segmented inline-flex items-center self-end sm:self-auto">
             <button
               onClick={() => setViewLayout('grid')}
-              className={`p-1.5 rounded-lg transition cursor-pointer ${
+              className={`dz-segmented-item p-1.5 cursor-pointer ${
                 viewLayout === 'grid'
-                  ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                  : 'text-slate-400 hover:text-slate-600'
+                  ? 'dz-segmented-item-active'
+                  : 'text-[#6E6E73] dark:text-[#98989D]'
               }`}
-              title="Xem dạng thẻ lưới"
+              title="Xem dạng lưới"
             >
-              <Grid size={16} />
+              <Grid size={15} />
             </button>
             <button
               onClick={() => setViewLayout('table')}
-              className={`p-1.5 rounded-lg transition cursor-pointer ${
+              className={`dz-segmented-item p-1.5 cursor-pointer ${
                 viewLayout === 'table'
-                  ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                  : 'text-slate-400 hover:text-slate-600'
+                  ? 'dz-segmented-item-active'
+                  : 'text-[#6E6E73] dark:text-[#98989D]'
               }`}
               title="Xem dạng danh sách"
             >
-              <List size={16} />
+              <List size={15} />
             </button>
           </div>
         )}
@@ -528,23 +528,23 @@ export default function StudentStudyTab({ currentUser, showToast }: StudentStudy
                   </div>
 
                   {/* Actions */}
-                  <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
+                  <div className="pt-4 mt-4 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center gap-2">
                     <a
                       href={quiz.link}
                       target="_blank"
                       rel="noreferrer"
-                      className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-xs shadow-md shadow-indigo-600/20 flex items-center justify-center gap-1.5 transition active:scale-95 no-underline cursor-pointer"
+                      className="flex-1 py-2.5 rounded-full bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] text-white font-medium text-[13px] flex items-center justify-center gap-1.5 transition active:scale-[0.98] no-underline cursor-pointer"
                     >
                       <Play size={13} fill="currentColor" />
-                      <span>{quiz.hasTaken ? 'Làm lại bài thi' : 'Bắt đầu làm bài'}</span>
+                      <span>{quiz.hasTaken ? 'Làm lại' : 'Bắt đầu làm bài'}</span>
                     </a>
                     <button
                       onClick={() => handleOpenShare(quiz)}
-                      className="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs transition cursor-pointer flex items-center gap-1"
+                      className="px-3.5 py-2.5 rounded-full bg-[#F2F2F7] hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] text-[#1D1D1F] dark:text-[#F5F5F7] font-medium text-[12.5px] transition cursor-pointer flex items-center gap-1"
                       title="Chia sẻ mã đề"
                     >
                       <Share2 size={13} />
-                      <span className="hidden sm:inline">Share</span>
+                      <span className="hidden sm:inline">Chia sẻ</span>
                     </button>
                   </div>
                 </div>
@@ -632,28 +632,28 @@ export default function StudentStudyTab({ currentUser, showToast }: StudentStudy
       {/* ─── 4. TAB CONTENT 2: KHO ĐỀ THI CHẠY TRẠM DYNEX OSCE (CHUẨN Y KHOA) ─── */}
       {activeSubTab === 'osce' && (
         <div className="space-y-5">
-          <div className="bg-gradient-to-r from-emerald-900/70 via-teal-900/60 to-slate-900 p-6 rounded-3xl border border-emerald-500/30 text-white relative overflow-hidden">
-            <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="bg-white dark:bg-[#1C1C1E] p-6 rounded-[20px] border border-black/[0.07] dark:border-white/[0.08] shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
-                <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                  Hệ Thống Khảo Thí Chạy Trạm Chuẩn Quốc Tế
+                <span className="text-[11.5px] font-medium px-2.5 py-0.5 rounded-full bg-[#1E8E3E]/10 dark:bg-[#30D158]/16 text-[#1E8E3E] dark:text-[#30D158]">
+                  Mô phỏng chạy trạm OSCE
                 </span>
-                <h2 className="text-xl sm:text-2xl font-black mt-1.5">
-                  Kho Đề Thi Chạy Trạm Giải Phẫu & OSCE Y Khoa
+                <h2 className="text-[20px] sm:text-[22px] font-semibold tracking-[-0.02em] text-[#1D1D1F] dark:text-[#F5F5F7] mt-2">
+                  Kho đề thi chạy trạm Giải phẫu & OSCE Y khoa
                 </h2>
-                <p className="text-xs sm:text-sm text-emerald-100/80 mt-1 max-w-xl leading-relaxed">
-                  Trải nghiệm áp lực phòng thi thật với đồng hồ đếm ngược 20s - 25s/trạm, chuông báo chuyển trạm và nhận diện hình ảnh giải phẫu chi tiết.
+                <p className="text-[13.5px] text-[#6E6E73] dark:text-[#98989D] mt-1 max-w-xl leading-relaxed">
+                  Luyện phản xạ định khu tiêu bản với đồng hồ đếm ngược 20–25 giây mỗi trạm và chuông chuyển trạm thực tế.
                 </p>
               </div>
 
               <a
                 href="/dynex"
                 target="_blank"
-                className="px-5 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs sm:text-sm flex items-center gap-2 transition active:scale-95 shadow-lg shadow-emerald-500/20 no-underline shrink-0"
+                className="px-5 py-2.5 rounded-full bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] text-white font-medium text-[13px] flex items-center gap-1.5 transition active:scale-[0.98] no-underline shrink-0"
               >
-                <Activity size={17} />
-                <span>Mở Toàn Bộ Hệ Thống DYNEX</span>
-                <ChevronRight size={16} />
+                <Activity size={15} />
+                <span>Mở hệ thống DYNEX</span>
+                <ChevronRight size={15} />
               </a>
             </div>
           </div>

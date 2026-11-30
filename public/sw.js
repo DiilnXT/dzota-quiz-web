@@ -1,6 +1,6 @@
 // Dzota Quiz - Service Worker for Offline Exam Support (v7)
 // Strictly scoped to offline exam & static CDN assets — NEVER intercepts /dashboard, /login, or dynamic pages.
-const CACHE_NAME = 'dzota-quiz-offline-v10';
+const CACHE_NAME = 'dzota-quiz-offline-v11';
 
 const CORE_ASSETS = [
   '/index.html',

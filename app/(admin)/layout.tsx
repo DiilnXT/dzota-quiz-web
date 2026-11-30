@@ -54,10 +54,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F8FC] dark:bg-[#0B0F19] flex flex-col md:flex-row font-sans text-slate-800 dark:text-slate-100 transition-colors duration-200">
+    <div className="min-h-screen bg-[#F5F5F7] dark:bg-[#111113] flex flex-col md:flex-row font-sans text-[#1D1D1F] dark:text-[#F5F5F7] transition-colors duration-200">
       <AdminNavClient session={enhancedSession} />
       {/* Main Content Area */}
-      <main className="flex-1 min-w-0 overflow-x-hidden md:ml-68 p-3 sm:p-6 md:p-8 md:h-screen md:overflow-y-auto bg-transparent pb-24 md:pb-8">
+      <main className="flex-1 min-w-0 overflow-x-hidden md:ml-68 p-3.5 sm:p-6 md:p-8 md:h-screen md:overflow-y-auto bg-transparent pb-24 md:pb-8">
         {children}
       </main>
     </div>

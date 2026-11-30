@@ -707,8 +707,7 @@ https://dzota.vercel.app/duocly`;
 
   return (
     <div
-      className="min-h-screen bg-[#F8FAFC] dark:bg-[#090D16] text-[#0F172A] dark:text-[#F1F5F9] transition-colors duration-200"
-      style={{ fontFamily: "'Times New Roman', Times, 'Liberation Serif', serif" }}
+      className="min-h-screen bg-[#F5F5F7] dark:bg-[#111113] text-[#1D1D1F] dark:text-[#F5F5F7] transition-colors duration-200 font-sans"
     >
       {/* Hidden file inputs for Camera & Image Upload */}
       <input
@@ -728,34 +727,34 @@ https://dzota.vercel.app/duocly`;
       />
 
       {/* ─────────────────────────────────────────────────────────────
-          1. HEADER & BRANDING BAR (BẢN QUYỀN: NHẬT DUY)
+          1. APPLE CLINICAL FROSTED HEADER (BẢN QUYỀN: NHẬT DUY)
       ───────────────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm print:hidden">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <header className="sticky top-0 z-40 bg-white/85 dark:bg-[#1C1C1E]/88 backdrop-blur-xl border-b border-black/[0.07] dark:border-white/[0.08] print:hidden">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
           
           {/* Logo & Platform Info */}
-          <div className="flex items-center justify-between gap-2 sm:gap-3.5 min-w-0">
-            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div className="flex items-center justify-between gap-2.5 min-w-0">
+            <div className="flex items-center gap-2.5 min-w-0">
               <a
                 href="/"
-                className="p-1.5 sm:p-2 rounded-xl bg-gradient-to-tr from-blue-700 to-cyan-500 text-white shadow-md hover:opacity-90 transition active:scale-95 flex items-center justify-center no-underline shrink-0"
-                title="Về Trang Chủ Dzota.Edu"
+                className="w-9 h-9 rounded-[11px] bg-[#0071E3] dark:bg-[#0A84FF] text-white hover:opacity-90 transition active:scale-95 flex items-center justify-center no-underline shrink-0"
+                title="Về Trang Chủ Dzota"
               >
-                <Stethoscope className="w-5 h-5 sm:w-6 sm:h-6" />
+                <Stethoscope className="w-5 h-5" />
               </a>
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5 sm:gap-2">
-                  <span className="text-base sm:text-2xl font-bold tracking-tight text-blue-950 dark:text-white truncate">
-                    DZOTA <span className="text-blue-600 dark:text-cyan-400">DƯỢC LÝ</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[16px] sm:text-[18px] font-semibold tracking-[-0.02em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
+                    Dzota Dược Lý
                   </span>
-                  <span className="text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/80 text-blue-800 dark:text-cyan-300 border border-blue-200 dark:border-blue-800 shrink-0">
-                    {allEnhancedDrugs.length} Thuốc
+                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 text-[#0071E3] dark:text-[#0A84FF] tabular-nums shrink-0">
+                    {allEnhancedDrugs.length} thuốc
                   </span>
                 </div>
-                <div className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-normal flex items-center gap-1.5 truncate">
-                  <span className="truncate">Tra Cứu Dược Lý Lâm Sàng</span>
-                  <span>•</span>
-                  <span className="font-semibold text-blue-700 dark:text-cyan-300 shrink-0">
+                <div className="text-[11.5px] text-[#6E6E73] dark:text-[#98989D] flex items-center gap-1.5 truncate">
+                  <span className="truncate">Cẩm nang lâm sàng</span>
+                  <span>·</span>
+                  <span className="font-medium text-[#1D1D1F] dark:text-[#F5F5F7] shrink-0">
                     Nhật Duy
                   </span>
                 </div>
@@ -764,39 +763,39 @@ https://dzota.vercel.app/duocly`;
 
             <a
               href="/dashboard"
-              className="sm:hidden px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold shrink-0 no-underline"
+              className="sm:hidden px-3 py-1.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#1D1D1F] dark:text-[#F5F5F7] text-[12px] font-medium shrink-0 no-underline"
             >
               Dashboard
             </a>
           </div>
 
-          {/* Action Buttons (Smooth horizontal scroll on mobile, row on desktop) */}
-          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-none pb-0.5 sm:pb-0 -mx-1 px-1 sm:mx-0 sm:px-0">
+          {/* Disciplined Clinical Toolbar: 1 Primary CTA + Calm Neutral Utility Pills */}
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5 sm:pb-0 -mx-1 px-1 sm:mx-0 sm:px-0">
             
-            {/* Flashcard Study Mode Button (FEATURED) */}
+            {/* Flashcard Study Mode Button */}
             <button
               onClick={() => {
                 setFlashcardCustomIds(null);
                 setShowFlashcardModal(true);
               }}
-              className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white font-bold text-xs sm:text-sm shadow-md flex items-center gap-1.5 active:scale-95 transition"
-              title="Học ghi nhớ qua Flashcard 3D theo từng nhóm thuốc"
+              className="px-3 py-1.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:bg-[#E5E5EA] dark:hover:bg-[#3A3A3C] text-[#1D1D1F] dark:text-[#F5F5F7] font-medium text-[12.5px] flex items-center gap-1.5 active:scale-[0.98] transition cursor-pointer shrink-0"
+              title="Học ghi nhớ qua Flashcard theo từng nhóm thuốc"
             >
-              <BookOpen className="w-4 h-4 text-violet-200" />
+              <BookOpen className="w-3.5 h-3.5 text-[#0071E3] dark:text-[#0A84FF]" />
               <span className="hidden md:inline">Flashcard</span>
             </button>
 
-            {/* Chạy Trạm OSCE Simulation Button (FEATURED) */}
+            {/* Chạy Trạm OSCE Simulation Button */}
             <button
               onClick={() => setShowChayTramModal(true)}
-              className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-600 to-rose-600 hover:from-amber-500 hover:to-rose-500 text-white font-bold text-xs sm:text-sm shadow-md flex items-center gap-1.5 active:scale-95 transition"
-              title="Mô phỏng thi Chạy Trạm Dược lý (OSCE station bell exam)"
+              className="px-3 py-1.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:bg-[#E5E5EA] dark:hover:bg-[#3A3A3C] text-[#1D1D1F] dark:text-[#F5F5F7] font-medium text-[12.5px] flex items-center gap-1.5 active:scale-[0.98] transition cursor-pointer shrink-0"
+              title="Mô phỏng thi Chạy Trạm Dược lý"
             >
-              <Timer className="w-4 h-4 text-amber-200" />
-              <span className="hidden md:inline">Chạy Trạm</span>
+              <Timer className="w-3.5 h-3.5 text-[#C97A00] dark:text-[#FF9F0A]" />
+              <span className="hidden md:inline">Chạy trạm</span>
             </button>
 
-            {/* Camera AI Scan Button (FEATURED) */}
+            {/* Primary CTA: Camera AI Scan Button */}
             <button
               onClick={() => {
                 setShowCameraModal(true);
@@ -804,55 +803,55 @@ https://dzota.vercel.app/duocly`;
                 setAiError(null);
                 setCameraImage(null);
               }}
-              className="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs sm:text-sm shadow-md flex items-center gap-1.5 active:scale-95 transition"
-              title="Chụp ảnh bao bì thuốc và phân tích bằng Gemini AI của Dzota"
+              className="px-3.5 py-1.5 rounded-full bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] text-white font-medium text-[12.5px] flex items-center gap-1.5 active:scale-[0.98] transition cursor-pointer shrink-0"
+              title="Chụp ảnh bao bì thuốc và phân tích bằng AI"
             >
-              <Camera className="w-4 h-4 text-cyan-200" />
-              <span className="hidden sm:inline">Quét Ảnh Thuốc AI</span>
+              <Camera className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Quét ảnh thuốc AI</span>
             </button>
 
-            {/* Add Manual Drug Button (FEATURED) */}
+            {/* Add Manual Drug Button */}
             <button
               onClick={() => setShowAddModal(true)}
-              className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-md flex items-center gap-1 active:scale-95 transition"
-              title="Thêm thuốc mới thủ công vào cơ sở dữ liệu"
+              className="px-3 py-1.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:bg-[#E5E5EA] dark:hover:bg-[#3A3A3C] text-[#1D1D1F] dark:text-[#F5F5F7] font-medium text-[12.5px] flex items-center gap-1 active:scale-[0.98] transition cursor-pointer shrink-0"
+              title="Thêm thuốc mới thủ công"
             >
-              <Plus className="w-4 h-4" />
-              <span className="hidden md:inline">Thêm Thuốc Mới</span>
+              <Plus className="w-3.5 h-3.5 text-[#1E8E3E] dark:text-[#30D158]" />
+              <span className="hidden md:inline">Thêm thuốc</span>
             </button>
 
             {/* AI Config / Model Settings */}
             <button
               onClick={() => setShowAiConfigModal(true)}
-              className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-xs font-semibold flex items-center gap-1"
-              title="Cấu hình Model AI & API Keys Dzota"
+              className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:bg-[#E5E5EA] dark:hover:bg-[#3A3A3C] text-[#6E6E73] dark:text-[#98989D] text-[12px] font-medium flex items-center gap-1 cursor-pointer shrink-0"
+              title="Cấu hình Model AI & API Keys"
             >
-              <Settings className="w-4 h-4 text-slate-500" />
+              <Settings className="w-3.5 h-3.5" />
               <span className="hidden lg:inline">{activeModel.replace('gemini-', '')}</span>
             </button>
 
             {/* Study Mode Toggle */}
             <button
               onClick={() => setStudyMode(!studyMode)}
-              className={`px-2 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1 transition border ${
+              className={`px-2.5 sm:px-3 py-1.5 rounded-full text-[12.5px] font-medium flex items-center gap-1 transition cursor-pointer shrink-0 ${
                 studyMode
-                  ? 'bg-amber-600 text-white border-amber-700 shadow-md animate-pulse'
-                  : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700'
+                  ? 'bg-[#C97A00] text-white'
+                  : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:bg-[#E5E5EA] dark:hover:bg-[#3A3A3C] text-[#1D1D1F] dark:text-[#F5F5F7]'
               }`}
               title="Chế độ Tự Kiểm Tra (Ẩn chỉ định để ôn bài)"
             >
-              {studyMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              <span className="hidden xl:inline">{studyMode ? 'Ôn Thi (Ẩn)' : 'Ôn Thi'}</span>
+              {studyMode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+              <span className="hidden xl:inline">{studyMode ? 'Đang ẩn' : 'Ôn thi'}</span>
             </button>
 
             {/* Compare Button */}
             {compareList.length > 0 && (
               <button
                 onClick={() => setShowCompareModal(true)}
-                className="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white border border-indigo-700 shadow flex items-center gap-1 active:scale-95 transition"
+                className="px-3 py-1.5 rounded-full text-[12px] font-medium bg-[#0071E3] text-white flex items-center gap-1 active:scale-95 transition cursor-pointer shrink-0"
               >
-                <Layers className="w-4 h-4" />
-                <span>So Sánh ({compareList.length}/2)</span>
+                <Layers className="w-3.5 h-3.5" />
+                <span>So sánh ({compareList.length}/2)</span>
               </button>
             )}
 

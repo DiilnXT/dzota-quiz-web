@@ -970,19 +970,19 @@ export default function TestInterface({ test }: { test: any }) {
               <button
                 type="button"
                 onClick={handleRequestMistakeAnalysis}
-                className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-indigo-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+                className="w-full sm:w-auto px-4 py-2.5 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white font-medium text-[13px] transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98]"
               >
-                <Sparkles size={16} />
-                <span>✨ Phân tích lỗi sai với AI</span>
+                <Sparkles size={15} />
+                <span>Phân tích lỗi sai với AI</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleStartWrongQuestionsPractice}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm shadow-md shadow-amber-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-[#1D1D1F] hover:bg-[#3A3A3C] text-white font-medium text-[13px] transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98]"
               >
-                <Play size={15} fill="currentColor" />
-                <span>Bắt đầu ôn luyện ngay</span>
+                <Play size={14} fill="currentColor" />
+                <span>Bắt đầu ôn luyện</span>
               </button>
             </div>
           </div>
@@ -991,19 +991,19 @@ export default function TestInterface({ test }: { test: any }) {
 
       {/* Modal 2: Phân Tích Lỗi Sai Với AI */}
       {showMistakeAnalysisModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-fade-in">
-          <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden animate-pop-in">
+        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-fade-in">
+          <div className="bg-white rounded-[22px] shadow-2xl border border-black/[0.08] w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden animate-pop-in">
             {/* Header */}
-            <div className="px-5 sm:px-6 py-4 bg-gradient-to-r from-indigo-50 via-purple-50 to-pink-50 border-b border-indigo-100 flex items-center justify-between shrink-0">
+            <div className="px-5 sm:px-6 py-4 bg-white border-b border-black/[0.07] flex items-center justify-between shrink-0">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20">
-                  <Sparkles size={20} />
+                <div className="w-9 h-9 rounded-xl bg-[#0071E3]/10 text-[#0071E3] flex items-center justify-center">
+                  <Sparkles size={18} />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-slate-800 text-base sm:text-lg flex items-center gap-2">
-                    <span>Giảng Viên AI - Phân Tích Lỗi Sai</span>
+                  <h3 className="font-semibold text-[#1D1D1F] text-[16px]">
+                    Phân tích lỗi sai cùng AI
                   </h3>
-                  <p className="text-xs text-indigo-700 font-medium">Tổng hợp kiến thức trọng tâm cho {wrongQuestionsList.length} câu hỏi sai</p>
+                  <p className="text-[12px] text-[#6E6E73]">Tổng hợp kiến thức trọng tâm cho {wrongQuestionsList.length} câu hỏi sai</p>
                 </div>
               </div>
               <button
@@ -1282,17 +1282,14 @@ export default function TestInterface({ test }: { test: any }) {
 
   const renderCopyrightBadge = (className = "") => (
     <div className={`flex items-center justify-center my-3 select-none ${className}`}>
-      <div className="relative group p-[2px] rounded-full dzota-animated-gradient-border shadow-[0_4px_20px_rgba(236,72,153,0.35)] transition-all hover:scale-105 active:scale-95">
-        <div className="px-4 sm:px-5 py-1.5 sm:py-2 rounded-full bg-slate-950/85 backdrop-blur-xl flex items-center gap-2 sm:gap-2.5 border border-white/10">
-          <span className="text-sm sm:text-base inline-block animate-[crownFloat_2.5s_ease-in-out_infinite] filter drop-shadow">👑</span>
-          <span className="text-[11px] sm:text-xs font-semibold text-slate-200 tracking-wide">
-            Bản quyền thuộc về{' '}
-            <span className="font-black tracking-wide dzota-animated-gradient-text text-xs sm:text-sm">
-              Nhật Duy — Y Khoa K26
-            </span>
-          </span>
-          <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-        </div>
+      <div className="px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-black/[0.08] shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex items-center gap-2">
+        <span className="w-1.5 h-1.5 rounded-full bg-[#0071E3]" />
+        <span className="text-[12px] text-[#6E6E73] font-medium">
+          Bản quyền thuộc về{' '}
+          <strong className="font-semibold text-[#1D1D1F]">
+            Nhật Duy · Y Khoa K26
+          </strong>
+        </span>
       </div>
     </div>
   )
@@ -1501,20 +1498,15 @@ export default function TestInterface({ test }: { test: any }) {
               )}
             </div>
 
-            {/* CTA Button */}
+            {/* CTA Button — Crisp Apple System Blue Pill */}
             <button
               onClick={() => handleStartTest(false)}
-              className="relative overflow-hidden w-full py-3.5 sm:py-4 px-6 rounded-2xl sm:rounded-full font-black text-white text-[16px] sm:text-[18px] transition-all active:scale-[0.98] hover:-translate-y-0.5 flex items-center justify-center gap-3 shadow-[0_12px_28px_-4px_rgba(22,119,255,0.48),0_6px_12px_-2px_rgba(22,119,255,0.25)] hover:shadow-[0_16px_34px_rgba(22,119,255,0.55)] cursor-pointer group"
-              style={{
-                background: 'linear-gradient(90deg, #0052FF 0%, #1677FF 48%, #00C2FF 100%)',
-                minHeight: '54px'
-              }}
+              className="w-full py-3.5 px-6 rounded-full font-semibold text-white text-[16px] bg-[#0071E3] hover:bg-[#0077ED] transition-all active:scale-[0.985] flex items-center justify-center gap-2.5 shadow-[0_8px_20px_-6px_rgba(0,113,227,0.45)] cursor-pointer group"
+              style={{ minHeight: '52px' }}
             >
-              <div className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
-                <Play size={15} fill="currentColor" className="ml-0.5 text-white" />
-              </div>
-              <span className="tracking-wide text-white drop-shadow-xs">Bắt Đầu Làm Bài</span>
-              <ArrowRight size={19} className="transition-transform group-hover:translate-x-1.5" />
+              <Play size={16} fill="currentColor" className="text-white" />
+              <span>Bắt đầu làm bài</span>
+              <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
             </button>
 
             {/* Subtle Review Wrong Questions Button */}

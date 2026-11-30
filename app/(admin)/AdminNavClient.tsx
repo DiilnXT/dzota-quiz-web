@@ -6,7 +6,6 @@ import { usePathname } from 'next/navigation'
 import {
   LayoutDashboard,
   FileText,
-  Users,
   Settings,
   Sparkles,
   BookOpen,
@@ -18,15 +17,13 @@ import {
   Sun,
   Moon,
   User as UserIcon,
-  BarChart2,
-  CheckCircle2,
   MessageCircle,
   GraduationCap,
   Clock,
   Plus,
   Activity,
   ExternalLink,
-  Folder
+  Folder,
 } from 'lucide-react'
 import { useTheme } from '../ThemeContext'
 
@@ -46,11 +43,10 @@ type ModalType = 'bank' | null
 
 export default function AdminNavClient({ session }: AdminNavClientProps) {
   const pathname = usePathname()
-  const { theme, isDark, toggleTheme } = useTheme()
+  const { isDark, toggleTheme } = useTheme()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [activeModal, setActiveModal] = useState<ModalType>(null)
 
-  const isTestsActive = pathname.startsWith('/tests')
   const isDashboardActive = pathname === '/dashboard'
   const isCreatorActive = pathname.startsWith('/creator')
 
@@ -70,7 +66,6 @@ export default function AdminNavClient({ session }: AdminNavClientProps) {
     ? 'Giáo viên'
     : 'Học sinh'
 
-  // Tab điều hướng chính
   const [activeTab, setActiveTab] = useState<string>(isStudent ? 'study' : 'dashboard')
 
   useEffect(() => {
@@ -103,7 +98,6 @@ export default function AdminNavClient({ session }: AdminNavClientProps) {
     }
   }
 
-  // Active status checks
   const isStudyActive = isDashboardActive && activeTab === 'study'
   const isMistakesActive = isDashboardActive && activeTab === 'mistakes'
   const isHistoryActive = isDashboardActive && activeTab === 'history'
@@ -115,67 +109,65 @@ export default function AdminNavClient({ session }: AdminNavClientProps) {
   const isSettingsActive = isDashboardActive && activeTab === 'settings'
   const isProfileActive = isDashboardActive && activeTab === 'profile'
   const isNotebookNDActive = pathname.startsWith('/notebook') || (isDashboardActive && activeTab === 'notebook_nd')
-  const isDynexActive = pathname.startsWith('/dynex')
 
-  // Helper cho style nav item
+  // macOS / iPadOS Sidebar item style: calm tinted active pill instead of heavy solid block
   const getNavItemClass = (isActive: boolean) =>
-    `w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 text-left cursor-pointer ${
+    `w-full flex items-center gap-2.5 px-3 py-2 rounded-[10px] text-[13.5px] transition-all duration-150 text-left cursor-pointer ${
       isActive
-        ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30 dark:bg-indigo-600 dark:text-white'
-        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/70 dark:hover:bg-slate-800/60'
+        ? 'bg-[#0071E3]/10 dark:bg-[#0A84FF]/16 text-[#0071E3] dark:text-[#0A84FF] font-semibold'
+        : 'text-[#424245] dark:text-[#AEAEB2] font-medium hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
     }`
 
   return (
     <>
-      {/* ─── 1. MOBILE TOP NAVIGATION HEADER ─── */}
-      <header className="md:hidden bg-white/90 dark:bg-[#0F172A]/90 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/80 px-4 py-2.5 flex items-center justify-between sticky top-0 z-30 shadow-2xs transition-colors">
-        <div className="flex items-center gap-2.5">
+      {/* ─── 1. MOBILE TOP NAVIGATION BAR (APPLE FROSTED GLASS) ─── */}
+      <header className="md:hidden bg-white/80 dark:bg-[#1C1C1E]/85 backdrop-blur-xl border-b border-black/[0.07] dark:border-white/[0.08] px-3.5 py-2.5 flex items-center justify-between sticky top-0 z-30 transition-colors">
+        <div className="flex items-center gap-2">
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-[#424245] dark:text-[#AEAEB2] hover:bg-black/[0.05] dark:hover:bg-white/[0.07] transition-colors cursor-pointer"
             aria-label="Mở Menu"
           >
-            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
           </button>
           <button
             onClick={() => handleNavigateTab(isStudent ? 'study' : 'dashboard')}
             className="flex items-center gap-2 text-left cursor-pointer"
           >
-            <div className="w-8 h-8 rounded-xl bg-white dark:bg-slate-800 p-1 flex items-center justify-center shadow-2xs border border-slate-200/80 dark:border-slate-700/80">
-              <img src="/logo-dzota.png" alt="Dzota Logo" className="w-full h-full object-contain" />
+            <div className="w-7 h-7 rounded-lg bg-white p-1 flex items-center justify-center border border-black/[0.08]">
+              <img src="/logo-dzota.png" alt="Dzota" className="w-full h-full object-contain" />
             </div>
             <div>
-              <span className="text-sm font-black text-slate-900 dark:text-slate-100 tracking-tight block leading-tight">
-                {isStudent ? 'Dzota Học Tập' : 'Dzota Admin'}
+              <span className="text-[14px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] tracking-[-0.015em] block leading-tight">
+                Dzota
               </span>
-              <span className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold block leading-tight">
+              <span className="text-[10px] text-[#86868B] font-medium block leading-tight">
                 {roleName}
               </span>
             </div>
           </button>
         </div>
 
-        {/* Right tools (Theme switch, create, avatar) */}
         <div className="flex items-center gap-1.5">
           <button
             onClick={toggleTheme}
-            className="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[#6E6E73] dark:text-[#98989D] hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
             title={isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
           >
-            {isDark ? <Sun size={17} className="text-amber-400" /> : <Moon size={17} />}
+            {isDark ? <Sun size={16} /> : <Moon size={16} />}
           </button>
 
           {!isStudent && (
             <a
               href="/creator"
-              className="px-2.5 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs flex items-center gap-1 shadow-xs active:scale-95 transition-all no-underline"
+              className="px-3 py-1.5 rounded-full bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] text-white font-medium text-[12px] flex items-center gap-1 active:scale-95 transition-all no-underline"
             >
               <Plus size={13} />
               <span>Tạo đề</span>
             </a>
           )}
 
-          <div className="w-7 h-7 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-black text-xs flex items-center justify-center border border-indigo-200 dark:border-indigo-800">
+          <div className="w-7 h-7 rounded-full bg-[#0071E3]/12 dark:bg-[#0A84FF]/20 text-[#0071E3] dark:text-[#0A84FF] font-semibold text-[12px] flex items-center justify-center">
             {username.charAt(0).toUpperCase()}
           </div>
         </div>
@@ -184,63 +176,63 @@ export default function AdminNavClient({ session }: AdminNavClientProps) {
       {/* ─── 2. MOBILE DRAWER OVERLAY ─── */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs z-50 md:hidden animate-fade-in"
+          className="fixed inset-0 bg-black/35 backdrop-blur-[2px] z-50 md:hidden animate-fade-in"
           onClick={() => setMobileMenuOpen(false)}
         />
       )}
 
-      {/* ─── 3. SIDEBAR (DESKTOP FIXED + MOBILE SLIDE-OVER) ─── */}
+      {/* ─── 3. MACOS / IPADOS SIDEBAR ─── */}
       <aside
-        className={`w-68 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-xl border-r border-slate-200/80 dark:border-slate-800/80 flex flex-col fixed inset-y-0 left-0 z-50 transition-all duration-300 md:translate-x-0 ${
+        className={`w-68 bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-xl border-r border-black/[0.07] dark:border-white/[0.08] flex flex-col fixed inset-y-0 left-0 z-50 transition-transform duration-250 ease-out md:translate-x-0 ${
           mobileMenuOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
         }`}
       >
         {/* Brand Header */}
-        <div className="h-18 flex items-center justify-between px-5 border-b border-slate-100 dark:border-slate-800/80 shrink-0">
+        <div className="h-16 flex items-center justify-between px-4 border-b border-black/[0.06] dark:border-white/[0.07] shrink-0">
           <button
             onClick={() => handleNavigateTab(isStudent ? 'study' : 'dashboard')}
-            className="flex items-center gap-3 group text-left cursor-pointer"
+            className="flex items-center gap-2.5 group text-left cursor-pointer"
           >
-            <div className="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 p-1 flex items-center justify-center shadow-xs border border-slate-200/70 dark:border-slate-700/70 group-hover:scale-105 transition-transform">
-              <img src="/logo-dzota.png" alt="Dzota Logo" className="w-full h-full object-contain" />
+            <div className="w-8 h-8 rounded-[10px] bg-white p-1 flex items-center justify-center border border-black/[0.08] shadow-2xs">
+              <img src="/logo-dzota.png" alt="Dzota" className="w-full h-full object-contain" />
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-base font-black text-slate-900 dark:text-slate-100 tracking-tight block leading-tight">
-                  Dzota Quiz
+                <span className="text-[15px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] tracking-[-0.02em] leading-none">
+                  Dzota
                 </span>
-                <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded-md bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900/60 uppercase">
+                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-black/[0.05] dark:bg-white/[0.08] text-[#6E6E73] dark:text-[#98989D]">
                   {roleName}
                 </span>
               </div>
-              <span className="text-[11px] text-slate-400 dark:text-slate-500 font-medium block leading-tight mt-0.5">
-                {isStudent ? 'Góc Rèn Luyện Học Sinh' : 'Hệ Thống Quản Trị Đề Thi'}
+              <span className="text-[11px] text-[#86868B] font-normal block leading-tight mt-0.5">
+                {isStudent ? 'Không gian học tập' : 'Quản trị khảo thí'}
               </span>
             </div>
           </button>
           <button
             onClick={() => setMobileMenuOpen(false)}
-            className="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="md:hidden p-1.5 rounded-lg text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7] hover:bg-black/[0.05] dark:hover:bg-white/[0.07] cursor-pointer"
           >
-            <X size={18} />
+            <X size={17} />
           </button>
         </div>
 
-        {/* Sidebar Navigation */}
-        <div className="flex-1 overflow-y-auto py-5 px-3.5 space-y-5 custom-scrollbar">
-          {/* Section 1: HỌC TẬP HOẶC TỔNG QUAN */}
+        {/* Navigation Groups */}
+        <div className="flex-1 overflow-y-auto py-4 px-3 space-y-5">
+          {/* Section 1 */}
           <div>
-            <h3 className="px-3 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1.5">
+            <h3 className="px-3 text-[11px] font-medium text-[#86868B] mb-1.5">
               {isStudent ? 'Góc học tập' : 'Tổng quan'}
             </h3>
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               {isStudent ? (
                 <>
                   <button
                     onClick={() => handleNavigateTab('study')}
                     className={getNavItemClass(isStudyActive)}
                   >
-                    <GraduationCap size={17} />
+                    <GraduationCap size={16} />
                     <span>Học tập & Đề thi</span>
                   </button>
 
@@ -248,27 +240,25 @@ export default function AdminNavClient({ session }: AdminNavClientProps) {
                     onClick={() => handleNavigateTab('mistakes')}
                     className={getNavItemClass(isMistakesActive)}
                   >
-                    <Sparkles size={17} />
+                    <Sparkles size={16} />
                     <span>Sổ tay lỗi sai</span>
                   </button>
 
                   <Link
                     href="/notebook"
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 text-left cursor-pointer ${
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-[10px] text-[13.5px] transition-all duration-150 text-left cursor-pointer no-underline ${
                       isNotebookNDActive
-                        ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/70 dark:hover:bg-slate-800/60'
+                        ? 'bg-[#0071E3]/10 dark:bg-[#0A84FF]/16 text-[#0071E3] dark:text-[#0A84FF] font-semibold'
+                        : 'text-[#424245] dark:text-[#AEAEB2] font-medium hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
                     }`}
                   >
-                    <div className="flex items-center gap-3">
-                      <BookOpen size={17} />
+                    <div className="flex items-center gap-2.5">
+                      <BookOpen size={16} />
                       <span>NoteBook ND</span>
                     </div>
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-extrabold ${
-                      isNotebookNDActive ? 'bg-white/20 text-white' : 'bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400'
-                    }`}>
-                      AI LM
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-md font-medium bg-black/[0.05] dark:bg-white/[0.08] text-[#6E6E73] dark:text-[#98989D]">
+                      AI
                     </span>
                   </Link>
 
@@ -276,28 +266,20 @@ export default function AdminNavClient({ session }: AdminNavClientProps) {
                     href="/dynex"
                     target="_blank"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 transition-all text-left cursor-pointer group"
+                    className="w-full flex items-center justify-between px-3 py-2 rounded-[10px] text-[13.5px] font-medium text-[#424245] dark:text-[#AEAEB2] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-all text-left cursor-pointer no-underline group"
                   >
-                    <div className="flex items-center gap-3">
-                      <Activity size={17} className="text-emerald-500 group-hover:scale-110 transition-transform" />
-                      <div>
-                        <span className="block leading-tight">Giải Phẫu Y Khoa (DYNEX)</span>
-                        <span className="block text-[10px] opacity-75 font-normal">Bản quyền: Nhật Duy</span>
-                      </div>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Activity size={16} className="shrink-0 text-[#1E8E3E] dark:text-[#30D158]" />
+                      <span className="truncate">Giải Phẫu OSCE</span>
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] px-1.5 py-0.5 rounded-md font-extrabold bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400">
-                        OSCE
-                      </span>
-                      <ExternalLink size={13} className="text-slate-400 group-hover:text-emerald-500" />
-                    </div>
+                    <ExternalLink size={13} className="text-[#86868B] shrink-0" />
                   </Link>
 
                   <button
                     onClick={() => handleNavigateTab('history')}
                     className={getNavItemClass(isHistoryActive)}
                   >
-                    <Clock size={17} />
+                    <Clock size={16} />
                     <span>Lịch sử làm bài</span>
                   </button>
                 </>
@@ -307,7 +289,7 @@ export default function AdminNavClient({ session }: AdminNavClientProps) {
                     onClick={() => handleNavigateTab('dashboard')}
                     className={getNavItemClass(isDashboardItemActive)}
                   >
-                    <LayoutDashboard size={17} />
+                    <LayoutDashboard size={16} />
                     <span>Bảng điều khiển</span>
                   </button>
 
@@ -315,47 +297,44 @@ export default function AdminNavClient({ session }: AdminNavClientProps) {
                     onClick={() => handleNavigateTab('mistakes')}
                     className={getNavItemClass(isMistakesActive)}
                   >
-                    <Sparkles size={17} />
-                    <span>Sổ tay lỗi sai AI</span>
+                    <Sparkles size={16} />
+                    <span>Sổ tay lỗi sai</span>
                   </button>
                 </>
               )}
             </div>
           </div>
 
-          {/* Section 2: QUẢN LÝ HỆ THỐNG (GIÁO VIÊN & ADMIN) */}
+          {/* Section 2: Quản lý hệ thống */}
           {!isStudent && (
             <div>
-              <h3 className="px-3 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1.5">
-                Quản lý hệ thống
+              <h3 className="px-3 text-[11px] font-medium text-[#86868B] mb-1.5">
+                Quản lý
               </h3>
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 <button
                   onClick={() => handleNavigateTab('quizzes')}
                   className={getNavItemClass(isQuizzesActive)}
                 >
-                  <FileText size={17} />
-                  <span>{isTeacher ? 'Đề thi của tôi' : 'Quản lý Bài test'}</span>
+                  <FileText size={16} />
+                  <span>{isTeacher ? 'Đề thi của tôi' : 'Kho bài thi'}</span>
                 </button>
 
                 <a
                   href="/creator?view=bank"
-                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 transition-all text-left cursor-pointer no-underline group"
+                  className="w-full flex items-center justify-between px-3 py-2 rounded-[10px] text-[13.5px] font-medium text-[#424245] dark:text-[#AEAEB2] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-all text-left cursor-pointer no-underline"
                 >
-                  <div className="flex items-center gap-3">
-                    <Folder size={17} className="text-emerald-500 group-hover:scale-110 transition-transform" />
+                  <div className="flex items-center gap-2.5">
+                    <Folder size={16} />
                     <span>Ngân hàng câu hỏi</span>
                   </div>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 font-bold border border-emerald-200/60 dark:border-emerald-800/60">
-                    Kho đề
-                  </span>
                 </a>
 
                 <button
                   onClick={() => handleNavigateTab('classes')}
                   className={getNavItemClass(isClassesActive)}
                 >
-                  <School size={17} />
+                  <School size={16} />
                   <span>Lớp học & Học sinh</span>
                 </button>
 
@@ -363,8 +342,8 @@ export default function AdminNavClient({ session }: AdminNavClientProps) {
                   onClick={() => handleNavigateTab('friends')}
                   className={getNavItemClass(isFriendsActive)}
                 >
-                  <MessageCircle size={17} />
-                  <span>Kết Bạn & Chat GV</span>
+                  <MessageCircle size={16} />
+                  <span>Trao đổi giảng viên</span>
                 </button>
 
                 {isAdmin && (
@@ -372,8 +351,8 @@ export default function AdminNavClient({ session }: AdminNavClientProps) {
                     onClick={() => handleNavigateTab('teachers')}
                     className={getNavItemClass(isTeachersActive)}
                   >
-                    <Shield size={17} />
-                    <span>Người dùng & Phân quyền</span>
+                    <Shield size={16} />
+                    <span>Người dùng & Quyền</span>
                   </button>
                 )}
 
@@ -382,58 +361,51 @@ export default function AdminNavClient({ session }: AdminNavClientProps) {
                     onClick={() => handleNavigateTab('settings')}
                     className={getNavItemClass(isSettingsActive)}
                   >
-                    <Settings size={17} />
-                    <span>Cài đặt Web & AI</span>
+                    <Settings size={16} />
+                    <span>Cài đặt hệ thống</span>
                   </button>
                 )}
               </div>
             </div>
           )}
 
-          {/* Section 3: CÔNG CỤ GIÁO DỤC (GIÁO VIÊN & ADMIN) */}
+          {/* Section 3: Học cụ & Chuyên khoa */}
           {!isStudent && (
             <div>
-              <h3 className="px-3 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1.5">
-                Công cụ đề thi
+              <h3 className="px-3 text-[11px] font-medium text-[#86868B] mb-1.5">
+                Học cụ chuyên môn
               </h3>
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 <a
                   href="/creator"
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 no-underline ${
+                  className={`flex items-center justify-between px-3 py-2 rounded-[10px] text-[13.5px] transition-all duration-150 no-underline ${
                     isCreatorActive
-                      ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/70 dark:hover:bg-slate-800/60'
+                      ? 'bg-[#0071E3]/10 dark:bg-[#0A84FF]/16 text-[#0071E3] dark:text-[#0A84FF] font-semibold'
+                      : 'text-[#424245] dark:text-[#AEAEB2] font-medium hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
                   }`}
                 >
-                  <div className="flex items-center gap-3">
-                    <Sparkles size={17} className={isCreatorActive ? 'text-white' : 'text-indigo-500'} />
-                    <span>Tạo Đề Mới (AI)</span>
+                  <div className="flex items-center gap-2.5">
+                    <Plus size={16} />
+                    <span>Soạn đề thi mới</span>
                   </div>
-                  <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-bold ${
-                    isCreatorActive ? 'bg-white/20 text-white' : 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400'
-                  }`}>
-                    Pro
-                  </span>
                 </a>
 
                 <Link
                   href="/notebook"
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 text-left cursor-pointer ${
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-[10px] text-[13.5px] transition-all duration-150 text-left cursor-pointer no-underline ${
                     isNotebookNDActive
-                      ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/70 dark:hover:bg-slate-800/60'
+                      ? 'bg-[#0071E3]/10 dark:bg-[#0A84FF]/16 text-[#0071E3] dark:text-[#0A84FF] font-semibold'
+                      : 'text-[#424245] dark:text-[#AEAEB2] font-medium hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
                   }`}
                 >
-                  <div className="flex items-center gap-3">
-                    <BookOpen size={17} className={isNotebookNDActive ? 'text-white' : 'text-indigo-500'} />
+                  <div className="flex items-center gap-2.5">
+                    <BookOpen size={16} />
                     <span>NoteBook ND</span>
                   </div>
-                  <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-extrabold ${
-                    isNotebookNDActive ? 'bg-white/20 text-white' : 'bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400'
-                  }`}>
-                    AI LM
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-md font-medium bg-black/[0.05] dark:bg-white/[0.08] text-[#6E6E73] dark:text-[#98989D]">
+                    AI
                   </span>
                 </Link>
 
@@ -441,85 +413,78 @@ export default function AdminNavClient({ session }: AdminNavClientProps) {
                   href="/dynex"
                   target="_blank"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 transition-all text-left cursor-pointer group"
+                  className="w-full flex items-center justify-between px-3 py-2 rounded-[10px] text-[13.5px] font-medium text-[#424245] dark:text-[#AEAEB2] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-all text-left cursor-pointer no-underline"
                 >
-                  <div className="flex items-center gap-3">
-                    <Activity size={17} className="text-emerald-500 group-hover:scale-110 transition-transform" />
-                    <div>
-                      <span className="block leading-tight">Giải Phẫu Y Khoa (DYNEX)</span>
-                      <span className="block text-[10px] opacity-75 font-normal">Bản quyền: Nhật Duy</span>
-                    </div>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Activity size={16} className="shrink-0 text-[#1E8E3E] dark:text-[#30D158]" />
+                    <span className="truncate">Giải Phẫu DYNEX</span>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-md font-extrabold bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400">
-                      Studio
-                    </span>
-                    <ExternalLink size={13} className="text-slate-400 group-hover:text-emerald-500" />
-                  </div>
+                  <ExternalLink size={13} className="text-[#86868B] shrink-0" />
                 </Link>
 
                 <Link
                   href="/duocly"
                   target="_blank"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 transition-all text-left cursor-pointer group"
+                  className="w-full flex items-center justify-between px-3 py-2 rounded-[10px] text-[13.5px] font-medium text-[#424245] dark:text-[#AEAEB2] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-all text-left cursor-pointer no-underline"
                 >
-                  <div className="flex items-center gap-3">
-                    <Shield size={17} className="text-sky-500 group-hover:scale-110 transition-transform" />
-                    <span>Dược Lý Lâm Sàng</span>
+                  <div className="flex items-center gap-2.5">
+                    <Shield size={16} className="text-[#0071E3] dark:text-[#0A84FF]" />
+                    <span>Dược lý lâm sàng</span>
                   </div>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-md font-extrabold bg-sky-50 dark:bg-sky-950 text-sky-600 dark:text-sky-400">
-                    423+
-                  </span>
+                  <span className="text-[10px] font-medium text-[#86868B] tabular-nums">423+</span>
                 </Link>
               </div>
             </div>
           )}
 
-          {/* Section 4: TÀI KHOẢN */}
+          {/* Section 4: Tài khoản */}
           <div>
-            <h3 className="px-3 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1.5">
+            <h3 className="px-3 text-[11px] font-medium text-[#86868B] mb-1.5">
               Cá nhân
             </h3>
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               <button
                 onClick={() => handleNavigateTab('profile')}
                 className={getNavItemClass(isProfileActive)}
               >
-                <UserIcon size={17} />
+                <UserIcon size={16} />
                 <span>Hồ sơ & Zalo</span>
               </button>
             </div>
           </div>
         </div>
 
-        {/* Sidebar Footer User Info, Theme Switch & Logout */}
-        <div className="p-3.5 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/70 transition-colors shrink-0 space-y-2.5">
-          {/* User profile row with theme toggle */}
-          <div className="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/60 shadow-2xs">
+        {/* Sidebar Footer */}
+        <div className="p-3 border-t border-black/[0.06] dark:border-white/[0.07] shrink-0 space-y-2">
+          <div className="flex items-center justify-between p-2 rounded-xl bg-[#F5F5F7] dark:bg-[#2C2C2E]">
             <div className="flex items-center gap-2.5 overflow-hidden">
-              <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-xs shrink-0 shadow-xs">
+              <div className="w-8 h-8 rounded-full bg-[#0071E3] dark:bg-[#0A84FF] text-white flex items-center justify-center font-semibold text-[12px] shrink-0">
                 {username.charAt(0).toUpperCase()}
               </div>
               <div className="overflow-hidden">
-                <div className="font-bold text-slate-800 dark:text-slate-100 text-xs truncate leading-tight">{username}</div>
-                <div className="text-[10px] font-medium text-slate-400 dark:text-slate-500 truncate leading-tight mt-0.5">{roleName}</div>
+                <div className="font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] text-[12.5px] truncate leading-tight">
+                  {username}
+                </div>
+                <div className="text-[11px] text-[#6E6E73] dark:text-[#98989D] truncate leading-tight mt-0.5">
+                  {roleName}
+                </div>
               </div>
             </div>
 
             <button
               onClick={toggleTheme}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors cursor-pointer shrink-0"
+              className="w-7 h-7 rounded-lg flex items-center justify-center text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition-colors cursor-pointer shrink-0"
               title={isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
             >
-              {isDark ? <Sun size={15} className="text-amber-400" /> : <Moon size={15} />}
+              {isDark ? <Sun size={15} /> : <Moon size={15} />}
             </button>
           </div>
 
           <div className="grid grid-cols-2 gap-1.5">
             <a
               href="/"
-              className="w-full flex items-center justify-center gap-1.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50/70 dark:hover:bg-indigo-950/30 rounded-lg transition-all cursor-pointer no-underline border border-slate-200/60 dark:border-slate-700/60"
+              className="w-full flex items-center justify-center gap-1.5 py-1.5 text-[12px] font-medium text-[#424245] dark:text-[#AEAEB2] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] rounded-lg transition no-underline border border-black/[0.07] dark:border-white/[0.08]"
             >
               <ExternalLink size={12} />
               <span>Trang chủ</span>
@@ -527,7 +492,7 @@ export default function AdminNavClient({ session }: AdminNavClientProps) {
             <form action="/api/auth/logout" method="POST">
               <button
                 type="submit"
-                className="w-full flex items-center justify-center gap-1.5 py-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/70 dark:hover:bg-rose-950/30 rounded-lg transition-all cursor-pointer border border-slate-200/60 dark:border-slate-700/60"
+                className="w-full flex items-center justify-center gap-1.5 py-1.5 text-[12px] font-medium text-[#6E6E73] dark:text-[#98989D] hover:text-[#D93025] dark:hover:text-[#FF453A] hover:bg-[#D93025]/[0.06] dark:hover:bg-[#FF453A]/10 rounded-lg transition cursor-pointer border border-black/[0.07] dark:border-white/[0.08]"
               >
                 <LogOut size={12} />
                 <span>Đăng xuất</span>
@@ -537,67 +502,67 @@ export default function AdminNavClient({ session }: AdminNavClientProps) {
         </div>
       </aside>
 
-      {/* ─── 4. MOBILE BOTTOM NAVIGATION DOCK (SIÊU TIỆN LỢI TRÊN ĐIỆN THOẠI) ─── */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-xl border-t border-slate-200/80 dark:border-slate-800/80 z-40 px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] flex items-center justify-around shadow-lg shadow-slate-950/10">
+      {/* ─── 4. NATIVE IOS TRANSLUCENT BOTTOM TAB BAR (MOBILE) ─── */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white/85 dark:bg-[#1C1C1E]/88 backdrop-blur-xl border-t border-black/[0.07] dark:border-white/[0.08] z-40 px-2 pt-1.5 pb-[max(0.35rem,env(safe-area-inset-bottom))] flex items-center justify-around">
         {isStudent ? (
           <>
             <button
               onClick={() => handleNavigateTab('study')}
-              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all cursor-pointer ${
+              className={`flex flex-col items-center justify-center py-0.5 px-2.5 transition cursor-pointer ${
                 isStudyActive
-                  ? 'text-indigo-600 dark:text-indigo-400 font-bold'
-                  : 'text-slate-400 dark:text-slate-500 font-medium hover:text-slate-600'
+                  ? 'text-[#0071E3] dark:text-[#0A84FF] font-semibold'
+                  : 'text-[#86868B] font-medium'
               }`}
             >
-              <GraduationCap size={19} />
+              <GraduationCap size={19} strokeWidth={isStudyActive ? 2.2 : 1.7} />
               <span className="text-[10px] mt-0.5">Học tập</span>
             </button>
 
             <button
               onClick={() => handleNavigateTab('mistakes')}
-              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all cursor-pointer ${
+              className={`flex flex-col items-center justify-center py-0.5 px-2.5 transition cursor-pointer ${
                 isMistakesActive
-                  ? 'text-indigo-600 dark:text-indigo-400 font-bold'
-                  : 'text-slate-400 dark:text-slate-500 font-medium hover:text-slate-600'
+                  ? 'text-[#0071E3] dark:text-[#0A84FF] font-semibold'
+                  : 'text-[#86868B] font-medium'
               }`}
             >
-              <Sparkles size={19} />
+              <Sparkles size={19} strokeWidth={isMistakesActive ? 2.2 : 1.7} />
               <span className="text-[10px] mt-0.5">Lỗi sai</span>
             </button>
 
             <Link
               href="/notebook"
-              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all cursor-pointer ${
+              className={`flex flex-col items-center justify-center py-0.5 px-2.5 transition no-underline ${
                 isNotebookNDActive
-                  ? 'text-indigo-600 dark:text-indigo-400 font-bold'
-                  : 'text-slate-400 dark:text-slate-500 font-medium hover:text-slate-600'
+                  ? 'text-[#0071E3] dark:text-[#0A84FF] font-semibold'
+                  : 'text-[#86868B] font-medium'
               }`}
             >
-              <BookOpen size={19} />
+              <BookOpen size={19} strokeWidth={isNotebookNDActive ? 2.2 : 1.7} />
               <span className="text-[10px] mt-0.5">NoteBook</span>
             </Link>
 
             <button
               onClick={() => handleNavigateTab('history')}
-              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all cursor-pointer ${
+              className={`flex flex-col items-center justify-center py-0.5 px-2.5 transition cursor-pointer ${
                 isHistoryActive
-                  ? 'text-indigo-600 dark:text-indigo-400 font-bold'
-                  : 'text-slate-400 dark:text-slate-500 font-medium hover:text-slate-600'
+                  ? 'text-[#0071E3] dark:text-[#0A84FF] font-semibold'
+                  : 'text-[#86868B] font-medium'
               }`}
             >
-              <Clock size={19} />
+              <Clock size={19} strokeWidth={isHistoryActive ? 2.2 : 1.7} />
               <span className="text-[10px] mt-0.5">Lịch sử</span>
             </button>
 
             <button
               onClick={() => handleNavigateTab('profile')}
-              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all cursor-pointer ${
+              className={`flex flex-col items-center justify-center py-0.5 px-2.5 transition cursor-pointer ${
                 isProfileActive
-                  ? 'text-indigo-600 dark:text-indigo-400 font-bold'
-                  : 'text-slate-400 dark:text-slate-500 font-medium hover:text-slate-600'
+                  ? 'text-[#0071E3] dark:text-[#0A84FF] font-semibold'
+                  : 'text-[#86868B] font-medium'
               }`}
             >
-              <UserIcon size={19} />
+              <UserIcon size={19} strokeWidth={isProfileActive ? 2.2 : 1.7} />
               <span className="text-[10px] mt-0.5">Cá nhân</span>
             </button>
           </>
@@ -605,57 +570,57 @@ export default function AdminNavClient({ session }: AdminNavClientProps) {
           <>
             <button
               onClick={() => handleNavigateTab('dashboard')}
-              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all cursor-pointer ${
+              className={`flex flex-col items-center justify-center py-0.5 px-2.5 transition cursor-pointer ${
                 isDashboardItemActive
-                  ? 'text-indigo-600 dark:text-indigo-400 font-bold'
-                  : 'text-slate-400 dark:text-slate-500 font-medium hover:text-slate-600'
+                  ? 'text-[#0071E3] dark:text-[#0A84FF] font-semibold'
+                  : 'text-[#86868B] font-medium'
               }`}
             >
-              <LayoutDashboard size={19} />
+              <LayoutDashboard size={19} strokeWidth={isDashboardItemActive ? 2.2 : 1.7} />
               <span className="text-[10px] mt-0.5">Tổng quan</span>
             </button>
 
             <button
               onClick={() => handleNavigateTab('quizzes')}
-              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all cursor-pointer ${
+              className={`flex flex-col items-center justify-center py-0.5 px-2.5 transition cursor-pointer ${
                 isQuizzesActive
-                  ? 'text-indigo-600 dark:text-indigo-400 font-bold'
-                  : 'text-slate-400 dark:text-slate-500 font-medium hover:text-slate-600'
+                  ? 'text-[#0071E3] dark:text-[#0A84FF] font-semibold'
+                  : 'text-[#86868B] font-medium'
               }`}
             >
-              <FileText size={19} />
+              <FileText size={19} strokeWidth={isQuizzesActive ? 2.2 : 1.7} />
               <span className="text-[10px] mt-0.5">Đề thi</span>
             </button>
 
             <button
               onClick={() => handleNavigateTab('classes')}
-              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all cursor-pointer ${
+              className={`flex flex-col items-center justify-center py-0.5 px-2.5 transition cursor-pointer ${
                 isClassesActive
-                  ? 'text-indigo-600 dark:text-indigo-400 font-bold'
-                  : 'text-slate-400 dark:text-slate-500 font-medium hover:text-slate-600'
+                  ? 'text-[#0071E3] dark:text-[#0A84FF] font-semibold'
+                  : 'text-[#86868B] font-medium'
               }`}
             >
-              <School size={19} />
+              <School size={19} strokeWidth={isClassesActive ? 2.2 : 1.7} />
               <span className="text-[10px] mt-0.5">Lớp học</span>
             </button>
 
             <button
               onClick={() => handleNavigateTab('friends')}
-              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all cursor-pointer ${
+              className={`flex flex-col items-center justify-center py-0.5 px-2.5 transition cursor-pointer ${
                 isFriendsActive
-                  ? 'text-indigo-600 dark:text-indigo-400 font-bold'
-                  : 'text-slate-400 dark:text-slate-500 font-medium hover:text-slate-600'
+                  ? 'text-[#0071E3] dark:text-[#0A84FF] font-semibold'
+                  : 'text-[#86868B] font-medium'
               }`}
             >
-              <MessageCircle size={19} />
-              <span className="text-[10px] mt-0.5">Chat GV</span>
+              <MessageCircle size={19} strokeWidth={isFriendsActive ? 2.2 : 1.7} />
+              <span className="text-[10px] mt-0.5">Trao đổi</span>
             </button>
 
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="flex flex-col items-center justify-center py-1 px-2.5 rounded-xl text-slate-400 dark:text-slate-500 font-medium hover:text-slate-600 transition-all cursor-pointer"
+              className="flex flex-col items-center justify-center py-0.5 px-2.5 text-[#86868B] font-medium transition cursor-pointer"
             >
-              <Menu size={19} />
+              <Menu size={19} strokeWidth={1.7} />
               <span className="text-[10px] mt-0.5">Thêm</span>
             </button>
           </>
@@ -664,45 +629,45 @@ export default function AdminNavClient({ session }: AdminNavClientProps) {
 
       {/* ─── 5. MODAL NGÂN HÀNG CÂU HỎI ─── */}
       {activeModal === 'bank' && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white dark:bg-[#1E293B] rounded-3xl max-w-lg w-full p-6 border border-slate-200 dark:border-slate-700 shadow-2xl relative max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-fade-in">
+          <div className="bg-white dark:bg-[#1C1C1E] rounded-[22px] max-w-lg w-full p-6 border border-black/[0.08] dark:border-white/[0.1] shadow-2xl relative max-h-[90vh] overflow-y-auto animate-pop-in">
+            <div className="flex items-center justify-between pb-4 border-b border-black/[0.06] dark:border-white/[0.08]">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 text-[#0071E3] dark:text-[#0A84FF] flex items-center justify-center">
                   <BookOpen size={18} />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-base text-slate-900 dark:text-slate-100">
-                    Ngân Hàng Câu Hỏi Tự Động
+                  <h3 className="font-semibold text-[15px] text-[#1D1D1F] dark:text-[#F5F5F7]">
+                    Ngân hàng câu hỏi tự động
                   </h3>
-                  <p className="text-xs text-slate-400">Dzota Admin Control Center</p>
+                  <p className="text-[12px] text-[#86868B]">Dzota Admin</p>
                 </div>
               </div>
               <button
                 onClick={() => setActiveModal(null)}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7] hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
               >
-                <X size={18} />
+                <X size={17} />
               </button>
             </div>
 
-            <div className="py-4 text-sm text-slate-600 dark:text-slate-300 space-y-4">
-              <div className="p-3 bg-indigo-50 dark:bg-indigo-950/60 rounded-xl border border-indigo-100 dark:border-indigo-900 text-xs text-indigo-700 dark:text-indigo-300">
-                Ngân hàng câu hỏi cho phép bạn import hàng trăm câu hỏi và tự động bốc ngẫu nhiên (random pick) theo từng lần thi!
+            <div className="py-4 text-[13.5px] text-[#424245] dark:text-[#AEAEB2] space-y-4">
+              <div className="p-3.5 bg-[#F5F5F7] dark:bg-[#2C2C2E] rounded-xl text-[13px]">
+                Ngân hàng câu hỏi cho phép import hàng trăm câu hỏi và tự động bốc ngẫu nhiên theo từng lần thi.
               </div>
               <a
                 href="/creator?view=bank"
                 onClick={() => setActiveModal(null)}
-                className="block text-center py-2.5 bg-indigo-600 text-white font-bold text-xs rounded-xl hover:bg-indigo-700 transition-colors no-underline"
+                className="block text-center py-2.5 bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] text-white font-medium text-[13px] rounded-xl transition-colors no-underline"
               >
-                Mở Thư Viện Ngân Hàng Đề Thi →
+                Mở thư viện ngân hàng đề →
               </a>
             </div>
 
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+            <div className="pt-3 border-t border-black/[0.06] dark:border-white/[0.08] flex justify-end">
               <button
                 onClick={() => setActiveModal(null)}
-                className="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-xl transition-colors cursor-pointer"
+                className="px-4 py-2 bg-[#F2F2F7] dark:bg-[#2C2C2E] hover:bg-[#E5E5EA] dark:hover:bg-[#3A3A3C] text-[#1D1D1F] dark:text-[#F5F5F7] font-medium text-[13px] rounded-xl transition-colors cursor-pointer"
               >
                 Đóng
               </button>

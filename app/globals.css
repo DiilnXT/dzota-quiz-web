@@ -3,23 +3,105 @@
 @variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
+/* ============================================================================
+   DZOTA DESIGN SYSTEM — APPLE HIG × GOOGLE MATERIAL 3 SYNTHESIS
+   Calm Neutral Surfaces · Hairline Precision · Tactile Spring Motion
+   ============================================================================ */
 :root {
-  --background: #F4F8FC;
-  --foreground: #0f172a;
+  /* Surfaces (Apple Grouped Background + Pure Paper Elevation) */
+  --background: #F5F5F7;
+  --foreground: #1D1D1F;
+  --dz-bg: #F5F5F7;
+  --dz-surface: #FFFFFF;
+  --dz-surface-2: #F2F2F7;
+  --dz-surface-hover: #E8E8ED;
+  --dz-glass: rgba(255, 255, 255, 0.80);
+
+  /* Hairline Borders */
+  --dz-border: rgba(0, 0, 0, 0.08);
+  --dz-border-strong: rgba(0, 0, 0, 0.14);
+
+  /* Ink Hierarchy */
+  --dz-ink: #1D1D1F;
+  --dz-ink-2: #6E6E73;
+  --dz-ink-3: #86868B;
+
+  /* Signature Accent (Apple System Blue × Google Blue) */
+  --dz-accent: #0071E3;
+  --dz-accent-hover: #0077ED;
+  --dz-accent-soft: rgba(0, 113, 227, 0.10);
+
+  /* Semantic Status */
+  --dz-green: #1E8E3E;
+  --dz-amber: #C97A00;
+  --dz-red: #D93025;
+
+  /* Elevation & Spring Physics */
+  --dz-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --dz-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03), 0 8px 24px -8px rgba(0, 0, 0, 0.05);
+  --dz-shadow-float: 0 12px 36px -8px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.04);
+  --dz-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
   color-scheme: light;
 }
 
 .dark, [data-theme="dark"] {
-  --background: #0B0F19;
-  --foreground: #f1f5f9;
+  /* True Apple Graphite Dark — zero neon navy/purple tint */
+  --background: #111113;
+  --foreground: #F5F5F7;
+  --dz-bg: #111113;
+  --dz-surface: #1C1C1E;
+  --dz-surface-2: #2C2C2E;
+  --dz-surface-hover: #3A3A3C;
+  --dz-glass: rgba(28, 28, 30, 0.80);
+
+  --dz-border: rgba(255, 255, 255, 0.09);
+  --dz-border-strong: rgba(255, 255, 255, 0.16);
+
+  --dz-ink: #F5F5F7;
+  --dz-ink-2: #98989D;
+  --dz-ink-3: #6E6E73;
+
+  --dz-accent: #0A84FF;
+  --dz-accent-hover: #3399FF;
+  --dz-accent-soft: rgba(10, 132, 255, 0.16);
+
+  --dz-green: #30D158;
+  --dz-amber: #FF9F0A;
+  --dz-red: #FF453A;
+
+  --dz-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --dz-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.40), 0 12px 28px -12px rgba(0, 0, 0, 0.55);
+  --dz-shadow-float: 0 20px 48px -12px rgba(0, 0, 0, 0.72);
+
   color-scheme: dark;
 }
 
+html {
+  -webkit-tap-highlight-color: transparent;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--dz-bg);
+  color: var(--dz-ink);
+  font-family: -apple-system, BlinkMacSystemFont, var(--font-inter, "Inter"), "SF Pro Text", "Segoe UI", Roboto, sans-serif;
   max-width: 100vw;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Tabular figures for timers, scores, counters */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accessible Apple-style focus ring */
+:focus-visible {
+  outline: 2px solid var(--dz-accent);
+  outline-offset: 2px;
 }
 
 @media (max-width: 640px) {
@@ -28,364 +110,359 @@ body {
   }
 }
 
-/* Eye-friendly Global Dark Theme Enhancements */
-.dark aside {
-  background-color: #111827 !important;
-  border-color: #1E293B !important;
+/* Native-feel subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(142, 142, 147, 0.30);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(142, 142, 147, 0.50);
 }
 
-.dark input, 
-.dark select, 
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.dark input,
+.dark select,
 .dark textarea {
   color-scheme: dark;
 }
 
-.dark ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+/* Reusable Surface & Motion Primitives */
+.dz-card {
+  background: var(--dz-surface);
+  border: 1px solid var(--dz-border);
+  box-shadow: var(--dz-shadow-card);
+  border-radius: 20px;
+  transition: border-color 180ms var(--dz-ease-spring), box-shadow 220ms var(--dz-ease-spring), transform 220ms var(--dz-ease-spring);
 }
 
-.dark ::-webkit-scrollbar-track {
-  background: #0B0F19;
+.dz-card-interactive:hover {
+  border-color: var(--dz-border-strong);
+  box-shadow: var(--dz-shadow-float);
+  transform: translateY(-2px);
 }
 
-.dark ::-webkit-scrollbar-thumb {
-  background: #1E293B;
-  border-radius: 4px;
+.dz-glass-bar {
+  background: var(--dz-glass);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-color: var(--dz-border);
 }
 
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+.dz-segmented {
+  background: rgba(118, 118, 128, 0.12);
+  border-radius: 12px;
+  padding: 3px;
+}
+.dark .dz-segmented {
+  background: rgba(118, 118, 128, 0.24);
 }
 
-/* Animated Gradient & Glowing Styles for Dzota Quiz */
-@keyframes gradientShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+.dz-segmented-item {
+  border-radius: 9px;
+  transition: background-color 180ms var(--dz-ease-spring), color 180ms var(--dz-ease-spring), box-shadow 180ms var(--dz-ease-spring), transform 140ms ease;
+}
+.dz-segmented-item-active {
+  background: var(--dz-surface);
+  color: var(--dz-ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+.dark .dz-segmented-item-active {
+  background: #3A3A3C;
+  color: #F5F5F7;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
 }
 
-@keyframes pulseGlow {
-  0%, 100% {
-    box-shadow: 0 0 15px rgba(99, 102, 241, 0.45), 0 0 30px rgba(236, 72, 153, 0.25);
-    transform: translateY(0);
+/* Refined Motion Keyframes (Calm Spring, Zero Neon Pulse) */
+@keyframes dzFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes dzSlideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes dzPopIn {
+  from { opacity: 0; transform: scale(0.97) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.animate-fadeIn,
+.animate-fade-in {
+  animation: dzFadeIn 220ms var(--dz-ease-spring) both;
+}
+.animate-slide-up {
+  animation: dzSlideUp 280ms var(--dz-ease-spring) both;
+}
+.animate-pop-in {
+  animation: dzPopIn 240ms var(--dz-ease-spring) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
-  50% {
-    box-shadow: 0 0 25px rgba(99, 102, 241, 0.7), 0 0 45px rgba(236, 72, 153, 0.45);
-    transform: translateY(-2px);
-  }
 }
 
-@keyframes crownFloat {
-  0%, 100% { transform: rotate(0deg) scale(1); }
-  25% { transform: rotate(-8deg) scale(1.15); }
-  75% { transform: rotate(8deg) scale(1.15); }
-}
-
+/* Legacy Branding Class Replacements (Stripped of AI Rainbow Neon) */
 .dzota-animated-gradient-text {
-  background: linear-gradient(90deg, #ff007a, #7928ca, #0070f3, #00dfd8, #ff007a);
-  background-size: 300% 300%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: gradientShift 4s ease infinite;
+  color: var(--dz-ink);
+  font-weight: 700;
+  letter-spacing: -0.025em;
 }
 
 .dzota-animated-gradient-border {
-  background: linear-gradient(90deg, #ff007a, #7928ca, #0070f3, #00dfd8, #ff007a);
-  background-size: 300% 300%;
-  animation: gradientShift 4s ease infinite, pulseGlow 3s ease-in-out infinite;
+  background: var(--dz-surface);
+  border: 1px solid var(--dz-border);
+  box-shadow: var(--dz-shadow-sm);
 }
 
-
-
-
-
-
-/* ========================================================
-   APPLE IPHONE 18 LIQUID GLASS - HIGH-PERFORMANCE EDITION
-   Ultra-Refined Optical Gloss, Specular Highlights, 120FPS Smooth
-   ======================================================== */
+/* ============================================================================
+   EXAM CARD & OPTION SURFACES (Apple Paper Elevation + Tactile Selection)
+   ============================================================================ */
 .apple-liquid-glass {
   position: relative;
   content-visibility: auto;
   contain-intrinsic-size: auto 230px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.22) 50%, rgba(255, 255, 255, 0.12) 100%);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  box-shadow: 
-    0 12px 32px -8px rgba(0, 0, 0, 0.1),
-    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -1px 1px 0 rgba(0, 0, 0, 0.03);
-  border-radius: 20px;
-  transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+  background: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 8px 24px -10px rgba(0, 0, 0, 0.07);
+  border-radius: 18px;
+  transition: transform 180ms var(--dz-ease-spring), box-shadow 180ms var(--dz-ease-spring), border-color 180ms ease;
   transform: translateZ(0);
 }
 
 @media (min-width: 640px) {
   .apple-liquid-glass {
-    border-radius: 26px;
+    border-radius: 20px;
   }
 }
 
-/* Hairline glass specular reflection sheen at top rim */
-.apple-liquid-glass::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 10%;
-  right: 10%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
-  pointer-events: none;
-}
-
-/* Flagged question: Apple Solar Amber Liquid Glass Aura */
 .apple-liquid-glass-flagged {
-  background: linear-gradient(135deg, rgba(254, 243, 199, 0.65) 0%, rgba(253, 230, 138, 0.35) 50%, rgba(249, 115, 22, 0.25) 100%) !important;
-  border: 2px solid rgba(245, 158, 11, 0.9) !important;
-  box-shadow: 
-    0 0 0 3px rgba(245, 158, 11, 0.3),
-    0 16px 36px -8px rgba(245, 158, 11, 0.35),
-    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -1px 2px 0 rgba(217, 119, 6, 0.2) !important;
+  background: #FFFBF2 !important;
+  border: 1.5px solid #D97706 !important;
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.14), 0 8px 20px -8px rgba(217, 119, 6, 0.15) !important;
 }
 
-/* Inner Question Container: Crisp White Gloss Capsule with Hairline Bevel */
 .apple-question-capsule {
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  box-shadow: 
-    0 2px 8px rgba(0, 0, 0, 0.04),
-    inset 0 1px 0 rgba(255, 255, 255, 1);
+  background: #FFFFFF;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
   border-radius: 14px;
 }
-@media (min-width: 640px) {
-  .apple-question-capsule {
-    border-radius: 18px;
-  }
-}
 
-/* Apple Floating Liquid Option Pills */
 .apple-liquid-option {
   position: relative;
-  background: linear-gradient(180deg, #ffffff 0%, rgba(248, 250, 252, 0.95) 100%);
-  border: 1.5px solid rgba(226, 232, 240, 0.95);
-  box-shadow: 
-    0 2px 6px rgba(0, 0, 0, 0.03),
-    inset 0 1px 0 rgba(255, 255, 255, 1);
+  background: #FFFFFF;
+  border: 1px solid rgba(0, 0, 0, 0.10);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
   border-radius: 12px;
-  color: #0f172a;
-  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  color: #1D1D1F;
+  transition: background-color 160ms var(--dz-ease-spring), border-color 160ms var(--dz-ease-spring), box-shadow 160ms var(--dz-ease-spring), transform 140ms ease;
+}
+
+.apple-liquid-option:hover {
+  background: #F5F5F7;
+  border-color: rgba(0, 0, 0, 0.18);
+}
+
+.apple-liquid-option:active {
+  transform: scale(0.992);
 }
 
 @media (min-width: 640px) {
   .apple-liquid-option {
-    border-radius: 15px;
+    border-radius: 14px;
   }
 }
 
 .apple-liquid-option-selected {
-  background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%) !important;
-  border: 2px solid #007AFF !important;
-  box-shadow: 
-    0 0 0 2.5px rgba(0, 122, 255, 0.25),
-    0 4px 14px rgba(0, 122, 255, 0.18),
-    inset 0 1px 0 #ffffff !important;
-  color: #1e3a8a !important;
+  background: rgba(0, 113, 227, 0.07) !important;
+  border: 1.5px solid #0071E3 !important;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.14) !important;
+  color: #004A99 !important;
 }
 
 .apple-liquid-option-flagged-selected {
-  background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%) !important;
-  border: 2px solid #f59e0b !important;
-  box-shadow: 
-    0 0 0 2.5px rgba(245, 158, 11, 0.3),
-    0 4px 14px rgba(245, 158, 11, 0.2),
-    inset 0 1px 0 #ffffff !important;
-  color: #78350f !important;
+  background: rgba(217, 119, 6, 0.09) !important;
+  border: 1.5px solid #D97706 !important;
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15) !important;
+  color: #78350F !important;
 }
 
 .apple-liquid-option-correct {
-  background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%) !important;
-  border: 2px solid #34C759 !important;
-  box-shadow: 
-    0 0 0 2.5px rgba(52, 199, 89, 0.25),
-    0 4px 14px rgba(52, 199, 89, 0.18),
-    inset 0 1px 0 #ffffff !important;
-  color: #064e3b !important;
+  background: rgba(30, 142, 62, 0.08) !important;
+  border: 1.5px solid #1E8E3E !important;
+  box-shadow: 0 0 0 3px rgba(30, 142, 62, 0.14) !important;
+  color: #0F5132 !important;
 }
 
 .apple-liquid-option-incorrect {
-  background: linear-gradient(180deg, #fef2f2 0%, #fee2e2 100%) !important;
-  border: 2px solid #FF3B30 !important;
-  box-shadow: 
-    0 0 0 2.5px rgba(255, 59, 48, 0.25),
-    0 4px 14px rgba(255, 59, 48, 0.18),
-    inset 0 1px 0 #ffffff !important;
-  color: #7f1d1d !important;
+  background: rgba(217, 48, 37, 0.07) !important;
+  border: 1.5px solid #D93025 !important;
+  box-shadow: 0 0 0 3px rgba(217, 48, 37, 0.14) !important;
+  color: #8A1C14 !important;
 }
 
-/* ========================================================
-   FOCUS MEDICAL PRO — DESIGN SYSTEM
-   Academic & Clinical Test-Taking Precision
-   Palette: Background #F7F9FC | Navy #17324D | Teal #087F8C | Success #E7F5EE
-   Font: Times New Roman | Radius: 12-18px | Transitions: 150-200ms
-   ======================================================== */
+/* ============================================================================
+   FOCUS MEDICAL PRO — CLINICAL PRECISION EXAM READING SURFACE
+   ============================================================================ */
 .font-times,
 .focus-medical-font {
-  font-family: 'Times New Roman', Times, Baskerville, Georgia, serif !important;
+  font-family: -apple-system, BlinkMacSystemFont, var(--font-inter, "Inter"), "SF Pro Text", "Segoe UI", sans-serif !important;
 }
 
 .focus-medical-bg {
-  background-color: #F7F9FC !important;
+  background-color: #F5F5F7 !important;
 }
 
 .focus-medical-navy {
-  color: #17324D !important;
+  color: #1D1D1F !important;
 }
 
 .focus-medical-card {
-  font-family: 'Times New Roman', Times, Baskerville, Georgia, serif !important;
+  font-family: -apple-system, BlinkMacSystemFont, var(--font-inter, "Inter"), "SF Pro Text", "Segoe UI", sans-serif !important;
   background: #FFFFFF !important;
-  border: 1px solid #E2E8F0 !important;
-  border-radius: 16px !important;
-  box-shadow: 0 4px 20px -4px rgba(23, 50, 77, 0.06), 0 1px 3px rgba(23, 50, 77, 0.04) !important;
-  transition: all 180ms ease-out !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 8px 24px -10px rgba(0, 0, 0, 0.06) !important;
+  transition: border-color 180ms ease-out, box-shadow 180ms ease-out !important;
 }
 
 .focus-medical-card:hover {
-  border-color: #CBD5E1 !important;
-  box-shadow: 0 8px 24px -6px rgba(23, 50, 77, 0.08) !important;
+  border-color: rgba(0, 0, 0, 0.13) !important;
 }
 
 .focus-medical-card-flagged {
-  border: 2px solid #F59E0B !important;
-  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2), 0 8px 24px -6px rgba(245, 158, 11, 0.2) !important;
-  background: #FFFDF7 !important;
+  border: 1.5px solid #D97706 !important;
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.14) !important;
+  background: #FFFBF2 !important;
 }
 
-/* Đáp án chuẩn Focus Medical Pro: chiều cao 54-64px trên PC, 44-48px trên mobile, cả hàng bấm được */
 .focus-medical-option {
-  font-family: 'Times New Roman', Times, Baskerville, Georgia, serif !important;
+  font-family: -apple-system, BlinkMacSystemFont, var(--font-inter, "Inter"), "SF Pro Text", "Segoe UI", sans-serif !important;
   display: flex !important;
   align-items: center !important;
-  min-height: 46px !important;
-  padding: 10px 16px !important;
+  min-height: 48px !important;
+  padding: 12px 16px !important;
   border-radius: 14px !important;
-  border: 1.5px solid #E2E8F0 !important;
+  border: 1px solid rgba(0, 0, 0, 0.10) !important;
   background: #FFFFFF !important;
-  color: #17324D !important;
+  color: #1D1D1F !important;
   cursor: pointer !important;
   user-select: none !important;
-  transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: background-color 160ms var(--dz-ease-spring), border-color 160ms var(--dz-ease-spring), transform 140ms ease !important;
   width: 100% !important;
   text-align: left !important;
 }
 
 @media (min-width: 640px) {
   .focus-medical-option {
-    min-height: 52px !important;
-    padding: 12px 18px !important;
-  }
-}
-
-@media (min-width: 768px) {
-  .focus-medical-option {
-    min-height: 58px !important;
-    max-height: 68px !important;
-    padding: 14px 20px !important;
-    border-radius: 16px !important;
+    min-height: 54px !important;
+    padding: 14px 18px !important;
   }
 }
 
 .focus-medical-option:hover {
-  border-color: #087F8C !important;
-  background: #F0FAFA !important;
-  transform: translateY(-1px) !important;
+  border-color: rgba(0, 113, 227, 0.45) !important;
+  background: #F5F9FF !important;
 }
 
 .focus-medical-option:active {
-  transform: scale(0.995) !important;
+  transform: scale(0.994) !important;
 }
 
-/* Đang chọn */
 .focus-medical-option-selected {
-  border: 2px solid #087F8C !important;
-  background: #F0FAFA !important;
-  box-shadow: 0 0 0 3px rgba(8, 127, 140, 0.18), 0 4px 12px rgba(8, 127, 140, 0.1) !important;
-  color: #17324D !important;
+  border: 1.5px solid #0071E3 !important;
+  background: rgba(0, 113, 227, 0.07) !important;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.14) !important;
+  color: #1D1D1F !important;
 }
 
-/* Đánh dấu xem lại đang chọn */
 .focus-medical-option-flagged-selected {
-  border: 2px solid #F59E0B !important;
-  background: #FEF9EE !important;
-  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2) !important;
+  border: 1.5px solid #D97706 !important;
+  background: #FFFBF2 !important;
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15) !important;
   color: #78350F !important;
 }
 
-/* Phản hồi đúng: #E7F5EE */
 .focus-medical-option-correct {
-  border: 2px solid #087F8C !important;
-  background: #E7F5EE !important;
-  box-shadow: 0 0 0 3px rgba(8, 127, 140, 0.18) !important;
-  color: #0E6245 !important;
+  border: 1.5px solid #1E8E3E !important;
+  background: #EDF7F0 !important;
+  box-shadow: 0 0 0 3px rgba(30, 142, 62, 0.14) !important;
+  color: #0F5132 !important;
 }
 
-/* Phản hồi sai */
 .focus-medical-option-incorrect {
-  border: 2px solid #E53E3E !important;
-  background: #FDF2F2 !important;
-  box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.18) !important;
-  color: #9B2C2C !important;
+  border: 1.5px solid #D93025 !important;
+  background: #FCEEEE !important;
+  box-shadow: 0 0 0 3px rgba(217, 48, 37, 0.14) !important;
+  color: #8A1C14 !important;
 }
 
-/* Badge A, B, C, D */
 .focus-medical-letter {
   width: 28px !important;
   height: 28px !important;
-  border-radius: 10px !important;
+  border-radius: 999px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  font-weight: 700 !important;
+  font-weight: 600 !important;
   font-size: 13px !important;
-  border: 1px solid #CBD5E1 !important;
-  background: #F8FAFC !important;
-  color: #17324D !important;
+  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  background: #F5F5F7 !important;
+  color: #1D1D1F !important;
   flex-shrink: 0 !important;
   margin-right: 12px !important;
-  transition: all 180ms ease !important;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease !important;
 }
 
 @media (min-width: 640px) {
   .focus-medical-letter {
-    width: 32px !important;
-    height: 32px !important;
-    font-size: 14px !important;
-    margin-right: 16px !important;
+    width: 30px !important;
+    height: 30px !important;
+    font-size: 13px !important;
+    margin-right: 14px !important;
   }
 }
 
 .focus-medical-letter-selected {
-  background: #087F8C !important;
-  border-color: #087F8C !important;
+  background: #0071E3 !important;
+  border-color: #0071E3 !important;
   color: #FFFFFF !important;
 }
 
 .focus-medical-letter-correct {
-  background: #087F8C !important;
-  border-color: #087F8C !important;
+  background: #1E8E3E !important;
+  border-color: #1E8E3E !important;
   color: #FFFFFF !important;
 }
 
 .focus-medical-letter-incorrect {
-  background: #E53E3E !important;
-  border-color: #E53E3E !important;
+  background: #D93025 !important;
+  border-color: #D93025 !important;
   color: #FFFFFF !important;
 }
 
-/* Ẩn hoàn toàn tất cả widget mini chat, mạng xã hội, notification khi bật chế độ tập trung */
+/* Focus Mode Locking — Preserved 100% */
 body.focus-medical-locked #zalo-chat-widget,
 body.focus-medical-locked .zalo-chat-widget,
 body.focus-medical-locked #fb-root,
@@ -401,7 +478,6 @@ body.focus-medical-locked iframe[src*="zalo" i] {
   pointer-events: none !important;
 }
 
-/* Khóa chống vuốt thoát / Edge swipe / Pull to refresh / Overscroll trên điện thoại */
 html.focus-medical-locked,
 body.focus-medical-locked {
   overscroll-behavior: none !important;
@@ -412,15 +488,13 @@ body.focus-medical-locked {
   -webkit-user-select: none !important;
 }
 
-/* Toast biến mất siêu tốc, tinh tế, không chắn màn hình */
 @keyframes focusFastToastFade {
-  0% { opacity: 0; transform: translate(-50%, -8px) scale(0.96); }
+  0% { opacity: 0; transform: translate(-50%, -8px) scale(0.97); }
   15% { opacity: 1; transform: translate(-50%, 0) scale(1); }
   80% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-  100% { opacity: 0; transform: translate(-50%, -8px) scale(0.96); }
+  100% { opacity: 0; transform: translate(-50%, -8px) scale(0.97); }
 }
 
 .focus-fast-toast {
-  animation: focusFastToastFade 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: focusFastToastFade 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
-

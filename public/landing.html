@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi" class="scroll-smooth dark">
+<html lang="vi" class="scroll-smooth light">
 <head>
     <meta charset="UTF-8">
     <script>
@@ -10,8 +10,11 @@
             window.location.replace('/index.html' + window.location.search);
             return;
           }
-          var savedTheme = localStorage.getItem('dzota_landing_theme');
-          if (savedTheme === 'light') {
+          var savedTheme = localStorage.getItem('dzota_landing_theme') || localStorage.getItem('dzota_theme');
+          if (savedTheme === 'dark') {
+            document.documentElement.classList.remove('light');
+            document.documentElement.classList.add('dark');
+          } else {
             document.documentElement.classList.remove('dark');
             document.documentElement.classList.add('light');
           }
@@ -19,8 +22,8 @@
       })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-    <title>Dzota — Nền Tảng Học Tập, Khảo Thí Thông Minh & Hệ Sinh Thái Y Khoa</title>
-    <meta name="description" content="Dzota — Hệ sinh thái học tập & khảo thí trực tuyến thế hệ mới: Tạo đề AI chuẩn Bloom, Thi Offline & Battle, Trợ lý NoteBook ND, 423+ hoạt chất Dược lý lâm sàng & Mô phỏng chạy trạm OSCE." />
+    <title>Dzota — Nền Tảng Học Tập, Khảo Thí & Hệ Sinh Thái Y Khoa</title>
+    <meta name="description" content="Dzota — Hệ sinh thái học tập & khảo thí trực tuyến chuẩn mực: Tạo đề AI chuẩn Bloom, Thi Offline & Battle, Trợ lý NoteBook ND, 423+ hoạt chất Dược lý lâm sàng & Mô phỏng chạy trạm OSCE." />
 
     <!-- Open Graph -->
     <meta property="og:title" content="Dzota — Nền Tảng Học Tập & Khảo Thí Thông Minh" />
@@ -30,10 +33,10 @@
     <link rel="icon" type="image/png" href="/logo-dzota.png" />
     <link rel="apple-touch-icon" href="/logo-dzota.png" />
 
-    <!-- Fonts: Be Vietnam Pro + JetBrains Mono -->
+    <!-- Typography: Inter (SF Pro optical companion with full Vietnamese diacritics) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -43,23 +46,13 @@
         theme: {
           extend: {
             fontFamily: {
-              sans: ['"Be Vietnam Pro"', 'system-ui', '-apple-system', 'sans-serif'],
-              mono: ['"JetBrains Mono"', 'monospace'],
+              sans: ['-apple-system', 'BlinkMacSystemFont', '"Inter"', '"SF Pro Text"', 'system-ui', 'sans-serif'],
             },
             colors: {
-              obsidian: {
-                950: '#050811',
-                900: '#090E1A',
-                850: '#0E1526',
-                800: '#131C31',
-              },
-              brand: {
-                50: '#ECFDF5',
-                100: '#D1FAE5',
-                300: '#6EE7B7',
-                400: '#34D399',
-                500: '#10B981',
-                600: '#059669',
+              accent: {
+                DEFAULT: '#0071E3',
+                hover: '#0077ED',
+                dark: '#0A84FF',
               }
             }
           }
@@ -72,106 +65,167 @@
 
     <style>
       :root {
-        --bg-primary: #050811;
-        --bg-elevated: rgba(14, 21, 38, 0.78);
-        --bg-card: rgba(15, 23, 42, 0.65);
-        --border-subtle: rgba(255, 255, 255, 0.08);
-        --border-strong: rgba(52, 211, 153, 0.35);
-        --text-main: #F8FAFC;
-        --text-muted: #94A3B8;
-        --nav-bg: rgba(5, 8, 17, 0.80);
+        --bg: #F5F5F7;
+        --surface: #FFFFFF;
+        --surface-2: #F2F2F7;
+        --surface-hover: #E8E8ED;
+        --glass: rgba(255, 255, 255, 0.80);
+        --border: rgba(0, 0, 0, 0.08);
+        --border-strong: rgba(0, 0, 0, 0.14);
+        --ink: #1D1D1F;
+        --ink-2: #6E6E73;
+        --ink-3: #86868B;
+        --accent: #0071E3;
+        --accent-hover: #0077ED;
+        --accent-soft: rgba(0, 113, 227, 0.10);
+        --green: #1E8E3E;
+        --green-soft: rgba(30, 142, 62, 0.10);
+        --amber: #C97A00;
+        --amber-soft: rgba(201, 122, 0, 0.11);
+        --red: #D93025;
+        --red-soft: rgba(217, 48, 37, 0.10);
+        --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03), 0 8px 24px -8px rgba(0, 0, 0, 0.05);
+        --shadow-float: 0 14px 40px -10px rgba(0, 0, 0, 0.11), 0 2px 6px rgba(0, 0, 0, 0.04);
+        --seg-bg: rgba(118, 118, 128, 0.12);
+        --seg-thumb: #FFFFFF;
+        --seg-shadow: 0 1px 3px rgba(0, 0, 0, 0.09), 0 1px 1px rgba(0, 0, 0, 0.04);
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
       }
 
-      html.light {
-        --bg-primary: #F8FAFC;
-        --bg-elevated: rgba(255, 255, 255, 0.92);
-        --bg-card: rgba(255, 255, 255, 0.95);
-        --border-subtle: rgba(15, 23, 42, 0.09);
-        --border-strong: rgba(16, 185, 129, 0.45);
-        --text-main: #0F172A;
-        --text-muted: #475569;
-        --nav-bg: rgba(248, 250, 252, 0.86);
+      html.dark {
+        --bg: #111113;
+        --surface: #1C1C1E;
+        --surface-2: #2C2C2E;
+        --surface-hover: #3A3A3C;
+        --glass: rgba(28, 28, 30, 0.80);
+        --border: rgba(255, 255, 255, 0.09);
+        --border-strong: rgba(255, 255, 255, 0.16);
+        --ink: #F5F5F7;
+        --ink-2: #98989D;
+        --ink-3: #6E6E73;
+        --accent: #0A84FF;
+        --accent-hover: #3399FF;
+        --accent-soft: rgba(10, 132, 255, 0.16);
+        --green: #30D158;
+        --green-soft: rgba(48, 209, 88, 0.16);
+        --amber: #FF9F0A;
+        --amber-soft: rgba(255, 159, 10, 0.16);
+        --red: #FF453A;
+        --red-soft: rgba(255, 69, 58, 0.16);
+        --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.40), 0 12px 28px -12px rgba(0, 0, 0, 0.55);
+        --shadow-float: 0 20px 48px -12px rgba(0, 0, 0, 0.72);
+        --seg-bg: rgba(118, 118, 128, 0.24);
+        --seg-thumb: #3A3A3C;
+        --seg-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      }
+
+      html {
+        font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+        -webkit-tap-highlight-color: transparent;
       }
 
       body {
-        background-color: var(--bg-primary);
-        color: var(--text-main);
-        font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+        background-color: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Text", system-ui, sans-serif;
+        max-width: 100vw;
         overflow-x: hidden;
-        transition: background-color 0.25s ease, color 0.25s ease;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        transition: background-color 220ms ease, color 220ms ease;
       }
 
-      /* Light mode adaptive overrides */
-      html.light .theme-surface {
-        background-color: #FFFFFF !important;
-        border-color: rgba(15, 23, 42, 0.09) !important;
-        box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.06) !important;
-      }
-      html.light .theme-subsurface {
-        background-color: #F1F5F9 !important;
-        border-color: rgba(15, 23, 42, 0.08) !important;
-      }
-      html.light .theme-heading {
-        color: #0F172A !important;
-      }
-      html.light .theme-body {
-        color: #475569 !important;
-      }
-      html.light .theme-nav {
-        background-color: rgba(255, 255, 255, 0.88) !important;
-        border-color: rgba(15, 23, 42, 0.08) !important;
-      }
-      html.light .grid-backdrop {
-        opacity: 0.04 !important;
-        background-image: linear-gradient(to right, #0f172a 1px, transparent 1px), linear-gradient(to bottom, #0f172a 1px, transparent 1px) !important;
+      .dz-glass {
+        background: var(--glass);
+        -webkit-backdrop-filter: saturate(180%) blur(20px);
+        backdrop-filter: saturate(180%) blur(20px);
       }
 
-      /* Architectural Grid Backdrop */
-      .grid-backdrop {
-        background-size: 56px 56px;
-        background-image:
-          linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-          linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-        mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, #000 45%, transparent 100%);
-        -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, #000 45%, transparent 100%);
+      .dz-surface {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-card);
+        transition: transform 240ms var(--ease), border-color 180ms ease, box-shadow 240ms var(--ease);
       }
 
-      /* Spotlight Bento Card */
-      .bento-card {
-        position: relative;
-        background: var(--bg-card);
-        border: 1px solid var(--border-subtle);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
-        overflow: hidden;
-      }
-      .bento-card::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: radial-gradient(
-          480px circle at var(--mx, -500px) var(--my, -500px),
-          rgba(16, 185, 129, 0.11),
-          transparent 45%
-        );
-        pointer-events: none;
-        z-index: 0;
-      }
-      .bento-card:hover {
-        transform: translateY(-3px);
+      .dz-surface-lift:hover {
+        transform: translateY(-2px);
         border-color: var(--border-strong);
-      }
-      .bento-card > * {
-        position: relative;
-        z-index: 1;
+        box-shadow: var(--shadow-float);
       }
 
-      /* Scroll Reveal */
+      .dz-subsurface {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+      }
+
+      .dz-input {
+        background: var(--surface-2);
+        border: 1px solid transparent;
+        color: var(--ink);
+        transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+      }
+      .dz-input::placeholder { color: var(--ink-3); }
+      .dz-input:focus {
+        background: var(--surface);
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+        outline: none;
+      }
+
+      .dz-btn-primary {
+        background: var(--accent);
+        color: #FFFFFF;
+        transition: background-color 160ms ease, transform 140ms var(--ease), box-shadow 180ms ease;
+      }
+      .dz-btn-primary:hover { background: var(--accent-hover); }
+      .dz-btn-primary:active { transform: scale(0.98); }
+
+      .dz-btn-secondary {
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--border-strong);
+        transition: background-color 160ms ease, border-color 160ms ease, transform 140ms var(--ease);
+      }
+      .dz-btn-secondary:hover { background: var(--surface-2); }
+      .dz-btn-secondary:active { transform: scale(0.98); }
+
+      .dz-btn-tinted {
+        background: var(--accent-soft);
+        color: var(--accent);
+        transition: background-color 160ms ease, transform 140ms var(--ease);
+      }
+      .dz-btn-tinted:hover { filter: brightness(0.96); }
+      .dz-btn-tinted:active { transform: scale(0.98); }
+
+      .dz-seg-track {
+        background: var(--seg-bg);
+        border-radius: 12px;
+        padding: 3px;
+      }
+      .dz-seg-active {
+        background: var(--seg-thumb);
+        color: var(--ink);
+        box-shadow: var(--seg-shadow);
+      }
+      .dz-seg-idle {
+        color: var(--ink-2);
+      }
+      .dz-seg-idle:hover {
+        color: var(--ink);
+      }
+
+      .ink { color: var(--ink); }
+      .ink-2 { color: var(--ink-2); }
+      .ink-3 { color: var(--ink-3); }
+      .ink-accent { color: var(--accent); }
+      .tabular-nums { font-variant-numeric: tabular-nums; }
+
+      /* Subtle editorial scroll reveal */
       .reveal {
         opacity: 0;
-        transform: translateY(22px);
-        transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        transform: translateY(14px);
+        transition: opacity 520ms var(--ease), transform 520ms var(--ease);
       }
       .reveal.is-visible {
         opacity: 1;
@@ -179,112 +233,77 @@
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .reveal {
-          opacity: 1 !important;
-          transform: none !important;
-          transition: none !important;
-        }
-        .bento-card:hover {
-          transform: none !important;
-        }
+        .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+        .dz-surface-lift:hover { transform: none !important; }
       }
 
-      /* Scrollbar */
-      ::-webkit-scrollbar { width: 8px; height: 8px; }
+      ::-webkit-scrollbar { width: 7px; height: 7px; }
       ::-webkit-scrollbar-track { background: transparent; }
-      ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
-      ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.45); }
+      ::-webkit-scrollbar-thumb { background: rgba(142, 142, 147, 0.30); border-radius: 999px; }
 
-      /* Safe bottom padding for mobile dock */
-      .pb-safe-dock {
-        padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
-      }
-      @media (min-width: 768px) {
-        .pb-safe-dock {
-          padding-bottom: 0;
-        }
-      }
-      /* Prevent iOS Safari zoom on input tap & horizontal overflow */
-      html, body {
-        max-width: 100vw;
-        overflow-x: hidden;
-      }
+      .pb-safe-dock { padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)); }
+      @media (min-width: 768px) { .pb-safe-dock { padding-bottom: 0; } }
+
       @media (max-width: 640px) {
-        input, select, textarea {
-          font-size: 16px !important;
-        }
+        input, select, textarea { font-size: 16px !important; }
       }
     </style>
 </head>
-<body class="pb-safe-dock antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+<body class="pb-safe-dock antialiased">
 
-    <!-- Top Scroll Progress Bar -->
-    <div id="scrollProgress" class="fixed top-0 left-0 h-[2.5px] bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 z-[70] w-0 transition-[width] duration-75"></div>
-
-    <!-- Ambient Background Glows -->
-    <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
-        <div class="grid-backdrop absolute inset-0"></div>
-        <div class="absolute -top-44 left-1/2 -translate-x-1/2 w-[780px] h-[420px] rounded-full bg-emerald-500/[0.09] blur-[130px]"></div>
-        <div class="absolute top-[38%] -right-40 w-[460px] h-[460px] rounded-full bg-cyan-500/[0.07] blur-[130px]"></div>
-    </div>
+    <!-- Hairline Top Reading Progress -->
+    <div id="scrollProgress" class="fixed top-0 left-0 h-[2px] z-[70] w-0 transition-[width] duration-75" style="background: var(--accent);"></div>
 
     <!-- ============================================================== -->
-    <!-- 1. STICKY NAVIGATION HEADER                                    -->
+    <!-- 1. FROSTED GLASS NAVIGATION BAR (APPLE HIG)                    -->
     <!-- ============================================================== -->
-    <header class="sticky top-0 z-50 border-b border-white/[0.07] bg-[#050811]/85 backdrop-blur-xl theme-nav transition-all">
-        <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-14 sm:h-[70px] flex items-center justify-between gap-2">
-            <!-- Brand Logo -->
-            <a href="/" class="flex items-center gap-2 sm:gap-3 group shrink-0 min-w-0">
-                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-white p-1 shadow-md shadow-emerald-500/10 border border-slate-200/80 flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
-                    <img src="/logo-dzota.png" alt="Dzota Logo" class="w-full h-full object-contain" />
+    <header class="sticky top-0 z-50 dz-glass border-b" style="border-color: var(--border);">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+            <!-- Brand -->
+            <a href="/" class="flex items-center gap-2.5 group shrink-0 min-w-0">
+                <div class="w-8 h-8 rounded-[10px] bg-white p-1 flex items-center justify-center shrink-0 border shadow-xs" style="border-color: rgba(0,0,0,0.08);">
+                    <img src="/logo-dzota.png" alt="Dzota" class="w-full h-full object-contain" />
                 </div>
-                <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-base sm:text-xl font-black tracking-tight text-white theme-heading leading-none">DZOTA</span>
-                        <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">EDU</span>
-                    </div>
-                    <span class="hidden sm:block text-[11px] font-medium text-slate-400 theme-body leading-tight mt-0.5">
-                        Học Tập & Khảo Thí Thông Minh
-                    </span>
+                <div class="min-w-0 flex items-baseline gap-1.5">
+                    <span class="text-[16px] font-semibold tracking-[-0.02em] ink leading-none">Dzota</span>
+                    <span class="hidden sm:inline text-[12px] font-medium ink-3">Academy</span>
                 </div>
             </a>
 
-            <!-- Desktop Navigation Links -->
-            <nav class="hidden lg:flex items-center gap-1 bg-white/[0.03] border border-white/[0.06] theme-subsurface rounded-full px-2 py-1">
-                <a href="#interactive-demo" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:text-emerald-400 theme-body transition">Trải Nghiệm Trực Tiếp</a>
-                <a href="#ecosystem" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:text-emerald-400 theme-body transition">Hệ Sinh Thái</a>
-                <a href="/duocly" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:text-emerald-400 theme-body transition">Dược Lý 423+</a>
-                <a href="/dynex" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:text-emerald-400 theme-body transition">OSCE Chạy Trạm</a>
-                <a href="/notebook" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:text-emerald-400 theme-body transition">NoteBook AI</a>
-                <a href="#faq" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:text-emerald-400 theme-body transition">Hỏi Đáp</a>
+            <!-- Desktop Navigation -->
+            <nav class="hidden lg:flex items-center gap-1">
+                <a href="#interactive-demo" class="px-3 py-1.5 rounded-full text-[13px] font-medium ink-2 hover:text-[var(--ink)] hover:bg-[var(--surface-2)] transition">Trải nghiệm</a>
+                <a href="#ecosystem" class="px-3 py-1.5 rounded-full text-[13px] font-medium ink-2 hover:text-[var(--ink)] hover:bg-[var(--surface-2)] transition">Hệ sinh thái</a>
+                <a href="/duocly" class="px-3 py-1.5 rounded-full text-[13px] font-medium ink-2 hover:text-[var(--ink)] hover:bg-[var(--surface-2)] transition">Dược lý 423+</a>
+                <a href="/dynex" class="px-3 py-1.5 rounded-full text-[13px] font-medium ink-2 hover:text-[var(--ink)] hover:bg-[var(--surface-2)] transition">OSCE Chạy trạm</a>
+                <a href="/notebook" class="px-3 py-1.5 rounded-full text-[13px] font-medium ink-2 hover:text-[var(--ink)] hover:bg-[var(--surface-2)] transition">NoteBook ND</a>
+                <a href="#faq" class="px-3 py-1.5 rounded-full text-[13px] font-medium ink-2 hover:text-[var(--ink)] hover:bg-[var(--surface-2)] transition">Hỏi đáp</a>
             </nav>
 
-            <!-- Right Actions -->
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <!-- Theme Switcher -->
+            <!-- Right Controls -->
+            <div class="flex items-center gap-2 shrink-0">
                 <button
                     type="button"
                     onclick="toggleLandingTheme()"
                     id="themeToggleBtn"
-                    class="w-9 h-9 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 theme-subsurface flex items-center justify-center text-slate-300 theme-heading transition cursor-pointer shrink-0"
+                    class="w-8 h-8 rounded-full flex items-center justify-center ink-2 hover:text-[var(--ink)] hover:bg-[var(--surface-2)] transition cursor-pointer shrink-0"
                     aria-label="Đổi giao diện Sáng / Tối"
                     title="Đổi chế độ Sáng / Tối"
                 >
-                    <svg id="iconSun" class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <svg id="iconSun" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                         <circle cx="12" cy="12" r="4"></circle>
                         <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
                     </svg>
-                    <svg id="iconMoon" class="w-4 h-4 text-slate-700 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <svg id="iconMoon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
                     </svg>
                 </button>
 
-                <!-- Dynamic Auth / Dashboard CTA -->
-                <div id="navAuthArea" class="flex items-center gap-1.5 sm:gap-2">
+                <div id="navAuthArea" class="flex items-center gap-2">
                     <button
                         type="button"
                         onclick="openAuthModal('login')"
-                        class="hidden sm:inline-flex items-center px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 theme-subsurface theme-heading transition cursor-pointer"
+                        class="hidden sm:inline-flex items-center px-3.5 py-1.5 rounded-full text-[13px] font-medium ink-2 hover:text-[var(--ink)] hover:bg-[var(--surface-2)] transition cursor-pointer"
                     >
                         Đăng nhập
                     </button>
@@ -292,182 +311,164 @@
                         href="/dashboard"
                         id="primaryDashboardBtn"
                         onclick="return handleDashboardClick(event)"
-                        class="inline-flex items-center gap-1 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition active:scale-95 whitespace-nowrap"
+                        class="dz-btn-primary inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[13px] font-medium whitespace-nowrap"
                     >
-                        <span>Dashboard</span>
-                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                        </svg>
+                        <span>Mở Dashboard</span>
                     </a>
                 </div>
 
-                <!-- Mobile Quick Drawer Button -->
                 <button
                     type="button"
                     onclick="toggleMobileDrawer()"
-                    class="lg:hidden w-9 h-9 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 theme-subsurface flex items-center justify-center text-slate-200 theme-heading transition cursor-pointer shrink-0"
+                    class="lg:hidden w-8 h-8 rounded-full flex items-center justify-center ink-2 hover:bg-[var(--surface-2)] transition cursor-pointer shrink-0"
                     aria-label="Mở menu điều hướng"
                 >
-                    <svg id="mobileMenuOpenIcon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                    <svg id="mobileMenuOpenIcon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
                     </svg>
-                    <svg id="mobileMenuCloseIcon" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <svg id="mobileMenuCloseIcon" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
                 </button>
             </div>
         </div>
 
-        <!-- Mobile Expandable Menu Drawer -->
-        <div id="mobileTopDrawer" class="hidden lg:hidden border-t border-white/[0.07] bg-[#070B16]/98 theme-surface px-4 py-4 space-y-3 shadow-2xl">
-            <div class="grid grid-cols-2 gap-2 text-xs font-bold">
-                <a href="/dashboard" onclick="toggleMobileDrawer(); return handleDashboardClick(event)" class="p-3 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-between">
-                    <span>Bàn Học Chính</span><span>→</span>
+        <!-- Mobile Drawer -->
+        <div id="mobileTopDrawer" class="hidden lg:hidden border-t px-4 py-4 space-y-3" style="background: var(--surface); border-color: var(--border);">
+            <div class="grid grid-cols-2 gap-2 text-[13px] font-medium">
+                <a href="/dashboard" onclick="toggleMobileDrawer(); return handleDashboardClick(event)" class="p-3 rounded-xl dz-btn-tinted flex items-center justify-between">
+                    <span>Bàn học chính</span><span>→</span>
                 </a>
-                <a href="/duocly" class="p-3 rounded-xl bg-white/[0.04] theme-subsurface text-white theme-heading border border-white/10 flex items-center justify-between">
-                    <span>Dược Lý 423+</span><span>→</span>
+                <a href="/duocly" class="p-3 rounded-xl dz-subsurface ink flex items-center justify-between">
+                    <span>Dược lý 423+</span><span>→</span>
                 </a>
-                <a href="/dynex" class="p-3 rounded-xl bg-white/[0.04] theme-subsurface text-white theme-heading border border-white/10 flex items-center justify-between">
-                    <span>Chạy Trạm OSCE</span><span>→</span>
+                <a href="/dynex" class="p-3 rounded-xl dz-subsurface ink flex items-center justify-between">
+                    <span>Chạy trạm OSCE</span><span>→</span>
                 </a>
-                <a href="/notebook" class="p-3 rounded-xl bg-white/[0.04] theme-subsurface text-white theme-heading border border-white/10 flex items-center justify-between">
-                    <span>NoteBook AI</span><span>→</span>
+                <a href="/notebook" class="p-3 rounded-xl dz-subsurface ink flex items-center justify-between">
+                    <span>NoteBook ND</span><span>→</span>
                 </a>
             </div>
-            <div class="flex items-center justify-between pt-2 border-t border-white/[0.07] text-xs">
-                <button type="button" onclick="toggleMobileDrawer(); openAuthModal('login')" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold cursor-pointer">
+            <div class="flex items-center justify-between pt-3 border-t text-[13px]" style="border-color: var(--border);">
+                <button type="button" onclick="toggleMobileDrawer(); openAuthModal('login')" class="dz-btn-primary px-4 py-2 rounded-full font-medium cursor-pointer">
                     Đăng nhập / Đăng ký
                 </button>
-                <a href="https://zalo.me/0914659511" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-400">
-                    Zalo hỗ trợ: 0914659511
+                <a href="https://zalo.me/0914659511" target="_blank" rel="noopener noreferrer" class="font-medium ink-accent">
+                    Zalo: 0914659511
                 </a>
             </div>
         </div>
     </header>
 
-    <main class="relative z-10">
+    <main>
         <!-- ============================================================== -->
-        <!-- 2. HERO SECTION + INSTANT EXAM ENTRY                           -->
+        <!-- 2. HERO SECTION (CALM EDITORIAL + INSTANT WORKSPACE CARD)      -->
         <!-- ============================================================== -->
-        <section class="pt-6 pb-10 sm:pt-14 sm:pb-20 lg:pt-20 lg:pb-24 px-3.5 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-center">
-                <!-- Left Column: Value Proposition & Quick Exam Launcher -->
-                <div class="lg:col-span-7 space-y-4 sm:space-y-6">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-[11px] sm:text-xs font-bold max-w-full">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
-                        <span class="truncate">Hệ Sinh Thái Học Tập & Khảo Thí Thông Minh</span>
-                    </div>
-
-                    <h1 class="text-[28px] sm:text-5xl lg:text-[54px] font-black tracking-tight text-white theme-heading leading-[1.16] sm:leading-[1.12]">
-                        Học tập chủ động.<br />
-                        Khảo thí chuẩn xác cùng <span class="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">Dzota Academy.</span>
-                    </h1>
-
-                    <p class="text-[13px] sm:text-base lg:text-lg text-slate-400 theme-body leading-relaxed max-w-2xl">
-                        Từ <strong class="text-slate-200 theme-heading">Phòng thi trắc nghiệm AI</strong> (Online, Offline & Battle), <strong class="text-slate-200 theme-heading">NoteBook ND</strong>, đến <strong class="text-slate-200 theme-heading">423+ thuốc Dược lý</strong> và <strong class="text-slate-200 theme-heading">Chạy trạm OSCE</strong> — gói gọn trên một bàn học duy nhất.
+        <section class="pt-10 pb-14 sm:pt-16 sm:pb-24 px-4 sm:px-6 max-w-6xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                <!-- Left Column -->
+                <div class="lg:col-span-7 space-y-6">
+                    <p class="text-[13px] font-semibold tracking-[-0.01em] ink-accent">
+                        Dzota Academy · Nền tảng học tập & khảo thí Y khoa
                     </p>
 
-                    <!-- Primary Action Buttons -->
-                    <div class="grid grid-cols-2 sm:flex sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 pt-0.5">
+                    <h1 class="text-[34px] sm:text-[48px] lg:text-[56px] font-semibold tracking-[-0.032em] ink leading-[1.08]">
+                        Học tập tinh gọn.<br />
+                        Khảo thí chuẩn xác.
+                    </h1>
+
+                    <p class="text-[15px] sm:text-[17px] ink-2 leading-[1.6] max-w-xl font-normal">
+                        Phòng thi trắc nghiệm hỗ trợ Offline, trợ lý nghiên cứu giáo trình NoteBook ND, cẩm nang 423+ hoạt chất Dược lý lâm sàng và mô phỏng chạy trạm OSCE — hội tụ trong một không gian duy nhất.
+                    </p>
+
+                    <!-- Calm Primary & Secondary Pill CTAs -->
+                    <div class="flex flex-wrap items-center gap-3 pt-1">
                         <a
                             href="/dashboard"
                             onclick="return handleDashboardClick(event)"
-                            class="inline-flex items-center justify-center gap-2 px-3.5 sm:px-6 py-3 sm:py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-xs sm:text-base shadow-xl shadow-emerald-500/20 transition-all active:scale-[0.98] text-center"
+                            class="dz-btn-primary inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-[15px] font-medium"
                         >
-                            <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-                                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-                                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-                                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                            <span id="heroMainCtaText">Mở Dashboard</span>
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
                             </svg>
-                            <span id="heroMainCtaText" class="truncate">Mở Dashboard</span>
                         </a>
 
                         <a
                             href="#interactive-demo"
-                            class="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-6 py-3 sm:py-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 theme-surface text-white theme-heading font-bold text-xs sm:text-base transition-all text-center"
+                            class="dz-btn-secondary inline-flex items-center justify-center gap-1.5 px-6 py-3 rounded-full text-[15px] font-medium"
                         >
-                            <span class="truncate">Làm Thử Đề</span>
-                            <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                            </svg>
+                            <span>Trải nghiệm đề mẫu</span>
                         </a>
                     </div>
 
-                    <!-- Instant Exam Code / Link Entry Bar (Single compact row even on mobile) -->
-                    <div class="p-1.5 sm:p-2 rounded-2xl bg-[#0B1120]/90 border border-white/10 theme-surface max-w-xl shadow-lg">
-                        <form onsubmit="handleQuickExamOpen(event)" class="flex items-center gap-1.5 sm:gap-2">
+                    <!-- Apple Spotlight-style Instant Exam Code Capsule -->
+                    <div class="max-w-lg pt-1">
+                        <form onsubmit="handleQuickExamOpen(event)" class="dz-surface rounded-full p-1.5 flex items-center gap-1.5">
                             <div class="relative flex-1 flex items-center min-w-0">
-                                <svg class="w-4 h-4 text-emerald-400 absolute left-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                                <svg class="w-4 h-4 ink-3 absolute left-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
                                 </svg>
                                 <input
                                     type="text"
                                     id="quickExamInput"
-                                    placeholder="Dán link hoặc mã ID đề thi..."
-                                    class="w-full pl-9 pr-2 py-2 bg-transparent text-sm text-white theme-heading placeholder:text-slate-500 focus:outline-none font-medium min-w-0"
+                                    placeholder="Dán link hoặc mã ID đề thi để vào phòng thi ngay..."
+                                    class="w-full pl-10 pr-3 py-2 bg-transparent text-[14px] ink placeholder:text-[var(--ink-3)] focus:outline-none min-w-0"
                                 />
                             </div>
                             <button
                                 type="submit"
-                                class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 border border-emerald-500/30 font-extrabold text-xs sm:text-sm transition-all shrink-0 cursor-pointer whitespace-nowrap"
+                                class="dz-btn-tinted px-4 py-2 rounded-full text-[13px] font-semibold shrink-0 cursor-pointer whitespace-nowrap"
                             >
-                                Vào Thi →
+                                Vào thi
                             </button>
                         </form>
                     </div>
 
-                    <!-- Trust Metrics Bar -->
-                    <div class="grid grid-cols-3 gap-2.5 sm:gap-4 pt-2 border-t border-white/[0.07] max-w-xl">
-                        <div class="min-w-0">
-                            <div class="text-lg sm:text-2xl font-black font-mono text-white theme-heading">100%</div>
-                            <div class="text-[11px] sm:text-xs font-medium text-slate-400 theme-body leading-snug">Thi mượt cả khi Offline</div>
+                    <!-- Quiet Key Facts Strip -->
+                    <div class="grid grid-cols-3 gap-6 pt-5 border-t max-w-lg" style="border-color: var(--border);">
+                        <div>
+                            <div class="text-[22px] sm:text-[26px] font-semibold tracking-[-0.02em] ink tabular-nums">100%</div>
+                            <div class="text-[12px] ink-2 mt-0.5 leading-snug">Làm bài mượt khi Offline</div>
                         </div>
-                        <div class="min-w-0">
-                            <div class="text-lg sm:text-2xl font-black font-mono text-emerald-400">423+</div>
-                            <div class="text-[11px] sm:text-xs font-medium text-slate-400 theme-body leading-snug">Thuốc Dược thư QG</div>
+                        <div>
+                            <div class="text-[22px] sm:text-[26px] font-semibold tracking-[-0.02em] ink tabular-nums">423+</div>
+                            <div class="text-[12px] ink-2 mt-0.5 leading-snug">Hoạt chất Dược thư QG</div>
                         </div>
-                        <div class="min-w-0">
-                            <div class="text-lg sm:text-2xl font-black font-mono text-cyan-400">AI & SM-2</div>
-                            <div class="text-[11px] sm:text-xs font-medium text-slate-400 theme-body leading-snug">Sổ lỗi sai & Thẻ nhớ</div>
+                        <div>
+                            <div class="text-[22px] sm:text-[26px] font-semibold tracking-[-0.02em] ink tabular-nums">SM-2</div>
+                            <div class="text-[12px] ink-2 mt-0.5 leading-snug">Thẻ nhớ & Sổ lỗi sai AI</div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Right Column: Quick Access & Live Account Card -->
+                <!-- Right Column: Apple ID-style Elevated Account Card -->
                 <div class="lg:col-span-5">
-                    <div class="bento-card theme-surface rounded-3xl p-4 sm:p-7 shadow-[0_24px_80px_rgba(0,0,0,0.45)]">
-                        <!-- Logged-Out View: Fast Sign-In / Sign-Up Card -->
+                    <div class="dz-surface rounded-[24px] p-6 sm:p-7">
+                        <!-- Logged-Out View -->
                         <div id="heroGuestCard">
-                            <div class="flex items-center justify-between mb-5">
-                                <div>
-                                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400 block">Truy Cập Nhanh</span>
-                                    <h2 class="text-lg sm:text-xl font-black text-white theme-heading mt-0.5">Đăng Nhập Bàn Học Dzota</h2>
-                                </div>
-                                <div class="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
-                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                                    </svg>
-                                </div>
+                            <div class="mb-5">
+                                <h2 class="text-[20px] font-semibold tracking-[-0.02em] ink">Đăng nhập Dzota</h2>
+                                <p class="text-[13px] ink-2 mt-1">Đồng bộ lịch sử làm bài, lớp học và sổ lỗi sai.</p>
                             </div>
 
-                            <!-- Mode Switch -->
-                            <div class="grid grid-cols-2 p-1 rounded-xl bg-black/30 theme-subsurface border border-white/[0.06] mb-4">
-                                <button type="button" id="heroTabLogin" onclick="switchHeroAuthMode('login')" class="py-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 shadow transition cursor-pointer">
+                            <!-- iOS Segmented Switch -->
+                            <div class="dz-seg-track grid grid-cols-2 mb-5">
+                                <button type="button" id="heroTabLogin" onclick="switchHeroAuthMode('login')" class="dz-seg-active py-2 rounded-[9px] text-[13px] font-medium transition cursor-pointer">
                                     Đăng nhập
                                 </button>
-                                <button type="button" id="heroTabRegister" onclick="switchHeroAuthMode('register')" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white theme-body transition cursor-pointer">
+                                <button type="button" id="heroTabRegister" onclick="switchHeroAuthMode('register')" class="dz-seg-idle py-2 rounded-[9px] text-[13px] font-medium transition cursor-pointer">
                                     Tạo tài khoản
                                 </button>
                             </div>
 
-                            <!-- Google One-Click -->
+                            <!-- Google Sign-In -->
                             <div class="flex justify-center mb-4 min-h-[44px] items-center" id="heroGoogleBtn"></div>
 
                             <div class="relative flex items-center justify-center my-4">
-                                <div class="border-t border-white/10 w-full"></div>
-                                <span class="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-500 whitespace-nowrap">hoặc tài khoản</span>
-                                <div class="border-t border-white/10 w-full"></div>
+                                <div class="border-t w-full" style="border-color: var(--border);"></div>
+                                <span class="px-3 text-[11px] font-medium ink-3 whitespace-nowrap">hoặc dùng tài khoản</span>
+                                <div class="border-t w-full" style="border-color: var(--border);"></div>
                             </div>
 
                             <form onsubmit="submitAuthForm(event, 'hero')" class="space-y-3">
@@ -475,8 +476,8 @@
                                     <input
                                         type="text"
                                         id="heroName"
-                                        placeholder="Họ và tên hiển thị (VD: Minh Anh)"
-                                        class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 theme-subsurface border border-white/10 focus:border-emerald-400 focus:outline-none text-xs sm:text-sm text-white theme-heading placeholder:text-slate-500"
+                                        placeholder="Họ và tên hiển thị"
+                                        class="dz-input w-full px-3.5 py-2.5 rounded-xl text-[14px]"
                                     />
                                 </div>
                                 <div>
@@ -485,8 +486,8 @@
                                         id="heroUser"
                                         required
                                         autocomplete="username"
-                                        placeholder="Tên đăng nhập hoặc địa chỉ Gmail..."
-                                        class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 theme-subsurface border border-white/10 focus:border-emerald-400 focus:outline-none text-xs sm:text-sm text-white theme-heading placeholder:text-slate-500"
+                                        placeholder="Tên đăng nhập hoặc Gmail"
+                                        class="dz-input w-full px-3.5 py-2.5 rounded-xl text-[14px]"
                                     />
                                 </div>
                                 <div class="relative">
@@ -495,64 +496,62 @@
                                         id="heroPass"
                                         required
                                         autocomplete="current-password"
-                                        placeholder="Mật khẩu..."
-                                        class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-black/35 theme-subsurface border border-white/10 focus:border-emerald-400 focus:outline-none text-xs sm:text-sm text-white theme-heading placeholder:text-slate-500"
+                                        placeholder="Mật khẩu"
+                                        class="dz-input w-full pl-3.5 pr-12 py-2.5 rounded-xl text-[14px]"
                                     />
-                                    <button type="button" onclick="togglePass('heroPass')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-400 text-xs font-semibold cursor-pointer">
+                                    <button type="button" onclick="togglePass('heroPass')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[12px] font-medium ink-accent cursor-pointer">
                                         Hiện
                                     </button>
                                 </div>
 
-                                <div id="heroMsg" class="hidden text-xs px-3 py-2 rounded-xl font-medium"></div>
+                                <div id="heroMsg" class="hidden text-[13px] px-3.5 py-2.5 rounded-xl font-medium"></div>
 
                                 <button
                                     type="submit"
                                     id="heroSubmitBtn"
-                                    class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition active:scale-[0.99] cursor-pointer"
+                                    class="dz-btn-primary w-full py-2.5 rounded-xl font-medium text-[14px] cursor-pointer mt-1"
                                 >
-                                    Đăng Nhập Vào Dashboard →
+                                    Tiếp tục vào Dashboard
                                 </button>
                             </form>
                         </div>
 
-                        <!-- Logged-In View: Instant Workspace Launchpad -->
+                        <!-- Logged-In Launchpad -->
                         <div id="heroUserCard" class="hidden space-y-5">
-                            <div class="flex items-center gap-3.5 pb-4 border-b border-white/10">
-                                <div id="userInitialBadge" class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-500 to-cyan-400 text-slate-950 font-black text-lg flex items-center justify-center shrink-0">
+                            <div class="flex items-center gap-3.5 pb-4 border-b" style="border-color: var(--border);">
+                                <div id="userInitialBadge" class="w-11 h-11 rounded-full text-white font-semibold text-[15px] flex items-center justify-center shrink-0" style="background: var(--accent);">
                                     DZ
                                 </div>
                                 <div class="min-w-0 flex-1">
-                                    <span id="userRolePill" class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                                        Thành viên Dzota
-                                    </span>
-                                    <h2 id="userDisplayName" class="text-lg font-black text-white theme-heading truncate mt-0.5">Xin chào!</h2>
+                                    <span id="userRolePill" class="text-[11px] font-medium ink-accent block">Thành viên Dzota</span>
+                                    <h2 id="userDisplayName" class="text-[17px] font-semibold ink truncate">Xin chào</h2>
                                 </div>
                             </div>
 
                             <div class="grid grid-cols-2 gap-2.5">
-                                <a href="/dashboard" class="p-3.5 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 transition group">
-                                    <div class="text-xs font-extrabold text-emerald-400 group-hover:translate-x-0.5 transition-transform">Dashboard →</div>
-                                    <div class="text-[11px] text-slate-400 theme-body mt-0.5">Lớp học, Đề thi & Thống kê</div>
+                                <a href="/dashboard" class="p-3.5 rounded-2xl dz-subsurface hover:border-[var(--border-strong)] transition group">
+                                    <div class="text-[13px] font-semibold ink-accent">Dashboard →</div>
+                                    <div class="text-[12px] ink-2 mt-0.5">Lớp học & Đề thi</div>
                                 </a>
-                                <a href="/notebook" class="p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 theme-subsurface transition group">
-                                    <div class="text-xs font-extrabold text-white theme-heading group-hover:translate-x-0.5 transition-transform">NoteBook ND →</div>
-                                    <div class="text-[11px] text-slate-400 theme-body mt-0.5">Phân tích tài liệu bằng AI</div>
+                                <a href="/notebook" class="p-3.5 rounded-2xl dz-subsurface hover:border-[var(--border-strong)] transition group">
+                                    <div class="text-[13px] font-semibold ink">NoteBook ND →</div>
+                                    <div class="text-[12px] ink-2 mt-0.5">Trợ lý tài liệu AI</div>
                                 </a>
-                                <a href="/duocly" class="p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 theme-subsurface transition group">
-                                    <div class="text-xs font-extrabold text-white theme-heading group-hover:translate-x-0.5 transition-transform">Dược Lý 423+ →</div>
-                                    <div class="text-[11px] text-slate-400 theme-body mt-0.5">Tra cứu thuốc & Flashcard</div>
+                                <a href="/duocly" class="p-3.5 rounded-2xl dz-subsurface hover:border-[var(--border-strong)] transition group">
+                                    <div class="text-[13px] font-semibold ink">Dược lý 423+ →</div>
+                                    <div class="text-[12px] ink-2 mt-0.5">Tra cứu & Flashcard</div>
                                 </a>
-                                <a href="/dynex" class="p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 theme-subsurface transition group">
-                                    <div class="text-xs font-extrabold text-white theme-heading group-hover:translate-x-0.5 transition-transform">OSCE Trạm →</div>
-                                    <div class="text-[11px] text-slate-400 theme-body mt-0.5">Giải phẫu & Anki SM-2</div>
+                                <a href="/dynex" class="p-3.5 rounded-2xl dz-subsurface hover:border-[var(--border-strong)] transition group">
+                                    <div class="text-[13px] font-semibold ink">OSCE Trạm →</div>
+                                    <div class="text-[12px] ink-2 mt-0.5">Giải phẫu & SM-2</div>
                                 </a>
                             </div>
 
-                            <div class="flex items-center justify-between pt-2">
-                                <a href="/dashboard" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-sm text-center shadow-lg shadow-emerald-500/20">
-                                    Vào Bàn Học Chính
+                            <div class="flex items-center gap-2 pt-1">
+                                <a href="/dashboard" class="dz-btn-primary flex-1 py-2.5 rounded-xl font-medium text-[14px] text-center">
+                                    Vào Bàn học chính
                                 </a>
-                                <button type="button" onclick="logoutSession()" class="ml-2.5 px-3.5 py-3 rounded-xl bg-white/[0.04] hover:bg-rose-500/15 text-slate-400 hover:text-rose-400 border border-white/10 text-xs font-bold transition cursor-pointer">
+                                <button type="button" onclick="logoutSession()" class="dz-btn-secondary px-4 py-2.5 rounded-xl text-[13px] font-medium cursor-pointer">
                                     Đăng xuất
                                 </button>
                             </div>
@@ -563,129 +562,128 @@
         </section>
 
         <!-- ============================================================== -->
-        <!-- 3. INTERACTIVE LIVE WORKBENCH (4 REAL FUNCTIONAL MODULES)      -->
+        <!-- 3. INTERACTIVE WORKBENCH (MACOS WINDOW + IOS SEGMENTED BAR)    -->
         <!-- ============================================================== -->
-        <section id="interactive-demo" class="py-10 sm:py-20 px-3.5 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal">
-            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-5 sm:mb-8">
+        <section id="interactive-demo" class="py-12 sm:py-20 px-4 sm:px-6 max-w-6xl mx-auto reveal">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-7">
                 <div>
-                    <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-widest text-emerald-400">Trải Nghiệm Thực Tế Ngay Trên Trang</span>
-                    <h2 class="text-xl sm:text-4xl font-black text-white theme-heading tracking-tight mt-1">
-                         Bàn Học Tương Tác Đa Phân Hệ Dzota
+                    <p class="text-[13px] font-semibold ink-accent">Trải nghiệm trực tiếp</p>
+                    <h2 class="text-[26px] sm:text-[34px] font-semibold tracking-[-0.028em] ink mt-1">
+                        Bốn công cụ học thuật cốt lõi.
                     </h2>
                 </div>
-                <!-- Tab Switcher: 2x2 Grid on Mobile, Flex Row on Tablet/Desktop -->
-                <div class="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-1.5">
-                    <button type="button" onclick="switchWorkbench('quiz')" id="wbBtn_quiz" class="wb-tab px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 text-center transition cursor-pointer truncate">
-                        1. Phòng Thi Đề Mẫu
+
+                <!-- Native iOS Segmented Tab Bar -->
+                <div class="dz-seg-track grid grid-cols-2 sm:inline-grid sm:grid-cols-4 gap-1">
+                    <button type="button" onclick="switchWorkbench('quiz')" id="wbBtn_quiz" class="wb-tab dz-seg-active px-3.5 py-2 rounded-[9px] text-[13px] font-medium text-center transition cursor-pointer truncate">
+                        Phòng thi mẫu
                     </button>
-                    <button type="button" onclick="switchWorkbench('duocly')" id="wbBtn_duocly" class="wb-tab px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs font-bold bg-white/[0.04] text-slate-300 border border-white/10 theme-subsurface theme-heading text-center transition cursor-pointer truncate">
-                        2. Dược Lý (423+)
+                    <button type="button" onclick="switchWorkbench('duocly')" id="wbBtn_duocly" class="wb-tab dz-seg-idle px-3.5 py-2 rounded-[9px] text-[13px] font-medium text-center transition cursor-pointer truncate">
+                        Dược lý 423+
                     </button>
-                    <button type="button" onclick="switchWorkbench('osce')" id="wbBtn_osce" class="wb-tab px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs font-bold bg-white/[0.04] text-slate-300 border border-white/10 theme-subsurface theme-heading text-center transition cursor-pointer truncate">
-                        3. Chạy Trạm (20s)
+                    <button type="button" onclick="switchWorkbench('osce')" id="wbBtn_osce" class="wb-tab dz-seg-idle px-3.5 py-2 rounded-[9px] text-[13px] font-medium text-center transition cursor-pointer truncate">
+                        Chạy trạm 20s
                     </button>
-                    <button type="button" onclick="switchWorkbench('notebook')" id="wbBtn_notebook" class="wb-tab px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs font-bold bg-white/[0.04] text-slate-300 border border-white/10 theme-subsurface theme-heading text-center transition cursor-pointer truncate">
-                        4. NoteBook ND AI
+                    <button type="button" onclick="switchWorkbench('notebook')" id="wbBtn_notebook" class="wb-tab dz-seg-idle px-3.5 py-2 rounded-[9px] text-[13px] font-medium text-center transition cursor-pointer truncate">
+                        NoteBook ND
                     </button>
                 </div>
             </div>
 
-            <!-- Workbench Frame -->
-            <div class="bento-card theme-surface rounded-3xl border border-white/10 overflow-hidden shadow-2xl">
-                <!-- Window Top Chrome -->
-                <div class="px-4 sm:px-6 py-3 border-b border-white/[0.07] bg-black/25 theme-subsurface flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
-                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
-                        <span id="wbUrlLabel" class="ml-2 text-[11px] font-mono text-slate-400 truncate">dzota.vercel.app/?mode=interactive-exam</span>
+            <!-- macOS-style Clean Workbench Frame -->
+            <div class="dz-surface rounded-[24px] overflow-hidden">
+                <!-- Window Top Toolbar -->
+                <div class="px-5 py-3 border-b flex items-center justify-between gap-3" style="background: var(--surface-2); border-color: var(--border);">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#FF5F57] shrink-0"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#FEBC2E] shrink-0"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#28C840] shrink-0"></span>
+                        <span id="wbUrlLabel" class="ml-3 text-[12px] ink-3 truncate">dzota.vercel.app/?mode=interactive-exam</span>
                     </div>
-                    <span class="text-[11px] font-semibold text-emerald-400 hidden sm:inline">● Tương tác trực tiếp không cần đăng nhập</span>
+                    <span class="text-[12px] font-medium ink-2 hidden sm:inline">Thử ngay không cần đăng nhập</span>
                 </div>
 
-                <!-- PANE 1: INTERACTIVE QUIZ ENGINE -->
-                <div id="wbPane_quiz" class="p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- PANE 1: QUIZ ENGINE -->
+                <div id="wbPane_quiz" class="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                     <div class="lg:col-span-8 space-y-5">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
-                                <span id="demoQuizBadge" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 text-xs font-bold">Câu 1 / 3</span>
-                                <span id="demoQuizTopic" class="px-2.5 py-1 rounded-lg bg-white/[0.05] theme-subsurface text-slate-300 theme-body text-xs font-semibold">Lâm sàng Nội khoa • Mức độ Vận dụng</span>
+                                <span id="demoQuizBadge" class="px-2.5 py-1 rounded-full text-[12px] font-semibold dz-btn-tinted tabular-nums">Câu 1 / 3</span>
+                                <span id="demoQuizTopic" class="text-[12px] font-medium ink-2">Cấp cứu Nội khoa · Mức độ Vận dụng</span>
                             </div>
-                            <button type="button" onclick="nextDemoQuestion()" class="text-xs font-bold text-emerald-400 hover:text-emerald-300 cursor-pointer">
-                                Đổi câu hỏi tiếp theo →
+                            <button type="button" onclick="nextDemoQuestion()" class="text-[13px] font-medium ink-accent hover:underline cursor-pointer">
+                                Câu tiếp theo →
                             </button>
                         </div>
 
-                        <h3 id="demoQuizQuestion" class="text-base sm:text-lg font-bold text-white theme-heading leading-relaxed">
+                        <h3 id="demoQuizQuestion" class="text-[17px] sm:text-[19px] font-semibold ink leading-[1.45] tracking-[-0.015em]">
                             Bệnh nhân nam 58 tuổi nhập viện vì sốc phản vệ độ III sau tiêm kháng sinh đường tĩnh mạch. Thuốc cấp cứu đầu tay và đường dùng ưu tiên tuyệt đối là gì?
                         </h3>
 
                         <div id="demoQuizOptions" class="space-y-2.5"></div>
 
-                        <div id="demoQuizExplain" class="hidden p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-xs sm:text-sm text-slate-200 theme-heading leading-relaxed"></div>
+                        <div id="demoQuizExplain" class="hidden p-4 rounded-2xl text-[13px] sm:text-[14px] leading-relaxed" style="background: var(--green-soft); color: var(--ink); border: 1px solid rgba(30, 142, 62, 0.22);"></div>
                     </div>
 
-                    <div class="lg:col-span-4 p-5 rounded-2xl bg-black/30 theme-subsurface border border-white/[0.07] space-y-4">
-                        <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Đặc Quyền Phòng Thi Dzota</div>
-                        <ul class="space-y-3 text-xs sm:text-sm text-slate-300 theme-body">
+                    <div class="lg:col-span-4 p-5 rounded-2xl dz-subsurface space-y-4">
+                        <div class="text-[12px] font-semibold uppercase tracking-[0.04em] ink-3">Tiêu chuẩn phòng thi</div>
+                        <ul class="space-y-3 text-[13px] ink-2 leading-relaxed">
                             <li class="flex items-start gap-2.5">
-                                <span class="text-emerald-400 font-bold">✓</span>
-                                <span><strong>Chế độ Offline tự động:</strong> Mất Wi-Fi giữa giờ thi vẫn làm bài mượt mà và nộp điểm ngay khi có mạng lại.</span>
+                                <svg class="w-4 h-4 mt-0.5 shrink-0" style="color: var(--green);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                <span><strong class="ink font-medium">Chế độ Offline:</strong> Mất Wi-Fi giữa giờ vẫn giữ nguyên bài làm và đồng bộ khi có mạng.</span>
                             </li>
                             <li class="flex items-start gap-2.5">
-                                <span class="text-emerald-400 font-bold">✓</span>
-                                <span><strong>Sổ tay lỗi sai AI:</strong> Tự động gom toàn bộ câu làm sai vào Dashboard kèm giải thích chuyên sâu.</span>
+                                <svg class="w-4 h-4 mt-0.5 shrink-0" style="color: var(--green);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                <span><strong class="ink font-medium">Sổ tay lỗi sai:</strong> Tự động gom câu làm sai kèm giải thích chi tiết để ôn lại.</span>
                             </li>
                             <li class="flex items-start gap-2.5">
-                                <span class="text-emerald-400 font-bold">✓</span>
-                                <span><strong>Đấu trường Battle:</strong> Thi đua tốc độ & điểm số thời gian thực cùng bạn bè trong lớp.</span>
+                                <svg class="w-4 h-4 mt-0.5 shrink-0" style="color: var(--green);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                <span><strong class="ink font-medium">Nhập đề Word chuẩn xác:</strong> Tự động nhận diện đáp án in đậm, giữ nguyên công thức y sinh.</span>
                             </li>
                         </ul>
-                        <a href="/dashboard" onclick="return handleDashboardClick(event)" class="block w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm text-center transition">
-                            Mở Kho Đề Thi Trong Dashboard →
+                        <a href="/dashboard" onclick="return handleDashboardClick(event)" class="dz-btn-primary block w-full py-2.5 rounded-xl font-medium text-[13px] text-center">
+                            Mở kho đề thi
                         </a>
                     </div>
                 </div>
 
-                <!-- PANE 2: LIVE PHARMACOLOGY SEARCH (423+ DRUGS) -->
-                <div id="wbPane_duocly" class="hidden p-5 sm:p-8 space-y-5">
+                <!-- PANE 2: PHARMACOLOGY -->
+                <div id="wbPane_duocly" class="hidden p-6 sm:p-8 space-y-5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
-                            <h3 class="text-lg font-black text-white theme-heading">Tra Cứu Nhanh Dược Lý Lâm Sàng (423+ Hoạt Chất)</h3>
-                            <p class="text-xs text-slate-400 theme-body">Gõ thử tên hoạt chất (VD: Adrenalin, Metformin, Warfarin, Amoxicillin, Atorvastatin)</p>
+                            <h3 class="text-[18px] font-semibold ink tracking-[-0.015em]">Tra cứu nhanh Dược lý lâm sàng (423+ hoạt chất)</h3>
+                            <p class="text-[13px] ink-2 mt-0.5">Thử tìm Adrenalin, Metformin, Warfarin, Amoxicillin hoặc Atorvastatin</p>
                         </div>
-                        <a href="/duocly" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-bold shrink-0">
-                            <span>Mở Toàn Bộ 423+ Thuốc</span>
+                        <a href="/duocly" class="dz-btn-tinted inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-medium shrink-0">
+                            <span>Mở toàn bộ 423+ thuốc</span>
                             <span>→</span>
                         </a>
                     </div>
 
-                    <div class="relative">
-                        <input
-                            type="text"
-                            id="demoDrugInput"
-                            oninput="renderDemoDrugs()"
-                            placeholder="Tìm kiếm theo tên thuốc, nhóm dược lý hoặc chỉ định..."
-                            class="w-full px-4 py-3 rounded-2xl bg-black/35 theme-subsurface border border-white/10 focus:border-cyan-400 focus:outline-none text-sm text-white theme-heading placeholder:text-slate-500"
-                        />
-                    </div>
+                    <input
+                        type="text"
+                        id="demoDrugInput"
+                        oninput="renderDemoDrugs()"
+                        placeholder="Tìm theo tên thuốc, nhóm dược lý hoặc chỉ định..."
+                        class="dz-input w-full px-4 py-3 rounded-xl text-[14px]"
+                    />
 
                     <div id="demoDrugGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
                 </div>
 
-                <!-- PANE 3: OSCE STATION TIMER (20S) -->
-                <div id="wbPane_osce" class="hidden p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                    <div class="lg:col-span-5 flex flex-col items-center justify-center p-6 rounded-2xl bg-black/30 theme-subsurface border border-white/[0.07] text-center space-y-4">
-                        <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400">Đồng Hồ Chuông Trạm OSCE</span>
-                        <div id="osceTimerDisplay" class="text-5xl font-black font-mono text-white theme-heading tracking-tight">20.0s</div>
-                        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
-                            <div id="osceTimerBar" class="h-full bg-gradient-to-r from-emerald-400 to-amber-400 transition-all duration-100" style="width: 100%"></div>
+                <!-- PANE 3: OSCE TIMER -->
+                <div id="wbPane_osce" class="hidden p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-5 flex flex-col items-center justify-center p-6 rounded-2xl dz-subsurface text-center space-y-4">
+                        <span class="text-[12px] font-semibold uppercase tracking-[0.04em] ink-3">Đồng hồ trạm OSCE</span>
+                        <div id="osceTimerDisplay" class="text-[52px] font-semibold ink tracking-[-0.03em] tabular-nums leading-none">20.0s</div>
+                        <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--border-strong);">
+                            <div id="osceTimerBar" class="h-full transition-all duration-100 rounded-full" style="width: 100%; background: var(--accent);"></div>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <button type="button" onclick="toggleOsceTimer()" id="oscePlayBtn" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs cursor-pointer">
+                        <div class="flex items-center gap-2 pt-1">
+                            <button type="button" onclick="toggleOsceTimer()" id="oscePlayBtn" class="dz-btn-primary px-4 py-2 rounded-full font-medium text-[13px] cursor-pointer">
                                 Bắt đầu đếm ngược
                             </button>
-                            <button type="button" onclick="resetOsceStation()" class="px-4 py-2 rounded-xl bg-white/10 text-slate-200 theme-heading font-bold text-xs cursor-pointer">
+                            <button type="button" onclick="resetOsceStation()" class="dz-btn-secondary px-4 py-2 rounded-full font-medium text-[13px] cursor-pointer">
                                 Đổi trạm mới
                             </button>
                         </div>
@@ -693,157 +691,149 @@
 
                     <div class="lg:col-span-7 space-y-4">
                         <div class="flex items-center gap-2">
-                            <span id="osceStationTag" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30 text-xs font-bold">Trạm #01 • Giải Phẫu Đầu Mặt Cổ</span>
-                            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-bold">Chuẩn SM-2 Anki</span>
+                            <span id="osceStationTag" class="px-2.5 py-1 rounded-full text-[12px] font-medium" style="background: var(--amber-soft); color: var(--amber);">Trạm #01 · Giải Phẫu Đầu Mặt Cổ</span>
+                            <span class="text-[12px] font-medium ink-3">Chuẩn Anki SM-2</span>
                         </div>
-                        <h3 id="osceQuestionTitle" class="text-lg sm:text-xl font-black text-white theme-heading">
+                        <h3 id="osceQuestionTitle" class="text-[19px] sm:text-[21px] font-semibold ink tracking-[-0.02em] leading-snug">
                             Dây thần kinh sọ số VII (TK Mặt) chui ra khỏi nền sọ qua cấu trúc giải phẫu nào?
                         </h3>
-                        <p id="osceHintBox" class="text-xs sm:text-sm text-slate-400 theme-body">
+                        <p id="osceHintBox" class="text-[14px] ink-2 leading-relaxed">
                             Gợi ý định khu: Nằm giữa mỏm trâm và mỏm chũm của xương thái dương, ngay trước khi chia nhánh vào tuyến nước bọt mang tai.
                         </p>
-                        <div id="osceAnswerBox" class="hidden p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-sm font-bold text-emerald-300 theme-heading"></div>
-                        <div class="flex flex-wrap items-center gap-3 pt-1">
-                            <button type="button" onclick="revealOsceAnswer()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-extrabold text-xs sm:text-sm cursor-pointer">
-                                Lật Đáp Án Trạm
+                        <div id="osceAnswerBox" class="hidden p-4 rounded-2xl text-[14px] font-semibold" style="background: var(--green-soft); color: var(--green); border: 1px solid rgba(30, 142, 62, 0.22);"></div>
+                        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                            <button type="button" onclick="revealOsceAnswer()" class="dz-btn-primary px-5 py-2.5 rounded-full font-medium text-[13px] cursor-pointer">
+                                Lật đáp án trạm
                             </button>
-                            <a href="/dynex" class="px-5 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 theme-subsurface text-white theme-heading font-bold text-xs sm:text-sm">
-                                Mở Phòng Chạy Trạm DYNEX →
+                            <a href="/dynex" class="dz-btn-secondary px-5 py-2.5 rounded-full font-medium text-[13px]">
+                                Mở phòng chạy trạm DYNEX →
                             </a>
                         </div>
                     </div>
                 </div>
 
-                <!-- PANE 4: NOTEBOOK ND AI -->
-                <div id="wbPane_notebook" class="hidden p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    <div class="lg:col-span-5 space-y-3">
-                        <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Chọn Giáo Trình Nguồn Để AI Phân Tích</div>
-                        <button type="button" onclick="selectNotebookSample(0)" id="nbSample_0" class="w-full text-left p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 transition cursor-pointer">
-                            <div class="text-xs sm:text-sm font-bold text-white theme-heading">📄 Phác đồ Suy Tim Mạn (ESC)</div>
-                            <div class="text-[11px] text-slate-400 theme-body mt-0.5">Tứ trụ điều trị HFrEF & chỉ định SGLT2i</div>
+                <!-- PANE 4: NOTEBOOK ND -->
+                <div id="wbPane_notebook" class="hidden p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-5 space-y-2.5">
+                        <div class="text-[12px] font-semibold uppercase tracking-[0.04em] ink-3 mb-2">Chọn giáo trình nguồn</div>
+                        <button type="button" onclick="selectNotebookSample(0)" id="nbSample_0" class="w-full text-left p-4 rounded-2xl border transition cursor-pointer">
+                            <div class="text-[14px] font-semibold ink">Phác đồ Suy Tim Mạn (ESC)</div>
+                            <div class="text-[12px] ink-2 mt-0.5">Tứ trụ điều trị HFrEF & chỉ định SGLT2i</div>
                         </button>
-                        <button type="button" onclick="selectNotebookSample(1)" id="nbSample_1" class="w-full text-left p-3.5 rounded-2xl bg-black/25 theme-subsurface border border-white/10 transition cursor-pointer">
-                            <div class="text-xs sm:text-sm font-bold text-white theme-heading">📄 Giải Phẫu Đám Rối Thần Kinh Cánh Tay</div>
-                            <div class="text-[11px] text-slate-400 theme-body mt-0.5">Rễ C5–T1, các thân, bó và nhánh tận lâm sàng</div>
+                        <button type="button" onclick="selectNotebookSample(1)" id="nbSample_1" class="w-full text-left p-4 rounded-2xl border transition cursor-pointer">
+                            <div class="text-[14px] font-semibold ink">Giải Phẫu Đám Rối Thần Kinh Cánh Tay</div>
+                            <div class="text-[12px] ink-2 mt-0.5">Rễ C5–T1, các thân, bó và nhánh tận lâm sàng</div>
                         </button>
-                        <button type="button" onclick="selectNotebookSample(2)" id="nbSample_2" class="w-full text-left p-3.5 rounded-2xl bg-black/25 theme-subsurface border border-white/10 transition cursor-pointer">
-                            <div class="text-xs sm:text-sm font-bold text-white theme-heading">📄 Sinh Lý Thận & Cân Bằng Kiềm Toan</div>
-                            <div class="text-[11px] text-slate-400 theme-body mt-0.5">Độ lọc cầu thận GFR & phân tích khí máu động mạch</div>
+                        <button type="button" onclick="selectNotebookSample(2)" id="nbSample_2" class="w-full text-left p-4 rounded-2xl border transition cursor-pointer">
+                            <div class="text-[14px] font-semibold ink">Sinh Lý Thận & Cân Bằng Kiềm Toan</div>
+                            <div class="text-[12px] ink-2 mt-0.5">Độ lọc cầu thận GFR & phân tích khí máu động mạch</div>
                         </button>
                     </div>
-                    <div class="lg:col-span-7 p-5 rounded-2xl bg-black/30 theme-subsurface border border-white/[0.08] space-y-4">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-extrabold text-emerald-400">✨ Tóm tắt trọng tâm & Đề xuất câu hỏi bởi NoteBook ND</span>
-                            <a href="/notebook" class="text-xs font-bold text-cyan-400 hover:underline">Mở NoteBook ND →</a>
+                    <div class="lg:col-span-7 p-5 rounded-2xl dz-subsurface space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[13px] font-semibold ink-accent">Tóm tắt cốt lõi & câu hỏi đề xuất bởi NoteBook ND</span>
+                            <a href="/notebook" class="text-[13px] font-medium ink-accent hover:underline shrink-0">Mở NoteBook →</a>
                         </div>
-                        <div id="nbOutputContent" class="space-y-3 text-xs sm:text-sm text-slate-300 theme-body leading-relaxed"></div>
+                        <div id="nbOutputContent" class="space-y-3 text-[13px] sm:text-[14px] ink-2 leading-relaxed"></div>
                     </div>
                 </div>
             </div>
         </section>
 
         <!-- ============================================================== -->
-        <!-- 4. ECOSYSTEM BENTO ARCHITECTURE (DZOTA CORE + MODULES)         -->
+        <!-- 4. ECOSYSTEM BENTO GRID (APPLE PRODUCT SHOWCASE)               -->
         <!-- ============================================================== -->
-        <section id="ecosystem" class="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal">
+        <section id="ecosystem" class="py-14 sm:py-20 px-4 sm:px-6 max-w-6xl mx-auto reveal">
             <div class="max-w-2xl mb-10">
-                <span class="text-xs font-extrabold uppercase tracking-widest text-emerald-400">Kiến Trúc Nền Tảng Dzota</span>
-                <h2 class="text-2xl sm:text-4xl font-black text-white theme-heading tracking-tight mt-1">
-                    Một hệ sinh thái học thuật hoàn chỉnh.
+                <p class="text-[13px] font-semibold ink-accent">Hệ sinh thái Dzota</p>
+                <h2 class="text-[28px] sm:text-[36px] font-semibold tracking-[-0.028em] ink mt-1 leading-tight">
+                    Một nền tảng học thuật liền mạch.
                 </h2>
-                <p class="text-sm sm:text-base text-slate-400 theme-body mt-2">
-                    Dzota đóng vai trò trung tâm quản lý học tập, ngân hàng đề và lớp học; kết nối liền mạch với các chuyên trang AI, Dược lý và Mô phỏng lâm sàng.
+                <p class="text-[15px] sm:text-[16px] ink-2 mt-2.5 leading-relaxed">
+                    Quản trị đề thi, ngân hàng câu hỏi và lớp học làm trung tâm — kết nối đồng bộ với NoteBook ND, Cẩm nang Dược lý và Phòng chạy trạm OSCE.
                 </p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
-                <!-- Card 1: Core Dzota Assessment & Dashboard (7 cols) -->
-                <div class="md:col-span-7 bento-card theme-surface rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+                <!-- Card 1 -->
+                <div class="md:col-span-7 dz-surface dz-surface-lift rounded-[24px] p-7 sm:p-8 flex flex-col justify-between">
                     <div class="space-y-4">
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-extrabold">
-                            TRỤ CỘT TRUNG TÂM • DZOTA CORE
-                        </div>
-                        <h3 class="text-xl sm:text-2xl font-black text-white theme-heading">
-                            Hệ Thống Quản Trị Đề Thi, Ngân Hàng Ma Trận & Lớp Học Số
+                        <span class="text-[12px] font-semibold uppercase tracking-[0.04em] ink-accent block">Dzota Core</span>
+                        <h3 class="text-[22px] sm:text-[24px] font-semibold tracking-[-0.02em] ink leading-snug">
+                            Quản trị đề thi, ngân hàng ma trận & lớp học số
                         </h3>
-                        <p class="text-sm text-slate-400 theme-body leading-relaxed">
-                            Import đề thi từ Word/PDF chỉ trong vài giây, tự động bốc đề ngẫu nhiên từ ngân hàng câu hỏi, phân quyền riêng tư theo danh sách Gmail lớp học, đặt mật khẩu VIP và thống kê phổ điểm chi tiết cho cả Giảng viên lẫn Sinh viên.
+                        <p class="text-[14px] sm:text-[15px] ink-2 leading-relaxed">
+                            Import đề trực tiếp từ Word (.docx) với khả năng tự động nhận diện đáp án in đậm, bốc đề ngẫu nhiên từ ngân hàng câu hỏi, phân quyền lớp học theo Gmail và thống kê phổ điểm theo thời gian thực.
                         </p>
                         <div class="flex flex-wrap gap-2 pt-1">
-                            <span class="px-2.5 py-1 rounded-lg bg-white/[0.05] theme-subsurface text-xs font-semibold text-slate-300 theme-body">Phân quyền theo Gmail</span>
-                            <span class="px-2.5 py-1 rounded-lg bg-white/[0.05] theme-subsurface text-xs font-semibold text-slate-300 theme-body">Xuất file Word chuẩn</span>
-                            <span class="px-2.5 py-1 rounded-lg bg-white/[0.05] theme-subsurface text-xs font-semibold text-slate-300 theme-body">Sổ tay lỗi sai tự động</span>
-                            <span class="px-2.5 py-1 rounded-lg bg-white/[0.05] theme-subsurface text-xs font-semibold text-slate-300 theme-body">Lưu bài thi Offline</span>
+                            <span class="px-3 py-1 rounded-full text-[12px] font-medium dz-subsurface ink-2">Phân quyền Gmail</span>
+                            <span class="px-3 py-1 rounded-full text-[12px] font-medium dz-subsurface ink-2">Import Word chuẩn xác</span>
+                            <span class="px-3 py-1 rounded-full text-[12px] font-medium dz-subsurface ink-2">Sổ tay lỗi sai</span>
+                            <span class="px-3 py-1 rounded-full text-[12px] font-medium dz-subsurface ink-2">Thi Offline</span>
                         </div>
                     </div>
-                    <div class="pt-6 mt-6 border-t border-white/[0.07] flex flex-wrap items-center gap-3">
-                        <a href="/dashboard" onclick="return handleDashboardClick(event)" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm transition">
-                            Vào Dashboard Quản Lý →
+                    <div class="pt-6 mt-7 border-t flex flex-wrap items-center gap-3" style="border-color: var(--border);">
+                        <a href="/dashboard" onclick="return handleDashboardClick(event)" class="dz-btn-primary px-5 py-2.5 rounded-full font-medium text-[13px]">
+                            Vào Dashboard →
                         </a>
-                        <a href="/creator?view=bank" class="px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 theme-subsurface text-white theme-heading font-bold text-xs sm:text-sm transition">
-                            Kho Ngân Hàng Đề
+                        <a href="/creator?view=bank" class="dz-btn-secondary px-5 py-2.5 rounded-full font-medium text-[13px]">
+                            Kho ngân hàng đề
                         </a>
                     </div>
                 </div>
 
-                <!-- Card 2: NoteBook ND AI (5 cols) -->
-                <div class="md:col-span-5 bento-card theme-surface rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
-                    <div class="space-y-4">
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-400 text-xs font-extrabold">
-                            TRỢ LÝ NGHIÊN CỨU AI
-                        </div>
-                        <h3 class="text-xl font-black text-white theme-heading">
-                            NoteBook ND — Đọc Hiểu Giáo Trình & Sinh Đề Chuẩn Sư Phạm
+                <!-- Card 2 -->
+                <div class="md:col-span-5 dz-surface dz-surface-lift rounded-[24px] p-7 sm:p-8 flex flex-col justify-between">
+                    <div class="space-y-3.5">
+                        <span class="text-[12px] font-semibold uppercase tracking-[0.04em] ink-3 block">Trợ lý nghiên cứu</span>
+                        <h3 class="text-[21px] font-semibold tracking-[-0.02em] ink leading-snug">
+                            NoteBook ND — Đọc hiểu giáo trình & sinh đề chuẩn Bloom
                         </h3>
-                        <p class="text-sm text-slate-400 theme-body leading-relaxed">
-                            Tải tài liệu bài giảng lên để AI hệ thống hóa kiến thức cốt lõi, giải đáp thắc mắc bám sát nguồn tài liệu và tự động biên soạn bộ câu hỏi trắc nghiệm đa mức độ tư duy Bloom.
+                        <p class="text-[14px] sm:text-[15px] ink-2 leading-relaxed">
+                            Nạp bài giảng PDF/Word để hệ thống hóa kiến thức trọng tâm, hỏi đáp bám sát nguồn tài liệu và tự động biên soạn câu hỏi trắc nghiệm đa mức độ.
                         </p>
                     </div>
-                    <div class="pt-6 mt-6 border-t border-white/[0.07]">
-                        <a href="/notebook" class="inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold text-cyan-400 hover:text-cyan-300">
-                            <span>Khởi động NoteBook ND</span>
+                    <div class="pt-6 mt-7 border-t" style="border-color: var(--border);">
+                        <a href="/notebook" class="inline-flex items-center gap-1.5 text-[14px] font-medium ink-accent hover:underline">
+                            <span>Mở NoteBook ND</span>
                             <span>→</span>
                         </a>
                     </div>
                 </div>
 
-                <!-- Card 3: Dzota Dược Lý 423+ (6 cols) -->
-                <div class="md:col-span-6 bento-card theme-surface rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+                <!-- Card 3 -->
+                <div class="md:col-span-6 dz-surface dz-surface-lift rounded-[24px] p-7 sm:p-8 flex flex-col justify-between">
                     <div class="space-y-3">
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 text-sky-400 text-xs font-extrabold">
-                            CẨM NANG LÂM SÀNG • 423+ HOẠT CHẤT
-                        </div>
-                        <h3 class="text-xl font-black text-white theme-heading">
-                            Dzota Dược Lý Lâm Sàng & Flashcard Hoạt Chất
+                        <span class="text-[12px] font-semibold uppercase tracking-[0.04em] ink-3 block">Cẩm nang lâm sàng · 423+ thuốc</span>
+                        <h3 class="text-[21px] font-semibold tracking-[-0.02em] ink leading-snug">
+                            Dzota Dược Lý & Flashcard hoạt chất
                         </h3>
-                        <p class="text-sm text-slate-400 theme-body leading-relaxed">
-                            Hệ thống tra cứu siêu tốc cơ chế tác dụng, chỉ định, chống chỉ định, ADR và tương tác thuốc biên soạn đối chiếu Dược thư Quốc gia Việt Nam kèm chế độ luyện chạy trạm dược lý.
+                        <p class="text-[14px] sm:text-[15px] ink-2 leading-relaxed">
+                            Tra cứu nhanh cơ chế tác dụng, chỉ định, chống chỉ định, ADR và tương tác thuốc đối chiếu Dược thư Quốc gia kèm quét ảnh hộp thuốc và luyện chạy trạm.
                         </p>
                     </div>
-                    <div class="pt-5 mt-5 border-t border-white/[0.07]">
-                        <a href="/duocly" class="inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold text-sky-400 hover:text-sky-300">
-                            <span>Tra cứu Dược lý ngay</span>
+                    <div class="pt-5 mt-6 border-t" style="border-color: var(--border);">
+                        <a href="/duocly" class="inline-flex items-center gap-1.5 text-[14px] font-medium ink-accent hover:underline">
+                            <span>Tra cứu Dược lý</span>
                             <span>→</span>
                         </a>
                     </div>
                 </div>
 
-                <!-- Card 4: DYNEX OSCE & Anki SM-2 (6 cols) -->
-                <div class="md:col-span-6 bento-card theme-surface rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+                <!-- Card 4 -->
+                <div class="md:col-span-6 dz-surface dz-surface-lift rounded-[24px] p-7 sm:p-8 flex flex-col justify-between">
                     <div class="space-y-3">
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 text-amber-400 text-xs font-extrabold">
-                            PHÂN HỆ CHUYÊN KHOA • OSCE & ANKI SM-2
-                        </div>
-                        <h3 class="text-xl font-black text-white theme-heading">
-                            Phòng Mô Phỏng Chạy Trạm Giải Phẫu DYNEX
+                        <span class="text-[12px] font-semibold uppercase tracking-[0.04em] ink-3 block">Chuyên khoa · OSCE & SM-2</span>
+                        <h3 class="text-[21px] font-semibold tracking-[-0.02em] ink leading-snug">
+                            Phòng mô phỏng chạy trạm Giải phẫu DYNEX
                         </h3>
-                        <p class="text-sm text-slate-400 theme-body leading-relaxed">
-                            Rèn luyện phản xạ định khu tiêu bản giải phẫu dưới áp lực đồng hồ đếm ngược và chuông chuyển trạm thực tế, tích hợp thuật toán ghi nhớ ngắt quãng Anki SM-2.
+                        <p class="text-[14px] sm:text-[15px] ink-2 leading-relaxed">
+                            Luyện phản xạ định khu tiêu bản dưới áp lực đồng hồ đếm ngược 20 giây và chuông chuyển trạm thực tế, kết hợp ôn tập ngắt quãng Anki SM-2.
                         </p>
                     </div>
-                    <div class="pt-5 mt-5 border-t border-white/[0.07]">
-                        <a href="/dynex" class="inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold text-amber-400 hover:text-amber-300">
-                            <span>Vào Phòng Chạy Trạm OSCE</span>
+                    <div class="pt-5 mt-6 border-t" style="border-color: var(--border);">
+                        <a href="/dynex" class="inline-flex items-center gap-1.5 text-[14px] font-medium ink-accent hover:underline">
+                            <span>Vào phòng chạy trạm OSCE</span>
                             <span>→</span>
                         </a>
                     </div>
@@ -852,94 +842,92 @@
         </section>
 
         <!-- ============================================================== -->
-        <!-- 5. WORKFLOW BY ROLE & AUTHOR ATTRIBUTION                       -->
+        <!-- 5. ACADEMIC WORKFLOW & FOUNDER ATTRIBUTION                     -->
         <!-- ============================================================== -->
-        <section class="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal">
+        <section class="py-12 sm:py-20 px-4 sm:px-6 max-w-6xl mx-auto reveal">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                <!-- Left: 3-Step Academic Workflow -->
-                <div class="lg:col-span-7 bento-card theme-surface rounded-3xl p-6 sm:p-8 space-y-6">
+                <!-- Workflow -->
+                <div class="lg:col-span-7 dz-surface rounded-[24px] p-7 sm:p-8 space-y-6">
                     <div>
-                        <span class="text-xs font-extrabold uppercase tracking-widest text-emerald-400">Quy Trình Tối Ưu Hóa Điểm Số</span>
-                        <h2 class="text-2xl sm:text-3xl font-black text-white theme-heading mt-1">
-                            Thiết kế riêng cho nhịp độ học tập cường độ cao
+                        <p class="text-[13px] font-semibold ink-accent">Quy trình ôn luyện</p>
+                        <h2 class="text-[24px] sm:text-[28px] font-semibold tracking-[-0.025em] ink mt-1">
+                            Thiết kế cho cường độ học tập Y khoa
                         </h2>
                     </div>
 
-                    <div class="space-y-4">
-                        <div class="flex gap-4 p-4 rounded-2xl bg-black/25 theme-subsurface border border-white/[0.06]">
-                            <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 font-mono font-black text-sm flex items-center justify-center shrink-0">01</div>
+                    <div class="divide-y" style="border-color: var(--border);">
+                        <div class="flex gap-4 py-4 first:pt-0">
+                            <span class="text-[13px] font-semibold ink-accent tabular-nums w-6 shrink-0 pt-0.5">01</span>
                             <div>
-                                <h3 class="text-sm sm:text-base font-bold text-white theme-heading">Tiếp thu tinh gọn & Hệ thống hóa bằng AI</h3>
-                                <p class="text-xs sm:text-sm text-slate-400 theme-body mt-1">Đưa slide bài giảng hoặc giáo trình vào NoteBook ND để trích xuất bảng tóm tắt, mốc giải phẫu và cơ chế bệnh sinh cốt lõi.</p>
+                                <h3 class="text-[15px] font-semibold ink">Hệ thống hóa kiến thức bằng NoteBook ND</h3>
+                                <p class="text-[13px] sm:text-[14px] ink-2 mt-1 leading-relaxed">Đưa slide bài giảng hoặc giáo trình vào để trích xuất bảng tóm tắt, mốc giải phẫu và cơ chế bệnh sinh cốt lõi.</p>
                             </div>
                         </div>
 
-                        <div class="flex gap-4 p-4 rounded-2xl bg-black/25 theme-subsurface border border-white/[0.06]">
-                            <div class="w-9 h-9 rounded-xl bg-cyan-500/20 text-cyan-400 font-mono font-black text-sm flex items-center justify-center shrink-0">02</div>
+                        <div class="flex gap-4 py-4">
+                            <span class="text-[13px] font-semibold ink-accent tabular-nums w-6 shrink-0 pt-0.5">02</span>
                             <div>
-                                <h3 class="text-sm sm:text-base font-bold text-white theme-heading">Thực chiến Đề thi & Chạy trạm bấm giờ</h3>
-                                <p class="text-xs sm:text-sm text-slate-400 theme-body mt-1">Làm bài kiểm tra phân quyền theo lớp học trên Dashboard, tải đề về máy làm Offline hoặc luyện phản xạ 20 giây/trạm.</p>
+                                <h3 class="text-[15px] font-semibold ink">Thực chiến đề thi & chạy trạm bấm giờ</h3>
+                                <p class="text-[13px] sm:text-[14px] ink-2 mt-1 leading-relaxed">Làm bài thi phân quyền lớp học trên Dashboard, tải đề về thiết bị làm Offline hoặc rèn phản xạ 20 giây mỗi trạm.</p>
                             </div>
                         </div>
 
-                        <div class="flex gap-4 p-4 rounded-2xl bg-black/25 theme-subsurface border border-white/[0.06]">
-                            <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 font-mono font-black text-sm flex items-center justify-center shrink-0">03</div>
+                        <div class="flex gap-4 py-4 last:pb-0">
+                            <span class="text-[13px] font-semibold ink-accent tabular-nums w-6 shrink-0 pt-0.5">03</span>
                             <div>
-                                <h3 class="text-sm sm:text-base font-bold text-white theme-heading">Khắc phục lỗ hổng qua Sổ tay lỗi sai thông minh</h3>
-                                <p class="text-xs sm:text-sm text-slate-400 theme-body mt-1">Mọi câu trả lời sai được tự động lưu trữ, phân tích nguyên nhân nhầm lẫn và tạo bài ôn tập củng cố cho đến khi nắm vững 100%.</p>
+                                <h3 class="text-[15px] font-semibold ink">Củng cố lỗ hổng qua Sổ tay lỗi sai</h3>
+                                <p class="text-[13px] sm:text-[14px] ink-2 mt-1 leading-relaxed">Mọi câu trả lời sai được gom tự động kèm giải thích để bạn luyện lại đến khi đạt chính xác 100%.</p>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Right: Author & Support Card -->
-                <div class="lg:col-span-5 bento-card theme-surface rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+                <!-- Founder & Support -->
+                <div class="lg:col-span-5 dz-surface rounded-[24px] p-7 sm:p-8 flex flex-col justify-between">
                     <div class="space-y-5">
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-bold">
-                            Đội Ngũ Phát Triển & Bảo Trợ Học Thuật
-                        </div>
+                        <p class="text-[13px] font-semibold ink-3">Phát triển & Hỗ trợ học thuật</p>
 
-                        <div class="flex items-center gap-4">
-                            <div class="w-14 h-14 rounded-2xl bg-white p-1.5 shadow-md border border-slate-200 shrink-0 flex items-center justify-center">
-                                <img src="/logo-dzota.png" alt="Dzota Author" class="w-full h-full object-contain" />
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-12 h-12 rounded-2xl bg-white p-1.5 border shrink-0 flex items-center justify-center shadow-xs" style="border-color: rgba(0,0,0,0.08);">
+                                <img src="/logo-dzota.png" alt="Lê Nhật Duy" class="w-full h-full object-contain" />
                             </div>
                             <div>
-                                <h3 class="text-lg sm:text-xl font-black text-white theme-heading">Lê Nhật Duy</h3>
-                                <p class="text-xs sm:text-sm font-semibold text-emerald-400">Nhà sáng lập Dzota • Sinh viên Y Khoa K26</p>
+                                <h3 class="text-[18px] font-semibold ink leading-tight">Lê Nhật Duy</h3>
+                                <p class="text-[13px] font-medium ink-accent mt-0.5">Nhà sáng lập Dzota · Y Khoa K26</p>
                             </div>
                         </div>
 
-                        <p class="text-xs sm:text-sm text-slate-400 theme-body leading-relaxed">
-                            “Dzota được xây dựng từ chính nhu cầu thực tế trên giảng đường và bệnh viện: một nền tảng khảo thí tốc độ cao, không gián đoạn khi mạng yếu, giao diện chuẩn mực và tập trung tuyệt đối vào hiệu quả ghi nhớ dài hạn.”
+                        <p class="text-[14px] ink-2 leading-relaxed">
+                            “Dzota được xây dựng từ chính nhu cầu thực tế trên giảng đường và bệnh viện: một nền tảng khảo thí tốc độ cao, vận hành ổn định ngay cả khi mạng yếu và tập trung trọn vẹn vào hiệu quả ghi nhớ.”
                         </p>
 
-                        <div class="p-4 rounded-2xl bg-black/25 theme-subsurface border border-white/[0.07] space-y-2 text-xs sm:text-sm">
+                        <div class="p-4 rounded-2xl dz-subsurface space-y-2 text-[13px]">
                             <div class="flex items-center justify-between">
-                                <span class="text-slate-400 theme-body">Cấp quyền Giảng viên / Lớp học:</span>
-                                <span class="font-bold text-emerald-400">Hỗ trợ 24/7</span>
+                                <span class="ink-2">Cấp quyền Giảng viên / Lớp học</span>
+                                <span class="font-medium ink">Hỗ trợ 24/7</span>
                             </div>
                             <div class="flex items-center justify-between">
-                                <span class="text-slate-400 theme-body">Zalo trực tiếp:</span>
-                                <a href="https://zalo.me/0914659511" target="_blank" rel="noopener noreferrer" class="font-mono font-bold text-white theme-heading hover:text-emerald-400 underline">0914659511</a>
+                                <span class="ink-2">Zalo trực tiếp</span>
+                                <a href="https://zalo.me/0914659511" target="_blank" rel="noopener noreferrer" class="font-semibold ink-accent tabular-nums hover:underline">0914659511</a>
                             </div>
                         </div>
                     </div>
 
-                    <div class="pt-6 mt-6 border-t border-white/[0.07] flex flex-col sm:flex-row gap-2.5">
+                    <div class="pt-6 mt-6 border-t flex flex-col sm:flex-row gap-2.5" style="border-color: var(--border);">
                         <a
                             href="https://zalo.me/0914659511"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="flex-1 py-3 px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 theme-subsurface text-white theme-heading font-bold text-xs sm:text-sm text-center transition"
+                            class="dz-btn-secondary flex-1 py-2.5 px-4 rounded-full font-medium text-[13px] text-center"
                         >
                             Nhắn Zalo: 0914659511
                         </a>
                         <a
                             href="/dashboard"
                             onclick="return handleDashboardClick(event)"
-                            class="flex-1 py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm text-center transition"
+                            class="dz-btn-primary flex-1 py-2.5 px-4 rounded-full font-medium text-[13px] text-center"
                         >
-                            Bắt Đầu Học Ngay →
+                            Bắt đầu học
                         </a>
                     </div>
                 </div>
@@ -947,42 +935,42 @@
         </section>
 
         <!-- ============================================================== -->
-        <!-- 6. FAQ SECTION                                                 -->
+        <!-- 6. MINIMALIST FAQ ACCORDION                                    -->
         <!-- ============================================================== -->
-        <section id="faq" class="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto reveal">
+        <section id="faq" class="py-12 sm:py-16 px-4 sm:px-6 max-w-3xl mx-auto reveal">
             <div class="text-center mb-8">
-                <span class="text-xs font-extrabold uppercase tracking-widest text-emerald-400">Giải Đáp Nhanh</span>
-                <h2 class="text-2xl sm:text-3xl font-black text-white theme-heading mt-1">Câu hỏi thường gặp</h2>
+                <p class="text-[13px] font-semibold ink-accent">Hỏi đáp</p>
+                <h2 class="text-[26px] sm:text-[32px] font-semibold tracking-[-0.025em] ink mt-1">Câu hỏi thường gặp</h2>
             </div>
 
-            <div class="space-y-3">
-                <div class="bento-card theme-surface rounded-2xl">
-                    <button type="button" onclick="toggleFaqItem(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer">
-                        <span class="text-sm sm:text-base font-bold text-white theme-heading">Làm sao để mở link bài thi do giảng viên gửi?</span>
-                        <span class="faq-icon text-emerald-400 font-mono text-lg transition-transform">+</span>
+            <div class="dz-surface rounded-[20px] divide-y overflow-hidden" style="border-color: var(--border);">
+                <div>
+                    <button type="button" onclick="toggleFaqItem(this)" class="w-full px-6 py-4.5 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-[var(--surface-2)]/60 transition">
+                        <span class="text-[15px] font-medium ink">Làm sao để mở link bài thi do giảng viên gửi?</span>
+                        <span class="faq-icon ink-accent text-lg font-light shrink-0">+</span>
                     </button>
-                    <div class="faq-body hidden px-5 pb-4 text-xs sm:text-sm text-slate-400 theme-body leading-relaxed">
-                        Bạn có thể bấm trực tiếp vào đường dẫn bài thi giảng viên chia sẻ, hoặc dán link / mã ID đề thi vào ô <strong>"Vào Phòng Thi"</strong> ngay đầu trang chủ Dzota. Nếu là đề phân quyền nội bộ theo lớp, hãy đăng nhập đúng địa chỉ Gmail đã đăng ký với lớp học.
+                    <div class="faq-body hidden px-6 pb-5 text-[14px] ink-2 leading-relaxed">
+                        Bạn có thể bấm trực tiếp vào đường dẫn bài thi giảng viên chia sẻ, hoặc dán link / mã ID đề thi vào ô tìm kiếm ngay đầu trang chủ Dzota. Nếu đề phân quyền nội bộ theo lớp, hãy đăng nhập đúng Gmail đã đăng ký với lớp học.
                     </div>
                 </div>
 
-                <div class="bento-card theme-surface rounded-2xl">
-                    <button type="button" onclick="toggleFaqItem(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer">
-                        <span class="text-sm sm:text-base font-bold text-white theme-heading">Đang làm bài thi trên điện thoại mà rớt mạng có bị mất bài không?</span>
-                        <span class="faq-icon text-emerald-400 font-mono text-lg transition-transform">+</span>
+                <div>
+                    <button type="button" onclick="toggleFaqItem(this)" class="w-full px-6 py-4.5 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-[var(--surface-2)]/60 transition">
+                        <span class="text-[15px] font-medium ink">Đang làm bài trên điện thoại mà rớt mạng có bị mất bài không?</span>
+                        <span class="faq-icon ink-accent text-lg font-light shrink-0">+</span>
                     </button>
-                    <div class="faq-body hidden px-5 pb-4 text-xs sm:text-sm text-slate-400 theme-body leading-relaxed">
-                        Hoàn toàn không. Phòng thi Dzota tự động lưu tiến trình từng câu vào bộ nhớ thiết bị và hỗ trợ chế độ Offline Exam — bạn tiếp tục làm hết bài và nộp kết quả ngay khi kết nối ổn định trở lại.
+                    <div class="faq-body hidden px-6 pb-5 text-[14px] ink-2 leading-relaxed">
+                        Không. Phòng thi Dzota tự động lưu tiến trình từng câu vào bộ nhớ thiết bị và hỗ trợ chế độ Offline — bạn tiếp tục hoàn thành bài và nộp điểm ngay khi có kết nối trở lại.
                     </div>
                 </div>
 
-                <div class="bento-card theme-surface rounded-2xl">
-                    <button type="button" onclick="toggleFaqItem(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer">
-                        <span class="text-sm sm:text-base font-bold text-white theme-heading">Giảng viên muốn tạo đề, lập lớp học và quản lý ngân hàng câu hỏi như thế nào?</span>
-                        <span class="faq-icon text-emerald-400 font-mono text-lg transition-transform">+</span>
+                <div>
+                    <button type="button" onclick="toggleFaqItem(this)" class="w-full px-6 py-4.5 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-[var(--surface-2)]/60 transition">
+                        <span class="text-[15px] font-medium ink">Giảng viên muốn tạo đề, lập lớp học và quản lý ngân hàng câu hỏi như thế nào?</span>
+                        <span class="faq-icon ink-accent text-lg font-light shrink-0">+</span>
                     </button>
-                    <div class="faq-body hidden px-5 pb-4 text-xs sm:text-sm text-slate-400 theme-body leading-relaxed">
-                        Sau khi đăng nhập tài khoản (hoặc liên hệ Admin Lê Nhật Duy qua Zalo <strong>0914659511</strong> để nâng quyền Giảng viên), bạn vào <strong>Dashboard</strong> để tạo lớp học, cấp quyền theo Gmail, import đề Word/AI và theo dõi bảng điểm học viên theo thời gian thực.
+                    <div class="faq-body hidden px-6 pb-5 text-[14px] ink-2 leading-relaxed">
+                        Sau khi đăng nhập tài khoản (hoặc liên hệ Admin Lê Nhật Duy qua Zalo <strong class="ink">0914659511</strong> để kích hoạt quyền Giảng viên), bạn vào <strong class="ink">Dashboard</strong> để tạo lớp học, cấp quyền theo Gmail, import đề Word và theo dõi kết quả học viên.
                     </div>
                 </div>
             </div>
@@ -990,70 +978,70 @@
     </main>
 
     <!-- ============================================================== -->
-    <!-- 7. FOOTER                                                      -->
+    <!-- 7. CALM EDITORIAL FOOTER                                       -->
     <!-- ============================================================== -->
-    <footer class="relative z-10 border-t border-white/[0.07] py-10 px-4 sm:px-6 lg:px-8 mt-8">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400 theme-body">
+    <footer class="border-t py-10 px-4 sm:px-6 mt-10" style="border-color: var(--border);">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] ink-2">
             <div class="flex items-center gap-2.5">
-                <img src="/logo-dzota.png" alt="Dzota" class="w-6 h-6 rounded-md bg-white p-0.5 object-contain" />
-                <span>© 2026 <strong class="text-white theme-heading">Dzota Academy</strong> • Phát triển bởi <strong class="text-emerald-400">Lê Nhật Duy (Y Khoa K26)</strong></span>
+                <img src="/logo-dzota.png" alt="Dzota" class="w-5 h-5 rounded bg-white p-0.5 object-contain border" style="border-color: rgba(0,0,0,0.08);" />
+                <span>© 2026 <strong class="ink font-medium">Dzota Academy</strong> · Phát triển bởi <strong class="ink font-medium">Lê Nhật Duy (Y Khoa K26)</strong></span>
             </div>
-            <div class="flex flex-wrap items-center justify-center gap-4 font-semibold">
-                <a href="/dashboard" class="hover:text-emerald-400 transition">Dashboard</a>
-                <a href="/notebook" class="hover:text-emerald-400 transition">NoteBook ND</a>
-                <a href="/duocly" class="hover:text-emerald-400 transition">Dược Lý 423+</a>
-                <a href="/dynex" class="hover:text-emerald-400 transition">DYNEX OSCE</a>
-                <a href="https://zalo.me/0914659511" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">Zalo: 0914659511</a>
+            <div class="flex flex-wrap items-center justify-center gap-5 font-medium">
+                <a href="/dashboard" class="hover:text-[var(--ink)] transition">Dashboard</a>
+                <a href="/notebook" class="hover:text-[var(--ink)] transition">NoteBook ND</a>
+                <a href="/duocly" class="hover:text-[var(--ink)] transition">Dược lý 423+</a>
+                <a href="/dynex" class="hover:text-[var(--ink)] transition">DYNEX OSCE</a>
+                <a href="https://zalo.me/0914659511" target="_blank" rel="noopener noreferrer" class="ink-accent hover:underline">Zalo: 0914659511</a>
             </div>
         </div>
     </footer>
 
     <!-- ============================================================== -->
-    <!-- 8. MOBILE BOTTOM GLASS DOCK                                    -->
+    <!-- 8. NATIVE IOS TRANSLUCENT BOTTOM TAB BAR (MOBILE)              -->
     <!-- ============================================================== -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-[#070B16]/95 theme-nav backdrop-blur-2xl border-t border-white/10 px-2 pt-1.5 pb-[max(0.4rem,env(safe-area-inset-bottom))] flex items-center justify-around">
-        <a href="#interactive-demo" class="flex flex-col items-center justify-center py-1 px-2 text-[10px] font-semibold text-slate-400 hover:text-emerald-400 theme-body">
-            <svg class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-50 dz-glass border-t px-2 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] flex items-center justify-around" style="border-color: var(--border);">
+        <a href="#interactive-demo" class="flex flex-col items-center justify-center py-1 px-2 text-[10px] font-medium ink-2">
+            <svg class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
             <span>Đề mẫu</span>
         </a>
-        <a href="/duocly" class="flex flex-col items-center justify-center py-1 px-2 text-[10px] font-semibold text-slate-400 hover:text-emerald-400 theme-body">
-            <svg class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>
+        <a href="/duocly" class="flex flex-col items-center justify-center py-1 px-2 text-[10px] font-medium ink-2">
+            <svg class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>
             <span>Dược lý</span>
         </a>
-        <a href="/dashboard" onclick="return handleDashboardClick(event)" class="flex flex-col items-center justify-center -mt-4 px-3.5 py-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-extrabold text-[10px] shadow-lg shadow-emerald-500/30">
-            <svg class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
+        <a href="/dashboard" onclick="return handleDashboardClick(event)" class="flex flex-col items-center justify-center py-1 px-3 text-[10px] font-semibold ink-accent">
+            <svg class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
             <span>Dashboard</span>
         </a>
-        <a href="/dynex" class="flex flex-col items-center justify-center py-1 px-2 text-[10px] font-semibold text-slate-400 hover:text-emerald-400 theme-body">
-            <svg class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        <a href="/dynex" class="flex flex-col items-center justify-center py-1 px-2 text-[10px] font-medium ink-2">
+            <svg class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             <span>OSCE</span>
         </a>
-        <a href="/notebook" class="flex flex-col items-center justify-center py-1 px-2 text-[10px] font-semibold text-slate-400 hover:text-emerald-400 theme-body">
-            <svg class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+        <a href="/notebook" class="flex flex-col items-center justify-center py-1 px-2 text-[10px] font-medium ink-2">
+            <svg class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
             <span>NoteBook</span>
         </a>
     </nav>
 
     <!-- ============================================================== -->
-    <!-- 9. INSTANT AUTH MODAL                                          -->
+    <!-- 9. APPLE-STYLE SHEET AUTH MODAL                                -->
     <!-- ============================================================== -->
-    <div id="authModal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
-        <div class="w-full max-w-md rounded-3xl bg-[#0C1222] theme-surface border border-white/15 p-6 sm:p-7 shadow-2xl relative">
-            <button type="button" onclick="closeAuthModal()" class="absolute right-4 top-4 w-8 h-8 rounded-xl bg-white/[0.06] hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center cursor-pointer" aria-label="Đóng">
+    <div id="authModal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/45 backdrop-blur-sm">
+        <div class="dz-surface w-full max-w-md rounded-[24px] p-6 sm:p-7 relative" style="box-shadow: var(--shadow-float);">
+            <button type="button" onclick="closeAuthModal()" class="absolute right-4 top-4 w-8 h-8 rounded-full flex items-center justify-center ink-2 hover:bg-[var(--surface-2)] transition cursor-pointer" aria-label="Đóng">
                 ✕
             </button>
 
             <div class="mb-5">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">Cổng Tài Khoản Dzota</span>
-                <h3 id="modalTitle" class="text-xl font-black text-white theme-heading mt-0.5">Đăng nhập vào Bàn học</h3>
-                <p class="text-xs text-slate-400 theme-body mt-1">Đồng bộ Đề thi, Lịch sử điểm số & Sổ tay lỗi sai AI</p>
+                <p class="text-[12px] font-semibold ink-accent">Tài khoản Dzota</p>
+                <h3 id="modalTitle" class="text-[20px] font-semibold tracking-[-0.02em] ink mt-0.5">Đăng nhập vào Bàn học</h3>
+                <p class="text-[13px] ink-2 mt-1">Đồng bộ Đề thi, Lịch sử điểm số & Sổ tay lỗi sai</p>
             </div>
 
-            <div class="grid grid-cols-2 p-1 rounded-xl bg-black/30 theme-subsurface border border-white/[0.07] mb-4">
-                <button type="button" id="modalTabLogin" onclick="switchModalAuthMode('login')" class="py-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 shadow cursor-pointer">
+            <div class="dz-seg-track grid grid-cols-2 mb-5">
+                <button type="button" id="modalTabLogin" onclick="switchModalAuthMode('login')" class="dz-seg-active py-2 rounded-[9px] text-[13px] font-medium cursor-pointer">
                     Đăng nhập
                 </button>
-                <button type="button" id="modalTabRegister" onclick="switchModalAuthMode('register')" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white theme-body cursor-pointer">
+                <button type="button" id="modalTabRegister" onclick="switchModalAuthMode('register')" class="dz-seg-idle py-2 rounded-[9px] text-[13px] font-medium cursor-pointer">
                     Tạo tài khoản mới
                 </button>
             </div>
@@ -1061,44 +1049,43 @@
             <div class="flex justify-center mb-4 min-h-[44px] items-center" id="modalGoogleBtn"></div>
 
             <div class="relative flex items-center justify-center my-4">
-                <div class="border-t border-white/10 w-full"></div>
-                <span class="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-500 whitespace-nowrap">hoặc nhập thông tin</span>
-                <div class="border-t border-white/10 w-full"></div>
+                <div class="border-t w-full" style="border-color: var(--border);"></div>
+                <span class="px-3 text-[11px] font-medium ink-3 whitespace-nowrap">hoặc nhập thông tin</span>
+                <div class="border-t w-full" style="border-color: var(--border);"></div>
             </div>
 
             <form onsubmit="submitAuthForm(event, 'modal')" class="space-y-3">
                 <div id="modalNameWrap" class="hidden">
-                    <input type="text" id="modalName" placeholder="Họ và tên hiển thị..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 theme-subsurface border border-white/10 focus:border-emerald-400 focus:outline-none text-sm text-white theme-heading placeholder:text-slate-500" />
+                    <input type="text" id="modalName" placeholder="Họ và tên hiển thị" class="dz-input w-full px-3.5 py-2.5 rounded-xl text-[14px]" />
                 </div>
                 <div>
-                    <input type="text" id="modalUser" required autocomplete="username" placeholder="Tên đăng nhập hoặc địa chỉ Gmail..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 theme-subsurface border border-white/10 focus:border-emerald-400 focus:outline-none text-sm text-white theme-heading placeholder:text-slate-500" />
+                    <input type="text" id="modalUser" required autocomplete="username" placeholder="Tên đăng nhập hoặc địa chỉ Gmail" class="dz-input w-full px-3.5 py-2.5 rounded-xl text-[14px]" />
                 </div>
                 <div class="relative">
-                    <input type="password" id="modalPass" required autocomplete="current-password" placeholder="Mật khẩu..." class="w-full pl-3.5 pr-12 py-2.5 rounded-xl bg-black/35 theme-subsurface border border-white/10 focus:border-emerald-400 focus:outline-none text-sm text-white theme-heading placeholder:text-slate-500" />
-                    <button type="button" onclick="togglePass('modalPass')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-400 text-xs font-semibold cursor-pointer">Hiện</button>
+                    <input type="password" id="modalPass" required autocomplete="current-password" placeholder="Mật khẩu" class="dz-input w-full pl-3.5 pr-12 py-2.5 rounded-xl text-[14px]" />
+                    <button type="button" onclick="togglePass('modalPass')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[12px] font-medium ink-accent cursor-pointer">Hiện</button>
                 </div>
 
-                <div id="modalMsg" class="hidden text-xs px-3 py-2 rounded-xl font-medium"></div>
+                <div id="modalMsg" class="hidden text-[13px] px-3.5 py-2.5 rounded-xl font-medium"></div>
 
-                <button type="submit" id="modalSubmitBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer">
-                    Đăng Nhập Ngay →
+                <button type="submit" id="modalSubmitBtn" class="dz-btn-primary w-full py-2.5 rounded-xl font-medium text-[14px] cursor-pointer mt-1">
+                    Đăng nhập ngay
                 </button>
             </form>
         </div>
     </div>
 
     <!-- ============================================================== -->
-    <!-- INTERACTIVE ENGINE SCRIPT                                      -->
+    <!-- INTERACTIVE ENGINE SCRIPT (100% LOGIC PRESERVED)               -->
     <!-- ============================================================== -->
     <script>
       var currentUser = window.__DZOTA_SESSION__ || null;
       var heroMode = 'login';
       var modalMode = 'login';
 
-      // Sample Interactive Data
       var DEMO_QUESTIONS = [
         {
-          topic: 'Cấp cứu Nội khoa • Mức độ Vận dụng',
+          topic: 'Cấp cứu Nội khoa · Mức độ Vận dụng',
           q: 'Bệnh nhân nam 58 tuổi nhập viện vì sốc phản vệ độ III sau tiêm kháng sinh đường tĩnh mạch. Thuốc cấp cứu đầu tay và đường dùng ưu tiên tuyệt đối là gì?',
           options: [
             'A. Methylprednisolone tiêm tĩnh mạch chậm',
@@ -1107,10 +1094,10 @@
             'D. Truyền nhanh Natri clorid 0,9% đơn thuần'
           ],
           correct: 1,
-          explain: 'Chính xác! Theo phác đồ Bộ Y tế, Adrenalin tiêm bắp (1/2 - 1 ống ở người lớn tại mặt trước ngoài đùi) là thuốc thiết yếu hàng đầu cứu sống bệnh nhân phản vệ từ độ II trở lên.'
+          explain: 'Chính xác. Theo phác đồ Bộ Y tế, Adrenalin tiêm bắp (1/2 - 1 ống ở người lớn tại mặt trước ngoài đùi) là thuốc thiết yếu hàng đầu cứu sống bệnh nhân phản vệ từ độ II trở lên.'
         },
         {
-          topic: 'Dược lý Tim mạch • Mức độ Hiểu',
+          topic: 'Dược lý Tim mạch · Mức độ Hiểu',
           q: 'Tác dụng không mong muốn đặc trưng nhất thường gặp khi sử dụng nhóm thuốc Ức chế men chuyển (ACEi - ví dụ Perindopril, Enalapril) là gì?',
           options: [
             'A. Hạ kali máu nặng',
@@ -1119,10 +1106,10 @@
             'D. Phù mắt cá chân do giãn tiểu động mạch trước cầu thận'
           ],
           correct: 1,
-          explain: 'Chuẩn xác! ACEi ức chế phân hủy Bradykinin và chất P ở niêm mạc đường hô hấp gây phản xạ ho khan (gặp ở 5–20% bệnh nhân); khi đó có thể chuyển sang nhóm ARB (Losartan, Valsartan).'
+          explain: 'Chuẩn xác. ACEi ức chế phân hủy Bradykinin và chất P ở niêm mạc đường hô hấp gây phản xạ ho khan (gặp ở 5–20% bệnh nhân); khi đó có thể chuyển sang nhóm ARB (Losartan, Valsartan).'
         },
         {
-          topic: 'Giải phẫu Thần kinh • Mức độ Nhận biết',
+          topic: 'Giải phẫu Thần kinh · Mức độ Nhận biết',
           q: 'Tổn thương dây thần kinh nào ở vùng cánh tay gây triệu chứng điển hình "Bàn tay rủ" (mất khả năng duỗi cổ tay và các đốt bàn ngón)?',
           options: [
             'A. Dây thần kinh Giữa (Median nerve)',
@@ -1131,7 +1118,7 @@
             'D. Dây thần kinh Cơ bì (Musculocutaneous nerve)'
           ],
           correct: 2,
-          explain: 'Đúng! Dây thần kinh Quay đi trong rãnh thần kinh quay mặt sau thân xương cánh tay, chi phối toàn bộ khu cơ duỗi cánh tay và cẳng tay sau. Gãy 1/3 giữa xương cánh tay rất dễ làm tổn thương dây này.'
+          explain: 'Đúng. Dây thần kinh Quay đi trong rãnh thần kinh quay mặt sau thân xương cánh tay, chi phối toàn bộ khu cơ duỗi cánh tay và cẳng tay sau. Gãy 1/3 giữa xương cánh tay rất dễ làm tổn thương dây này.'
         }
       ];
       var currentQuizIdx = 0;
@@ -1139,16 +1126,16 @@
       var DEMO_DRUGS = [
         { name: 'Adrenalin (Epinephrine)', group: 'Cường giao cảm α, β', use: 'Cấp cứu ngừng tuần hoàn, phản vệ độ II–IV.', note: 'Tiêm bắp mặt trước ngoài đùi trong phản vệ.' },
         { name: 'Amoxicillin + Clavulanat', group: 'Kháng sinh Beta-lactam', use: 'Nhiễm khuẩn hô hấp, tai mũi họng, tiết niệu, da mô mềm.', note: 'Acid clavulanic ức chế men beta-lactamase.' },
-        { name: 'Metformin', group: 'Biguanid • Đái tháo đường típ 2', use: 'Thuốc đầu tay kiểm soát đường huyết ĐTĐ típ 2, không gây hạ đường huyết đơn độc.', note: 'Ngưng trước chụp cản quang iod khi eGFR giảm nặng.' },
+        { name: 'Metformin', group: 'Biguanid · Đái tháo đường típ 2', use: 'Thuốc đầu tay kiểm soát đường huyết ĐTĐ típ 2, không gây hạ đường huyết đơn độc.', note: 'Ngưng trước chụp cản quang iod khi eGFR giảm nặng.' },
         { name: 'Warfarin', group: 'Kháng Vitamin K (Chống đông)', use: 'Dự phòng huyết khối van tim cơ học, rung nhĩ.', note: 'Theo dõi chặt chỉ số INR; giải độc bằng Vitamin K1.' },
         { name: 'Atorvastatin', group: 'Ức chế HMG-CoA Reductase (Statin)', use: 'Rối loạn lipid máu, dự phòng biến cố tim mạch xơ vữa.', note: 'Lưu ý men gan AST/ALT và triệu chứng đau cơ.' },
         { name: 'Paracetamol (Acetaminophen)', group: 'Giảm đau - Hạ sốt', use: 'Đau nhẹ đến vừa, sốt do nhiều nguyên nhân.', note: 'Liều tối đa người lớn bình thường ≤ 4g/24h; quá liều giải độc bằng N-acetylcystein.' }
       ];
 
       var OSCE_STATIONS = [
-        { tag: 'Trạm #01 • Giải Phẫu Đầu Mặt Cổ', q: 'Dây thần kinh sọ số VII (TK Mặt) thoát ra khỏi nền sọ qua lỗ nào?', hint: 'Gợi ý: Nằm giữa mỏm trâm và mỏm chũm xương thái dương.', ans: 'Đáp án chuẩn: Lỗ trâm chũm (Stylomastoid foramen).' },
-        { tag: 'Trạm #02 • Giải Phẫu Gan Mật', q: 'Ba thành phần giới hạn nên Tam giác gan mật (Tam giác Calot) trong phẫu thuật cắt túi mật nội soi là gì?', hint: 'Gợi ý: Nơi tìm động mạch túi mật để kẹp cắt an toàn.', ans: 'Đáp án chuẩn: Ống túi mật, Ống gan chung và Mặt dưới gan (bờ dưới phân thùy V).' },
-        { tag: 'Trạm #03 • Giải Phẫu Tim Mạch', q: 'Động mạch gian thất trước (LAD) là nhánh tận trực tiếp của động mạch nào?', hint: 'Gợi ý: Đi trong rãnh gian thất trước hướng về khuyết đỉnh tim.', ans: 'Đáp án chuẩn: Động mạch vành trái (Left Coronary Artery - LCA).' }
+        { tag: 'Trạm #01 · Giải Phẫu Đầu Mặt Cổ', q: 'Dây thần kinh sọ số VII (TK Mặt) thoát ra khỏi nền sọ qua lỗ nào?', hint: 'Gợi ý: Nằm giữa mỏm trâm và mỏm chũm xương thái dương.', ans: 'Đáp án chuẩn: Lỗ trâm chũm (Stylomastoid foramen).' },
+        { tag: 'Trạm #02 · Giải Phẫu Gan Mật', q: 'Ba thành phần giới hạn nên Tam giác gan mật (Tam giác Calot) trong phẫu thuật cắt túi mật nội soi là gì?', hint: 'Gợi ý: Nơi tìm động mạch túi mật để kẹp cắt an toàn.', ans: 'Đáp án chuẩn: Ống túi mật, Ống gan chung và Mặt dưới gan (bờ dưới phân thùy V).' },
+        { tag: 'Trạm #03 · Giải Phẫu Tim Mạch', q: 'Động mạch gian thất trước (LAD) là nhánh tận trực tiếp của động mạch nào?', hint: 'Gợi ý: Đi trong rãnh gian thất trước hướng về khuyết đỉnh tim.', ans: 'Đáp án chuẩn: Động mạch vành trái (Left Coronary Artery - LCA).' }
       ];
       var osceIdx = 0;
       var osceTimeLeft = 20.0;
@@ -1157,23 +1144,23 @@
       var NOTEBOOK_SAMPLES = [
         {
           points: [
-            '<strong>Tứ trụ nền tảng điều trị HFrEF (EF ≤ 40%):</strong> ARNI (hoặc ACEi/ARB) + Chẹn Beta giao cảm + Kháng Aldosterone (MRA) + Ức chế SGLT2 (Dapagliflozin / Empagliflozin).',
-            '<strong>Lợi ích cốt lõi:</strong> SGLT2i chứng minh giảm tử vong tim mạch và tái nhập viện vì suy tim bất kể có kèm đái tháo đường hay không.',
-            '<strong>Câu hỏi trắc nghiệm AI tự sinh:</strong> Nhóm thuốc chẹn Beta nào sau đây ĐƯỢC chứng minh giảm tỷ lệ tử vong trong suy tim phân suất tống máu giảm? → <em>Bisoprolol, Carvedilol, Metoprolol succinate, Nebivolol.</em>'
+            '<strong class="ink font-semibold">Tứ trụ nền tảng điều trị HFrEF (EF ≤ 40%):</strong> ARNI (hoặc ACEi/ARB) + Chẹn Beta giao cảm + Kháng Aldosterone (MRA) + Ức chế SGLT2 (Dapagliflozin / Empagliflozin).',
+            '<strong class="ink font-semibold">Lợi ích cốt lõi:</strong> SGLT2i chứng minh giảm tử vong tim mạch và tái nhập viện vì suy tim bất kể có kèm đái tháo đường hay không.',
+            '<strong class="ink font-semibold">Câu hỏi trắc nghiệm gợi ý:</strong> Nhóm thuốc chẹn Beta nào được chứng minh giảm tỷ lệ tử vong trong suy tim phân suất tống máu giảm? → <em>Bisoprolol, Carvedilol, Metoprolol succinate, Nebivolol.</em>'
           ]
         },
         {
           points: [
-            '<strong>Cấu tạo từ C5 đến T1:</strong> 3 Thân (Trên C5-C6, Giữa C7, Dưới C8-T1) → Chia ngành trước & sau → 3 Bó (Ngoài, Trong, Sau) quay quanh động mạch nách.',
-            '<strong>Lâm sàng ghi nhớ nhanh:</strong> Bó Sau cho 2 nhánh lớn là TK Nách và TK Quay; Bó Ngoài + Bó Trong hợp thành rễ ngoài và rễ trong của TK Giữa.',
-            '<strong>Câu hỏi trắc nghiệm AI tự sinh:</strong> Liệt Erb-Duchenne (tư thế tay người bồi bàn) do tổn thương thân nào? → <em>Thân trên (C5–C6).</em>'
+            '<strong class="ink font-semibold">Cấu tạo từ C5 đến T1:</strong> 3 Thân (Trên C5-C6, Giữa C7, Dưới C8-T1) → Chia ngành trước & sau → 3 Bó (Ngoài, Trong, Sau) quay quanh động mạch nách.',
+            '<strong class="ink font-semibold">Lâm sàng ghi nhớ nhanh:</strong> Bó Sau cho 2 nhánh lớn là TK Nách và TK Quay; Bó Ngoài + Bó Trong hợp thành rễ ngoài và rễ trong của TK Giữa.',
+            '<strong class="ink font-semibold">Câu hỏi trắc nghiệm gợi ý:</strong> Liệt Erb-Duchenne (tư thế tay người bồi bàn) do tổn thương thân nào? → <em>Thân trên (C5–C6).</em>'
           ]
         },
         {
           points: [
-            '<strong>Công thức phân tích nhanh Khí máu động mạch (ABG):</strong> Bước 1 xem pH (7,35–7,45) → Bước 2 xem PaCO2 (35–45 mmHg) & HCO3- (22–26 mEq/L) → Bước 3 tính Khoảng trống Anion (AG = Na - [Cl + HCO3]).',
-            '<strong>Toan chuyển hóa tăng AG:</strong> Nhiễm toan ceton (DKA), tăng acid lactic, suy thận cấp/mạn (ure huyết cao), ngộ độc Methanol/Salicylat.',
-            '<strong>Câu hỏi trắc nghiệm AI tự sinh:</strong> Bù trừ sinh lý của cơ thể trong toan chuyển hóa là gì? → <em>Tăng thông khí phổi (nhịp thở Kussmaul) để giảm PaCO2.</em>'
+            '<strong class="ink font-semibold">Phân tích nhanh Khí máu động mạch (ABG):</strong> Bước 1 xem pH (7,35–7,45) → Bước 2 xem PaCO2 (35–45 mmHg) & HCO3- (22–26 mEq/L) → Bước 3 tính Khoảng trống Anion (AG = Na - [Cl + HCO3]).',
+            '<strong class="ink font-semibold">Toan chuyển hóa tăng AG:</strong> Nhiễm toan ceton (DKA), tăng acid lactic, suy thận cấp/mạn (ure huyết cao), ngộ độc Methanol/Salicylat.',
+            '<strong class="ink font-semibold">Câu hỏi trắc nghiệm gợi ý:</strong> Bù trừ sinh lý của cơ thể trong toan chuyển hóa là gì? → <em>Tăng thông khí phổi (nhịp thở Kussmaul) để giảm PaCO2.</em>'
           ]
         }
       ];
@@ -1185,7 +1172,7 @@
         renderDemoQuiz();
         renderDemoDrugs();
         selectNotebookSample(0);
-        initScrollAndSpotlight();
+        initScrollReveal();
       });
 
       function toggleMobileDrawer() {
@@ -1201,32 +1188,37 @@
         }
       }
 
-      // Theme Switcher
       function toggleLandingTheme() {
         var html = document.documentElement;
-        if (html.classList.contains('light')) {
-          html.classList.remove('light');
-          html.classList.add('dark');
-          try { localStorage.setItem('dzota_landing_theme', 'dark'); } catch (e) {}
-        } else {
+        if (html.classList.contains('dark')) {
           html.classList.remove('dark');
           html.classList.add('light');
-          try { localStorage.setItem('dzota_landing_theme', 'light'); } catch (e) {}
+          try {
+            localStorage.setItem('dzota_landing_theme', 'light');
+            localStorage.setItem('dzota_theme', 'light');
+          } catch (e) {}
+        } else {
+          html.classList.remove('light');
+          html.classList.add('dark');
+          try {
+            localStorage.setItem('dzota_landing_theme', 'dark');
+            localStorage.setItem('dzota_theme', 'dark');
+          } catch (e) {}
         }
         syncThemeIcons();
+        initGoogleButtons();
       }
 
       function syncThemeIcons() {
-        var isLight = document.documentElement.classList.contains('light');
+        var isDark = document.documentElement.classList.contains('dark');
         var sun = document.getElementById('iconSun');
         var moon = document.getElementById('iconMoon');
         if (sun && moon) {
-          sun.classList.toggle('hidden', isLight);
-          moon.classList.toggle('hidden', !isLight);
+          sun.classList.toggle('hidden', !isDark);
+          moon.classList.toggle('hidden', isDark);
         }
       }
 
-      // Quick Exam Launcher
       function handleQuickExamOpen(e) {
         e.preventDefault();
         var input = document.getElementById('quickExamInput');
@@ -1254,7 +1246,6 @@
         window.location.href = '/?id=' + encodeURIComponent(cleaned);
       }
 
-      // Dashboard Click Guard: go straight to /dashboard if logged in, else open sleek modal
       function handleDashboardClick(e) {
         if (currentUser && (currentUser.id || currentUser.username || currentUser.email)) {
           return true;
@@ -1281,18 +1272,18 @@
         var nameEl = document.getElementById('userDisplayName');
         if (nameEl) nameEl.textContent = displayName;
         var roleEl = document.getElementById('userRolePill');
-        if (roleEl) roleEl.textContent = roleLabel + ' • Đã đăng nhập';
+        if (roleEl) roleEl.textContent = roleLabel + ' · Đã đăng nhập';
         var badgeEl = document.getElementById('userInitialBadge');
         if (badgeEl) badgeEl.textContent = String(displayName).slice(0, 2).toUpperCase();
         var ctaText = document.getElementById('heroMainCtaText');
-        if (ctaText) ctaText.textContent = 'Vào Dashboard Của Bạn';
+        if (ctaText) ctaText.textContent = 'Vào Dashboard của bạn';
 
         var navArea = document.getElementById('navAuthArea');
         if (navArea) {
           navArea.innerHTML =
-            '<a href="/dashboard" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition whitespace-nowrap">' +
-              '<span class="sm:hidden">Bàn Học</span>' +
-              '<span class="hidden sm:inline">Bàn Học: ' + escapeHtml(String(displayName).slice(0, 16)) + '</span>' +
+            '<a href="/dashboard" class="dz-btn-primary inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[13px] font-medium whitespace-nowrap">' +
+              '<span class="sm:hidden">Bàn học</span>' +
+              '<span class="hidden sm:inline">' + escapeHtml(String(displayName).slice(0, 18)) + '</span>' +
               '<span>→</span>' +
             '</a>';
         }
@@ -1304,7 +1295,6 @@
         });
       }
 
-      // Google Sign-In with automatic polling until GSI script finishes loading
       function initGoogleButtons() {
         fetch('/api/auth/google-config')
           .then(function(r) { return r.json(); })
@@ -1313,6 +1303,8 @@
             var tries = 0;
             function mount() {
               if (window.google && window.google.accounts && window.google.accounts.id) {
+                var isDark = document.documentElement.classList.contains('dark');
+                var gTheme = isDark ? 'filled_black' : 'outline';
                 window.google.accounts.id.initialize({
                   client_id: cfg.clientId,
                   callback: onGoogleCredential,
@@ -1322,13 +1314,13 @@
                 if (hb) {
                   hb.innerHTML = '';
                   var hw = Math.max(220, Math.min((hb.parentElement ? hb.parentElement.clientWidth : 280) - 8, 320));
-                  window.google.accounts.id.renderButton(hb, { theme: 'filled_black', size: 'large', shape: 'pill', width: hw, text: 'continue_with' });
+                  window.google.accounts.id.renderButton(hb, { theme: gTheme, size: 'large', shape: 'pill', width: hw, text: 'continue_with' });
                 }
                 var mb = document.getElementById('modalGoogleBtn');
                 if (mb) {
                   mb.innerHTML = '';
                   var mw = Math.max(220, Math.min(window.innerWidth - 72, 300));
-                  window.google.accounts.id.renderButton(mb, { theme: 'filled_black', size: 'large', shape: 'pill', width: mw, text: 'continue_with' });
+                  window.google.accounts.id.renderButton(mb, { theme: gTheme, size: 'large', shape: 'pill', width: mw, text: 'continue_with' });
                 }
               } else if (tries < 25) {
                 tries++;
@@ -1369,15 +1361,15 @@
         var msg = document.getElementById('heroMsg');
         if (msg) msg.classList.add('hidden');
         if (mode === 'login') {
-          tLog.className = 'py-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 shadow transition cursor-pointer';
-          tReg.className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white theme-body transition cursor-pointer';
+          tLog.className = 'dz-seg-active py-2 rounded-[9px] text-[13px] font-medium transition cursor-pointer';
+          tReg.className = 'dz-seg-idle py-2 rounded-[9px] text-[13px] font-medium transition cursor-pointer';
           nameWrap.classList.add('hidden');
-          btn.textContent = 'Đăng Nhập Vào Dashboard →';
+          btn.textContent = 'Tiếp tục vào Dashboard';
         } else {
-          tReg.className = 'py-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 shadow transition cursor-pointer';
-          tLog.className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white theme-body transition cursor-pointer';
+          tReg.className = 'dz-seg-active py-2 rounded-[9px] text-[13px] font-medium transition cursor-pointer';
+          tLog.className = 'dz-seg-idle py-2 rounded-[9px] text-[13px] font-medium transition cursor-pointer';
           nameWrap.classList.remove('hidden');
-          btn.textContent = 'Tạo Tài Khoản Miễn Phí →';
+          btn.textContent = 'Tạo tài khoản miễn phí';
         }
       }
 
@@ -1391,17 +1383,17 @@
         var msg = document.getElementById('modalMsg');
         if (msg) msg.classList.add('hidden');
         if (mode === 'login') {
-          tLog.className = 'py-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 shadow cursor-pointer';
-          tReg.className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white theme-body cursor-pointer';
+          tLog.className = 'dz-seg-active py-2 rounded-[9px] text-[13px] font-medium cursor-pointer';
+          tReg.className = 'dz-seg-idle py-2 rounded-[9px] text-[13px] font-medium cursor-pointer';
           nameWrap.classList.add('hidden');
           title.textContent = 'Đăng nhập vào Bàn học';
-          btn.textContent = 'Đăng Nhập Ngay →';
+          btn.textContent = 'Đăng nhập ngay';
         } else {
-          tReg.className = 'py-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 shadow cursor-pointer';
-          tLog.className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white theme-body cursor-pointer';
+          tReg.className = 'dz-seg-active py-2 rounded-[9px] text-[13px] font-medium cursor-pointer';
+          tLog.className = 'dz-seg-idle py-2 rounded-[9px] text-[13px] font-medium cursor-pointer';
           nameWrap.classList.remove('hidden');
           title.textContent = 'Tạo tài khoản học tập mới';
-          btn.textContent = 'Tạo Tài Khoản & Vào Học →';
+          btn.textContent = 'Tạo tài khoản & vào học';
         }
       }
 
@@ -1450,17 +1442,23 @@
           .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, d: d }; }); })
           .then(function(res) {
             if (res.ok && res.d.success) {
-              msg.className = 'block text-xs px-3 py-2 rounded-xl font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-              msg.textContent = 'Xác thực thành công! Đang mở Dashboard...';
+              msg.className = 'block text-[13px] px-3.5 py-2.5 rounded-xl font-medium';
+              msg.style.background = 'var(--green-soft)';
+              msg.style.color = 'var(--green)';
+              msg.textContent = 'Xác thực thành công. Đang mở Dashboard...';
               window.location.href = '/dashboard';
             } else {
-              msg.className = 'block text-xs px-3 py-2 rounded-xl font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30';
+              msg.className = 'block text-[13px] px-3.5 py-2.5 rounded-xl font-medium';
+              msg.style.background = 'var(--red-soft)';
+              msg.style.color = 'var(--red)';
               msg.textContent = res.d.error || 'Thông tin đăng nhập chưa chính xác.';
               btn.disabled = false;
             }
           })
           .catch(function() {
-            msg.className = 'block text-xs px-3 py-2 rounded-xl font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30';
+            msg.className = 'block text-[13px] px-3.5 py-2.5 rounded-xl font-medium';
+            msg.style.background = 'var(--red-soft)';
+            msg.style.color = 'var(--red)';
             msg.textContent = 'Không thể kết nối máy chủ. Vui lòng thử lại.';
             btn.disabled = false;
           });
@@ -1472,7 +1470,6 @@
           .catch(function() { window.location.reload(); });
       }
 
-      // Workbench Tabs
       function switchWorkbench(tab) {
         var keys = ['quiz', 'duocly', 'osce', 'notebook'];
         var urls = {
@@ -1489,15 +1486,14 @@
           var btn = document.getElementById('wbBtn_' + k);
           if (k === tab) {
             pane.classList.remove('hidden');
-            btn.className = 'wb-tab px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 text-center transition cursor-pointer truncate';
+            btn.className = 'wb-tab dz-seg-active px-3.5 py-2 rounded-[9px] text-[13px] font-medium text-center transition cursor-pointer truncate';
           } else {
             pane.classList.add('hidden');
-            btn.className = 'wb-tab px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs font-bold bg-white/[0.04] text-slate-300 border border-white/10 theme-subsurface theme-heading text-center transition cursor-pointer truncate';
+            btn.className = 'wb-tab dz-seg-idle px-3.5 py-2 rounded-[9px] text-[13px] font-medium text-center transition cursor-pointer truncate';
           }
         });
       }
 
-      // Demo Quiz Engine
       function renderDemoQuiz() {
         var item = DEMO_QUESTIONS[currentQuizIdx];
         document.getElementById('demoQuizBadge').textContent = 'Câu ' + (currentQuizIdx + 1) + ' / ' + DEMO_QUESTIONS.length;
@@ -1511,21 +1507,34 @@
         item.options.forEach(function(opt, idx) {
           var b = document.createElement('button');
           b.type = 'button';
-          b.className = 'w-full text-left px-4 py-3 rounded-xl bg-black/25 theme-subsurface hover:border-emerald-400/50 border border-white/10 text-xs sm:text-sm font-medium text-slate-200 theme-heading transition flex items-center justify-between gap-2 cursor-pointer';
-          b.innerHTML = '<span>' + escapeHtml(opt) + '</span><span class="opt-badge text-xs font-bold"></span>';
+          b.className = 'w-full text-left px-4 py-3.5 rounded-2xl border text-[14px] font-medium ink transition flex items-center justify-between gap-3 cursor-pointer hover:bg-[var(--surface-2)]';
+          b.style.background = 'var(--surface)';
+          b.style.borderColor = 'var(--border-strong)';
+          b.innerHTML = '<span>' + escapeHtml(opt) + '</span><span class="opt-badge text-[12px] font-semibold shrink-0"></span>';
           b.onclick = function() {
             Array.from(wrap.children).forEach(function(c, cIdx) {
-              c.className = 'w-full text-left px-4 py-3 rounded-xl bg-black/25 theme-subsurface border border-white/10 text-xs sm:text-sm font-medium text-slate-400 theme-body transition flex items-center justify-between gap-2 cursor-pointer';
+              c.style.background = 'var(--surface)';
+              c.style.borderColor = 'var(--border)';
+              c.style.opacity = '0.68';
+              c.querySelector('.opt-badge').textContent = '';
               if (cIdx === item.correct) {
-                c.className = 'w-full text-left px-4 py-3 rounded-xl bg-emerald-500/20 border border-emerald-400 text-xs sm:text-sm font-bold text-emerald-300 theme-heading transition flex items-center justify-between gap-2 cursor-pointer';
-                c.querySelector('.opt-badge').textContent = '✓ Đáp án đúng';
+                c.style.background = 'var(--green-soft)';
+                c.style.borderColor = 'var(--green)';
+                c.style.opacity = '1';
+                var badge = c.querySelector('.opt-badge');
+                badge.textContent = 'Đáp án đúng';
+                badge.style.color = 'var(--green)';
               }
             });
             if (idx !== item.correct) {
-              b.className = 'w-full text-left px-4 py-3 rounded-xl bg-rose-500/20 border border-rose-400 text-xs sm:text-sm font-bold text-rose-300 theme-heading transition flex items-center justify-between gap-2 cursor-pointer';
-              b.querySelector('.opt-badge').textContent = '✕ Chưa đúng';
+              b.style.background = 'var(--red-soft)';
+              b.style.borderColor = 'var(--red)';
+              b.style.opacity = '1';
+              var wBadge = b.querySelector('.opt-badge');
+              wBadge.textContent = 'Chưa đúng';
+              wBadge.style.color = 'var(--red)';
             }
-            exp.innerHTML = '💡 ' + item.explain;
+            exp.innerHTML = '<strong style="color: var(--green);">Giải thích lâm sàng: </strong>' + escapeHtml(item.explain);
             exp.classList.remove('hidden');
           };
           wrap.appendChild(b);
@@ -1537,7 +1546,6 @@
         renderDemoQuiz();
       }
 
-      // Demo Pharmacology Search
       function renderDemoDrugs() {
         var q = (document.getElementById('demoDrugInput').value || '').trim().toLowerCase();
         var grid = document.getElementById('demoDrugGrid');
@@ -1546,22 +1554,21 @@
           return d.name.toLowerCase().indexOf(q) !== -1 || d.group.toLowerCase().indexOf(q) !== -1 || d.use.toLowerCase().indexOf(q) !== -1;
         });
         if (list.length === 0) {
-          grid.innerHTML = '<div class="col-span-3 p-6 text-center text-sm text-slate-400">Không thấy trong bản xem nhanh — bấm <a href="/duocly" class="text-cyan-400 font-bold underline">Mở Toàn Bộ 423+ Thuốc</a> để tra cứu đầy đủ!</div>';
+          grid.innerHTML = '<div class="col-span-3 p-8 text-center text-[14px] ink-2">Không thấy trong bản xem nhanh — bấm <a href="/duocly" class="ink-accent font-medium underline">Mở toàn bộ 423+ thuốc</a> để tra cứu đầy đủ.</div>';
           return;
         }
         grid.innerHTML = list.slice(0, 6).map(function(d) {
           return (
-            '<div class="p-4 rounded-2xl bg-black/25 theme-subsurface border border-white/[0.08] space-y-2">' +
-              '<div class="text-[11px] font-bold text-cyan-400">' + escapeHtml(d.group) + '</div>' +
-              '<div class="text-sm font-black text-white theme-heading">' + escapeHtml(d.name) + '</div>' +
-              '<p class="text-xs text-slate-300 theme-body leading-relaxed"><strong>Chỉ định:</strong> ' + escapeHtml(d.use) + '</p>' +
-              '<p class="text-[11px] text-emerald-400 font-medium">⚕️ ' + escapeHtml(d.note) + '</p>' +
+            '<div class="p-4 rounded-2xl dz-subsurface space-y-2">' +
+              '<div class="text-[11px] font-semibold ink-accent">' + escapeHtml(d.group) + '</div>' +
+              '<div class="text-[15px] font-semibold ink">' + escapeHtml(d.name) + '</div>' +
+              '<p class="text-[13px] ink-2 leading-relaxed"><strong class="ink font-medium">Chỉ định:</strong> ' + escapeHtml(d.use) + '</p>' +
+              '<p class="text-[12px] ink-3 leading-relaxed">' + escapeHtml(d.note) + '</p>' +
             '</div>'
           );
         }).join('');
       }
 
-      // OSCE Station Demo
       function toggleOsceTimer() {
         var btn = document.getElementById('oscePlayBtn');
         if (osceInterval) {
@@ -1605,23 +1612,23 @@
         box.classList.remove('hidden');
       }
 
-      // NoteBook ND Sample
       function selectNotebookSample(idx) {
         [0, 1, 2].forEach(function(i) {
           var b = document.getElementById('nbSample_' + i);
           if (i === idx) {
-            b.className = 'w-full text-left p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 transition cursor-pointer';
+            b.style.background = 'var(--accent-soft)';
+            b.style.borderColor = 'var(--accent)';
           } else {
-            b.className = 'w-full text-left p-3.5 rounded-2xl bg-black/25 theme-subsurface border border-white/10 transition cursor-pointer';
+            b.style.background = 'var(--surface)';
+            b.style.borderColor = 'var(--border)';
           }
         });
         var out = document.getElementById('nbOutputContent');
         out.innerHTML = NOTEBOOK_SAMPLES[idx].points.map(function(p) {
-          return '<div class="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">' + p + '</div>';
+          return '<div class="p-3.5 rounded-xl border" style="background: var(--surface); border-color: var(--border);">' + p + '</div>';
         }).join('');
       }
 
-      // FAQ Accordion
       function toggleFaqItem(btn) {
         var body = btn.nextElementSibling;
         var icon = btn.querySelector('.faq-icon');
@@ -1634,8 +1641,7 @@
         }
       }
 
-      // Scroll Progress, Reveal Observer & Cursor Spotlight
-      function initScrollAndSpotlight() {
+      function initScrollReveal() {
         var bar = document.getElementById('scrollProgress');
         window.addEventListener('scroll', function() {
           var scrollTop = window.scrollY || document.documentElement.scrollTop;
@@ -1653,19 +1659,11 @@
                 obs.unobserve(entry.target);
               }
             });
-          }, { threshold: 0.1 });
+          }, { threshold: 0.08 });
           document.querySelectorAll('.reveal').forEach(function(el) { obs.observe(el); });
         } else {
           document.querySelectorAll('.reveal').forEach(function(el) { el.classList.add('is-visible'); });
         }
-
-        document.querySelectorAll('.bento-card').forEach(function(card) {
-          card.addEventListener('mousemove', function(e) {
-            var r = card.getBoundingClientRect();
-            card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-            card.style.setProperty('--my', (e.clientY - r.top) + 'px');
-          }, { passive: true });
-        });
       }
     </script>
 </body>

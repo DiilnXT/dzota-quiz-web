@@ -1020,19 +1020,19 @@ function DynexInnerClient({ initialUser, isEmbedded = false }: DynexAppClientPro
 
       {/* Footer */}
       {!isEmbedded && (
-        <footer className="border-t border-slate-800/80 bg-[#0B0F19]/90 py-4 px-6 text-xs text-slate-400 backdrop-blur-md">
+        <footer className="border-t border-white/[0.08] bg-[#1C1C1E]/90 py-4 px-6 text-[12px] text-[#98989D] backdrop-blur-xl">
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
             <div className="flex items-center gap-2 flex-wrap justify-center sm:justify-start">
-              <span className="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-sky-400 to-emerald-400">
-                DYNEX x DZOTA QUIZ
+              <span className="font-semibold text-[#F5F5F7]">
+                DYNEX · Dzota Academy
               </span>
-              <span>•</span>
-              <span>Hệ Thống Giải Phẫu & Thi Chạy Trạm Y Khoa AI</span>
+              <span>·</span>
+              <span>Hệ thống Giải phẫu & Thi chạy trạm OSCE</span>
             </div>
 
-            <div className="flex items-center gap-2 font-semibold bg-slate-900/80 px-3 py-1.5 rounded-full border border-slate-800">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <span>Bản quyền: <span className="text-white font-bold">Nhật Duy</span></span>
+            <div className="flex items-center gap-1.5 font-medium px-3 py-1 rounded-full bg-[#2C2C2E]">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#30D158]" />
+              <span>Bản quyền: <span className="text-[#F5F5F7]">Nhật Duy</span></span>
             </div>
           </div>
         </footer>

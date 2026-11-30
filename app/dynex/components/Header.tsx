@@ -2,25 +2,22 @@
 
 import React, { useState } from 'react'
 import Link from 'next/link'
-import { 
-  Activity, 
-  Layers, 
-  BookOpen, 
-  Award, 
-  Settings, 
-  Volume2, 
-  VolumeX, 
+import {
+  Activity,
+  Layers,
+  BookOpen,
+  Award,
+  Settings,
+  Volume2,
+  VolumeX,
   ShieldCheck,
-  Flame,
-  Zap,
+  Timer,
   LogIn,
   ArrowLeft,
-  LayoutDashboard,
   ExternalLink,
   GraduationCap,
   Users,
-  PlusCircle,
-  FileText
+  FileText,
 } from 'lucide-react'
 import { soundService } from '../services/soundService'
 
@@ -39,19 +36,18 @@ interface HeaderProps {
   onExitExam?: () => void
 }
 
-export default function Header({ 
-  currentTab, 
-  setCurrentTab, 
+export default function Header({
+  currentTab,
+  setCurrentTab,
   onOpenSettings,
   geminiModel,
   hasApiKey,
   currentUser,
   onOpenLogin,
-  onOpenCreateModal,
   isEmbedded = false,
   isExamCandidateMode = false,
   examTitle,
-  onExitExam
+  onExitExam,
 }: HeaderProps) {
   const [muted, setMuted] = useState(false)
 
@@ -62,204 +58,192 @@ export default function Header({
   }
 
   return (
-    <header className="sticky top-0 z-50 bg-[#0B0F19]/90 backdrop-blur-2xl border-b border-slate-800/80 shadow-2xl">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-2">
-          
-          {/* Logo Dzota + DYNEX Branding & Back to Dzota */}
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+    <header className="sticky top-0 z-50 bg-[#1C1C1E]/88 backdrop-blur-xl border-b border-white/[0.08]">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-14 sm:h-16 gap-2.5">
+          {/* Brand & Back */}
+          <div className="flex items-center gap-2.5 shrink-0">
             {isEmbedded ? (
               <Link
                 href="/dynex"
                 target="_blank"
-                className="p-2 rounded-xl text-indigo-400 hover:text-white hover:bg-indigo-600/20 transition-colors shrink-0"
-                title="Mở DYNEX toàn màn hình (Tab riêng)"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[#0A84FF] hover:bg-white/[0.08] transition shrink-0"
+                title="Mở DYNEX toàn màn hình"
               >
-                <ExternalLink size={18} />
+                <ExternalLink size={17} />
               </Link>
             ) : (
               <Link
                 href="/dashboard"
-                className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors shrink-0"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[#98989D] hover:text-[#F5F5F7] hover:bg-white/[0.08] transition shrink-0"
                 title="Quay lại Bảng điều khiển Dzota"
               >
-                <ArrowLeft size={18} />
+                <ArrowLeft size={17} />
               </Link>
             )}
 
-            <div className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 via-sky-500 to-cyan-400 p-0.5 shadow-lg shadow-indigo-500/25">
-              <div className="w-full h-full bg-[#0B0F19] rounded-[14px] flex items-center justify-center">
-                <Activity className="w-5 h-5 text-indigo-400 animate-pulse" />
-              </div>
-              <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-400 rounded-full border-2 border-[#0B0F19]"></div>
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-[10px] bg-[#0A84FF]/16 border border-[#0A84FF]/30 flex items-center justify-center shrink-0">
+              <Activity className="w-4 h-4 sm:w-5 sm:h-5 text-[#0A84FF]" />
             </div>
 
             <div>
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <span className="text-xl sm:text-2xl font-black tracking-tight dzota-animated-gradient-text">
+              <div className="flex items-center gap-2">
+                <span className="text-[16px] sm:text-[18px] font-semibold tracking-[-0.025em] text-[#F5F5F7]">
                   DYNEX
                 </span>
-                <span className="text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full font-bold bg-indigo-950/80 text-indigo-300 border border-indigo-500/40 flex items-center gap-1 shadow-xs">
-                  <Zap className="w-2.5 h-2.5 text-indigo-400 fill-current" /> Dzota Y Khoa
+                <span className="text-[10.5px] px-2 py-0.5 rounded-full font-medium bg-white/[0.07] text-[#AEAEB2]">
+                  OSCE Y Khoa
                 </span>
               </div>
-              <p className="text-[10px] sm:text-[11px] text-slate-400 hidden md:block font-medium leading-tight">
-                Hệ Thống Giải Phẫu & Thi Chạy Trạm Y Khoa AI (OSCE)
+              <p className="text-[11px] text-[#86868B] hidden md:block leading-tight">
+                Giải phẫu & Chạy trạm lâm sàng
               </p>
             </div>
           </div>
 
-          {/* Center: Dzota-Style Navigation Pills OR Exam Candidate Mode Banner */}
+          {/* Center Navigation: Apple Pro Dark Segmented Control */}
           {isExamCandidateMode ? (
             <div className="flex items-center gap-2 overflow-x-auto max-w-[65vw] sm:max-w-none scrollbar-none py-1">
-              <div className="flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-2xl bg-rose-950/80 border border-rose-500/60 shadow-lg shadow-rose-950/40 shrink-0">
-                <Flame className="w-4 h-4 text-rose-400 fill-current animate-pulse shrink-0" />
-                <span className="text-xs font-black text-rose-200 uppercase tracking-wider truncate max-w-[150px] sm:max-w-sm">
-                  {examTitle || 'Phòng Thi Chạy Trạm Y Khoa OSCE'}
+              <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FF453A]/15 border border-[#FF453A]/35 shrink-0">
+                <Timer className="w-3.5 h-3.5 text-[#FF453A] shrink-0" />
+                <span className="text-[12px] font-semibold text-[#F5F5F7] truncate max-w-[160px] sm:max-w-sm">
+                  {examTitle || 'Phòng thi chạy trạm OSCE'}
                 </span>
               </div>
 
-              {/* Navigation Back & Switch Tabs Even in Candidate Mode */}
               <button
                 type="button"
                 onClick={onExitExam}
-                className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700 text-xs font-bold flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
-                title="Quay lại Góc Học Tập"
+                className="px-3 py-1.5 rounded-full bg-[#2C2C2E] hover:bg-[#3A3A3C] text-[#F5F5F7] text-[12px] font-medium flex items-center gap-1.5 shrink-0 transition cursor-pointer"
               >
-                <GraduationCap className="w-3.5 h-3.5 text-indigo-400" />
-                <span>Về Góc Học Tập</span>
+                <GraduationCap className="w-3.5 h-3.5 text-[#0A84FF]" />
+                <span>Góc học tập</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => {
-                  onExitExam?.();
-                  setCurrentTab('exams');
+                  onExitExam?.()
+                  setCurrentTab('exams')
                 }}
-                className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 text-xs font-bold flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
-                title="Xem danh sách đề thi"
+                className="px-3 py-1.5 rounded-full bg-[#2C2C2E] hover:bg-[#3A3A3C] text-[#AEAEB2] hover:text-[#F5F5F7] text-[12px] font-medium flex items-center gap-1.5 shrink-0 transition cursor-pointer"
               >
-                <FileText className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Kho Đề Thi</span>
+                <FileText className="w-3.5 h-3.5" />
+                <span>Kho đề</span>
               </button>
 
               {(currentUser?.role === 'ADMIN' || currentUser?.email === 'lenhatduy.vietnam@gmail.com') && (
                 <button
                   type="button"
                   onClick={() => {
-                    onExitExam?.();
-                    setCurrentTab('admin');
+                    onExitExam?.()
+                    setCurrentTab('admin')
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-indigo-950/60 hover:bg-indigo-900 text-indigo-300 hover:text-white border border-indigo-700/60 text-xs font-bold flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
-                  title="Mở Studio Soạn Đề Giải Phẫu"
+                  className="px-3 py-1.5 rounded-full bg-[#0A84FF]/16 hover:bg-[#0A84FF]/25 text-[#0A84FF] text-[12px] font-medium flex items-center gap-1.5 shrink-0 transition cursor-pointer"
                 >
                   <Layers className="w-3.5 h-3.5" />
-                  <span>Studio Soạn Đề</span>
+                  <span>Studio</span>
                 </button>
               )}
             </div>
           ) : (
-            <nav className="hidden md:flex items-center gap-1 bg-[#111827]/90 p-1 sm:p-1.5 rounded-2xl border border-slate-800 shadow-inner overflow-x-auto scrollbar-none">
+            <nav className="hidden md:flex items-center gap-0.5 bg-[#2C2C2E]/90 p-1 rounded-xl border border-white/[0.06] overflow-x-auto scrollbar-none">
               <button
                 onClick={() => setCurrentTab('learn')}
-                className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-150 cursor-pointer whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] text-[12.5px] font-medium transition cursor-pointer whitespace-nowrap ${
                   currentTab === 'learn'
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                    ? 'bg-[#3A3A3C] text-[#F5F5F7] shadow-xs'
+                    : 'text-[#98989D] hover:text-[#F5F5F7]'
                 }`}
               >
                 <GraduationCap className="w-3.5 h-3.5" />
-                <span>Góc Học Tập</span>
+                <span>Học tập</span>
               </button>
 
               <button
                 onClick={() => setCurrentTab('flashcard')}
-                className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-150 cursor-pointer whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] text-[12.5px] font-medium transition cursor-pointer whitespace-nowrap ${
                   currentTab === 'flashcard'
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                    ? 'bg-[#3A3A3C] text-[#F5F5F7] shadow-xs'
+                    : 'text-[#98989D] hover:text-[#F5F5F7]'
                 }`}
               >
                 <BookOpen className="w-3.5 h-3.5" />
-                <span>Flashcard Anki</span>
+                <span>Flashcard</span>
               </button>
 
               <button
                 onClick={() => setCurrentTab('exam')}
-                className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all duration-150 cursor-pointer whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] text-[12.5px] font-semibold transition cursor-pointer whitespace-nowrap ${
                   currentTab === 'exam'
-                    ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-lg shadow-rose-600/40 animate-pulse'
-                    : 'text-rose-400 hover:text-rose-200 hover:bg-rose-950/40'
+                    ? 'bg-[#FF453A] text-white'
+                    : 'text-[#FF453A] hover:bg-[#FF453A]/12'
                 }`}
               >
-                <Flame className="w-3.5 h-3.5 fill-current" />
-                <span>Thi Chạy Trạm</span>
+                <Timer className="w-3.5 h-3.5" />
+                <span>Thi chạy trạm</span>
               </button>
 
               <button
                 onClick={() => setCurrentTab('exams')}
-                className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-150 cursor-pointer whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] text-[12.5px] font-medium transition cursor-pointer whitespace-nowrap ${
                   currentTab === 'exams'
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                    ? 'bg-[#3A3A3C] text-[#F5F5F7] shadow-xs'
+                    : 'text-[#98989D] hover:text-[#F5F5F7]'
                 }`}
               >
-                <FileText className="w-3.5 h-3.5 text-cyan-400" />
-                <span className="hidden lg:inline">Quản Lý Đề Thi</span>
-                <span className="lg:hidden">Kho Đề</span>
+                <FileText className="w-3.5 h-3.5" />
+                <span>Kho đề</span>
               </button>
 
               <button
                 onClick={() => setCurrentTab('classes')}
-                className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-150 cursor-pointer whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] text-[12.5px] font-medium transition cursor-pointer whitespace-nowrap ${
                   currentTab === 'classes'
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                    ? 'bg-[#3A3A3C] text-[#F5F5F7] shadow-xs'
+                    : 'text-[#98989D] hover:text-[#F5F5F7]'
                 }`}
               >
                 <Users className="w-3.5 h-3.5" />
-                <span className="hidden lg:inline">Quản Lý Lớp & Phân Quyền</span>
-                <span className="lg:hidden">Quản Lý Lớp</span>
+                <span>Lớp học</span>
               </button>
 
               <button
                 onClick={() => setCurrentTab('admin')}
-                className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-150 cursor-pointer whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] text-[12.5px] font-medium transition cursor-pointer whitespace-nowrap ${
                   currentTab === 'admin'
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                    ? 'bg-[#3A3A3C] text-[#F5F5F7] shadow-xs'
+                    : 'text-[#98989D] hover:text-[#F5F5F7]'
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
-                <span className="hidden lg:inline">Thư Mục & Soạn Đề</span>
-                <span className="lg:hidden">Thư Mục</span>
+                <span>Soạn đề</span>
               </button>
 
               <button
                 onClick={() => setCurrentTab('history')}
-                className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-150 cursor-pointer whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] text-[12.5px] font-medium transition cursor-pointer whitespace-nowrap ${
                   currentTab === 'history'
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                    ? 'bg-[#3A3A3C] text-[#F5F5F7] shadow-xs'
+                    : 'text-[#98989D] hover:text-[#F5F5F7]'
                 }`}
               >
                 <Award className="w-3.5 h-3.5" />
-                <span>Bảng Điểm</span>
+                <span>Bảng điểm</span>
               </button>
             </nav>
           )}
 
-          {/* Right Action Tools & Author Signature */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* If in Exam Candidate Mode: Only show Exit button and Sound */}
+          {/* Right Controls */}
+          <div className="flex items-center gap-1.5 shrink-0">
             {isExamCandidateMode ? (
               <>
                 <button
                   onClick={toggleMute}
-                  className={`p-2 rounded-xl text-xs border transition-colors cursor-pointer ${
-                    muted 
-                      ? 'bg-rose-950/60 border-rose-500/40 text-rose-400' 
-                      : 'bg-slate-900 border-slate-700/80 text-slate-300 hover:text-white'
+                  className={`w-8 h-8 rounded-full flex items-center justify-center transition cursor-pointer ${
+                    muted
+                      ? 'bg-[#FF453A]/15 text-[#FF453A]'
+                      : 'bg-[#2C2C2E] text-[#AEAEB2] hover:text-[#F5F5F7]'
                   }`}
                   title={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
                 >
@@ -269,66 +253,61 @@ export default function Header({
                 {onExitExam && (
                   <button
                     onClick={onExitExam}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-rose-950/40 text-slate-300 hover:text-rose-300 border border-slate-700/80 hover:border-rose-500/40 text-xs font-bold transition-all cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#2C2C2E] hover:bg-[#FF453A]/15 text-[#F5F5F7] hover:text-[#FF453A] text-[12px] font-medium transition cursor-pointer"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
-                    <span>Thoát Phòng Thi</span>
+                    <span>Thoát</span>
                   </button>
                 )}
               </>
             ) : (
               <>
-                {/* Sound Toggle */}
                 <button
                   onClick={toggleMute}
-                  className={`p-2 rounded-xl text-xs border transition-colors cursor-pointer ${
-                    muted 
-                      ? 'bg-rose-950/60 border-rose-500/40 text-rose-400' 
-                      : 'bg-slate-900 border-slate-700/80 text-slate-300 hover:text-white'
+                  className={`w-8 h-8 rounded-full flex items-center justify-center transition cursor-pointer ${
+                    muted
+                      ? 'bg-[#FF453A]/15 text-[#FF453A]'
+                      : 'bg-[#2C2C2E] text-[#AEAEB2] hover:text-[#F5F5F7]'
                   }`}
                   title={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
                 >
                   {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
                 </button>
 
-                {/* AI Settings Button */}
                 <button
                   onClick={onOpenSettings}
-                  className={`p-2 rounded-xl text-xs border transition-colors cursor-pointer ${
+                  className={`w-8 h-8 rounded-full flex items-center justify-center transition cursor-pointer ${
                     hasApiKey
-                      ? 'bg-cyan-950/80 border-cyan-500/50 text-cyan-400 shadow-xs'
-                      : 'bg-slate-900 border-slate-700/80 text-amber-400 hover:bg-slate-800'
+                      ? 'bg-[#0A84FF]/16 text-[#0A84FF]'
+                      : 'bg-[#2C2C2E] text-[#AEAEB2] hover:text-[#F5F5F7]'
                   }`}
-                  title={hasApiKey ? `Gemini Vision AI: ${geminiModel || 'Sẵn sàng'}` : 'Cài đặt Gemini API Key'}
+                  title={hasApiKey ? `Gemini Vision: ${geminiModel || 'Sẵn sàng'}` : 'Cài đặt API Key'}
                 >
                   <Settings className="w-4 h-4" />
                 </button>
 
-                {/* Copyright Pill */}
-                <div className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80 text-xs shadow-xs">
-                  <ShieldCheck className="w-3.5 h-3.5 text-indigo-400" />
-                  <span className="text-slate-400 font-medium">Bản quyền:</span>
-                  <span className="text-white font-black">Nhật Duy</span>
+                <div className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#2C2C2E] text-[12px]">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#30D158]" />
+                  <span className="text-[#98989D]">Nhật Duy</span>
                 </div>
 
-                {/* User Session Profile / Login */}
                 {currentUser?.isLoggedIn ? (
-                  <div 
+                  <div
                     onClick={onOpenLogin}
-                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-indigo-500 cursor-pointer transition-all"
+                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#2C2C2E] hover:bg-[#3A3A3C] cursor-pointer transition"
                     title={`Đang đăng nhập: ${currentUser.email} (${currentUser.role})`}
                   >
-                    <div className="w-5 h-5 rounded-full bg-indigo-600 text-white font-bold text-[10px] flex items-center justify-center">
+                    <div className="w-5 h-5 rounded-full bg-[#0A84FF] text-white font-semibold text-[10px] flex items-center justify-center">
                       {currentUser.name?.charAt(0)?.toUpperCase() || 'U'}
                     </div>
-                    <span className="text-[11px] font-bold text-slate-200 hidden lg:inline max-w-[85px] truncate">
+                    <span className="text-[12px] font-medium text-[#F5F5F7] hidden lg:inline max-w-[90px] truncate">
                       {currentUser.name}
                     </span>
                   </div>
                 ) : (
                   <button
                     onClick={onOpenLogin}
-                    className="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1 cursor-pointer shadow-xs active:scale-95 transition-all"
+                    className="px-3.5 py-1.5 rounded-full bg-[#0A84FF] hover:bg-[#3399FF] text-white text-[12px] font-medium flex items-center gap-1 cursor-pointer active:scale-95 transition"
                   >
                     <LogIn className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Đăng nhập</span>
@@ -339,57 +318,31 @@ export default function Header({
           </div>
         </div>
 
-        {/* Dedicated Mobile Sub-Header Tab Bar (No horizontal cramping on phones) */}
+        {/* Mobile Sub-Header Tab Bar */}
         {!isExamCandidateMode && (
           <div className="md:hidden pb-2.5 -mx-1 px-1 flex items-center gap-1.5 overflow-x-auto scrollbar-none">
-            <button
-              onClick={() => setCurrentTab('learn')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer ${
-                currentTab === 'learn' ? 'bg-indigo-600 text-white shadow' : 'bg-slate-900/90 text-slate-300 border border-slate-800'
-              }`}
-            >
-              Góc Học Tập
-            </button>
-            <button
-              onClick={() => setCurrentTab('flashcard')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer ${
-                currentTab === 'flashcard' ? 'bg-indigo-600 text-white shadow' : 'bg-slate-900/90 text-slate-300 border border-slate-800'
-              }`}
-            >
-              Flashcard Anki
-            </button>
-            <button
-              onClick={() => setCurrentTab('exam')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap shrink-0 cursor-pointer ${
-                currentTab === 'exam' ? 'bg-rose-600 text-white shadow' : 'bg-rose-950/60 text-rose-300 border border-rose-800/60'
-              }`}
-            >
-              🔥 Thi Chạy Trạm
-            </button>
-            <button
-              onClick={() => setCurrentTab('exams')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer ${
-                currentTab === 'exams' ? 'bg-indigo-600 text-white shadow' : 'bg-slate-900/90 text-slate-300 border border-slate-800'
-              }`}
-            >
-              Kho Đề
-            </button>
-            <button
-              onClick={() => setCurrentTab('classes')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer ${
-                currentTab === 'classes' ? 'bg-indigo-600 text-white shadow' : 'bg-slate-900/90 text-slate-300 border border-slate-800'
-              }`}
-            >
-              Lớp Học
-            </button>
-            <button
-              onClick={() => setCurrentTab('history')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer ${
-                currentTab === 'history' ? 'bg-indigo-600 text-white shadow' : 'bg-slate-900/90 text-slate-300 border border-slate-800'
-              }`}
-            >
-              Bảng Điểm
-            </button>
+            {[
+              { id: 'learn', label: 'Học tập' },
+              { id: 'flashcard', label: 'Flashcard' },
+              { id: 'exam', label: 'Thi chạy trạm' },
+              { id: 'exams', label: 'Kho đề' },
+              { id: 'classes', label: 'Lớp học' },
+              { id: 'history', label: 'Bảng điểm' },
+            ].map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setCurrentTab(t.id)}
+                className={`px-3 py-1.5 rounded-full text-[12px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition ${
+                  currentTab === t.id
+                    ? t.id === 'exam'
+                      ? 'bg-[#FF453A] text-white'
+                      : 'bg-[#0A84FF] text-white'
+                    : 'bg-[#2C2C2E] text-[#AEAEB2]'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
           </div>
         )}
       </div>
