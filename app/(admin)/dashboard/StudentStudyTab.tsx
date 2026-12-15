@@ -266,41 +266,37 @@ export default function StudentStudyTab({ currentUser, showToast }: StudentStudy
   }
 
   return (
-    <div className="space-y-6 text-left max-w-6xl mx-auto">
-      {/* ─── 1. CALM APPLE LEARNING HERO HUB ─── */}
-      <div className="bg-white dark:bg-[#1C1C1E] rounded-[22px] p-6 sm:p-7 border border-black/[0.07] dark:border-white/[0.08] shadow-[0_1px_2px_rgba(0,0,0,0.03),0_8px_24px_-10px_rgba(0,0,0,0.05)]">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div className="flex items-start sm:items-center gap-4">
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] p-1 flex items-center justify-center flex-shrink-0 border border-black/[0.07] dark:border-white/[0.08] overflow-hidden">
+    <div className="space-y-4 sm:space-y-6 text-left max-w-6xl mx-auto pb-6">
+      {/* ─── 1. CALM APPLE LEARNING HERO HUB (MOBILE-FIRST) ─── */}
+      <div className="bg-white dark:bg-[#1C1C1E] rounded-[22px] p-4 sm:p-7 border border-black/[0.07] dark:border-white/[0.08] shadow-[0_1px_2px_rgba(0,0,0,0.03),0_8px_24px_-10px_rgba(0,0,0,0.05)]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] p-0.5 flex items-center justify-center shrink-0 border border-black/[0.07] dark:border-white/[0.08] overflow-hidden">
               <img
                 src={currentUser?.avatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(currentUser?.username || 'student')}`}
                 alt="Avatar"
-                className="w-full h-full object-cover rounded-xl"
+                className="w-full h-full object-cover rounded-[14px]"
               />
             </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2 mb-1">
-                <span className="text-[11.5px] font-medium text-[#0071E3] dark:text-[#0A84FF] bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
-                  <GraduationCap size={13} />
-                  Cổng học viên · Y Khoa K26
-                </span>
-                <span className="text-[11.5px] font-medium bg-[#1E8E3E]/10 dark:bg-[#30D158]/16 text-[#1E8E3E] dark:text-[#30D158] px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
-                  <Flame size={12} /> Chuỗi 5 ngày
-                </span>
-              </div>
-              <h1 className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[#1D1D1F] dark:text-[#F5F5F7] leading-tight">
+            <div className="min-w-0 flex-1">
+              <h1 className="text-[19px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[#1D1D1F] dark:text-[#F5F5F7] leading-tight truncate">
                 Xin chào, {currentUser?.name || currentUser?.username || 'bạn học viên'}
               </h1>
-              <p className="text-[13px] sm:text-[14px] text-[#6E6E73] dark:text-[#98989D] mt-1 max-w-xl leading-relaxed">
+              {currentUser?.email && (
+                <p className="text-[12px] sm:text-[13px] text-[#0071E3] dark:text-[#0A84FF] font-medium mt-0.5 truncate">
+                  {currentUser.email}
+                </p>
+              )}
+              <p className="hidden sm:block text-[13.5px] text-[#6E6E73] dark:text-[#98989D] mt-1 max-w-xl leading-relaxed">
                 Không gian lớp học riêng tư theo Gmail: xem môn học, danh sách bài test được giáo viên phân quyền và theo dõi kết quả làm bài.
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={fetchStudyData}
-              className="px-4 py-2 rounded-full bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] text-white font-medium text-[13px] flex items-center gap-1.5 transition active:scale-[0.98] cursor-pointer"
+              className="w-full sm:w-auto justify-center px-4 py-2.5 sm:py-2 rounded-full bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] text-white font-medium text-[13px] flex items-center gap-1.5 transition active:scale-[0.98] cursor-pointer min-h-[42px] sm:min-h-0"
             >
               <RotateCcw size={14} />
               <span>Đồng bộ lớp học</span>
@@ -308,67 +304,69 @@ export default function StudentStudyTab({ currentUser, showToast }: StudentStudy
           </div>
         </div>
 
-        {/* Clean 4-Metric Strip */}
-        <div className="mt-6 pt-5 border-t border-black/[0.06] dark:border-white/[0.08] grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div>
-            <span className="text-[11.5px] text-[#6E6E73] dark:text-[#98989D] font-medium block">Lớp học tham gia</span>
-            <span className="text-[20px] sm:text-[22px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] tabular-nums mt-0.5 block">
+        {/* Clean 4-Metric Strip (2x2 Apple tiles on mobile, 4 cols on desktop) */}
+        <div className="mt-4 sm:mt-6 pt-4 sm:pt-5 border-t border-black/[0.06] dark:border-white/[0.08] grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
+          <div className="rounded-2xl sm:rounded-none bg-[#F5F5F7]/80 dark:bg-[#2C2C2E]/60 sm:bg-transparent sm:dark:bg-transparent p-3 sm:p-0">
+            <span className="text-[11px] sm:text-[11.5px] text-[#6E6E73] dark:text-[#98989D] font-medium block">Lớp học tham gia</span>
+            <span className="text-[18px] sm:text-[22px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] tabular-nums mt-0.5 block">
               {studyData.enrolledClasses.length} lớp
             </span>
           </div>
-          <div>
-            <span className="text-[11.5px] text-[#6E6E73] dark:text-[#98989D] font-medium block">Đề thi được giao</span>
-            <span className="text-[20px] sm:text-[22px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] tabular-nums mt-0.5 block">
+          <div className="rounded-2xl sm:rounded-none bg-[#F5F5F7]/80 dark:bg-[#2C2C2E]/60 sm:bg-transparent sm:dark:bg-transparent p-3 sm:p-0">
+            <span className="text-[11px] sm:text-[11.5px] text-[#6E6E73] dark:text-[#98989D] font-medium block">Đề thi được giao</span>
+            <span className="text-[18px] sm:text-[22px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] tabular-nums mt-0.5 block">
               {studyData.assignedQuizzes.length} đề
             </span>
           </div>
-          <div>
-            <span className="text-[11.5px] text-[#6E6E73] dark:text-[#98989D] font-medium block">Tiến độ hoàn thành</span>
-            <span className="text-[20px] sm:text-[22px] font-semibold text-[#0071E3] dark:text-[#0A84FF] tabular-nums mt-0.5 block">
+          <div className="rounded-2xl sm:rounded-none bg-[#F5F5F7]/80 dark:bg-[#2C2C2E]/60 sm:bg-transparent sm:dark:bg-transparent p-3 sm:p-0">
+            <span className="text-[11px] sm:text-[11.5px] text-[#6E6E73] dark:text-[#98989D] font-medium block">Tiến độ</span>
+            <span className="text-[18px] sm:text-[22px] font-semibold text-[#0071E3] dark:text-[#0A84FF] tabular-nums mt-0.5 block">
               {studyData.assignedQuizzes.length > 0
                 ? `${Math.round((completedCount / studyData.assignedQuizzes.length) * 100)}%`
                 : '0%'}
             </span>
           </div>
-          <div>
-            <span className="text-[11.5px] text-[#6E6E73] dark:text-[#98989D] font-medium block">Điểm trung bình</span>
-            <span className="text-[20px] sm:text-[22px] font-semibold text-[#1E8E3E] dark:text-[#30D158] tabular-nums mt-0.5 block">
+          <div className="rounded-2xl sm:rounded-none bg-[#F5F5F7]/80 dark:bg-[#2C2C2E]/60 sm:bg-transparent sm:dark:bg-transparent p-3 sm:p-0">
+            <span className="text-[11px] sm:text-[11.5px] text-[#6E6E73] dark:text-[#98989D] font-medium block">Điểm trung bình</span>
+            <span className="text-[18px] sm:text-[22px] font-semibold text-[#1E8E3E] dark:text-[#30D158] tabular-nums mt-0.5 block">
               {Number(averageScore) > 0 ? `${averageScore}/10` : '—'}
             </span>
           </div>
         </div>
       </div>
 
-      {/* ─── 2. NATIVE IOS SEGMENTED SUB-NAVIGATION ─── */}
+      {/* ─── 2. NATIVE IOS SEGMENTED SUB-NAVIGATION (1 ROW ON MOBILE) ─── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="dz-segmented grid grid-cols-2 sm:inline-flex items-center gap-0.5 w-full sm:w-auto">
+        <div className="dz-segmented grid grid-cols-3 sm:inline-flex items-center gap-0.5 w-full sm:w-auto">
           <button
             onClick={() => { setActiveSubTab('classes'); setSelectedClassId(null); setSelectedClassSubject('ALL') }}
-            className={`dz-segmented-item px-3.5 py-2 text-[13px] font-medium flex items-center justify-center sm:justify-start gap-1.5 cursor-pointer min-w-0 ${
+            className={`dz-segmented-item px-2 sm:px-3.5 py-2.5 sm:py-2 text-[12px] sm:text-[13px] font-medium flex items-center justify-center sm:justify-start gap-1.5 cursor-pointer min-w-0 ${
               activeSubTab === 'classes'
                 ? 'dz-segmented-item-active'
                 : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7]'
             }`}
           >
             <School size={14} className="shrink-0" />
-            <span className="truncate">Lớp học của bạn ({studyData.enrolledClasses.length})</span>
+            <span className="truncate sm:hidden">Lớp ({studyData.enrolledClasses.length})</span>
+            <span className="truncate hidden sm:inline">Lớp học của bạn ({studyData.enrolledClasses.length})</span>
           </button>
 
           <button
             onClick={() => setActiveSubTab('assigned')}
-            className={`dz-segmented-item px-3.5 py-2 text-[13px] font-medium flex items-center justify-center sm:justify-start gap-1.5 cursor-pointer min-w-0 ${
+            className={`dz-segmented-item px-2 sm:px-3.5 py-2.5 sm:py-2 text-[12px] sm:text-[13px] font-medium flex items-center justify-center sm:justify-start gap-1.5 cursor-pointer min-w-0 ${
               activeSubTab === 'assigned'
                 ? 'dz-segmented-item-active'
                 : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7]'
             }`}
           >
             <BookOpen size={14} className="shrink-0" />
-            <span className="truncate">Đề được giao ({studyData.assignedQuizzes.length})</span>
+            <span className="truncate sm:hidden">Đề ({studyData.assignedQuizzes.length})</span>
+            <span className="truncate hidden sm:inline">Đề được giao ({studyData.assignedQuizzes.length})</span>
           </button>
 
           <button
             onClick={() => setActiveSubTab('history')}
-            className={`dz-segmented-item px-3.5 py-2 text-[13px] font-medium flex items-center justify-center sm:justify-start gap-1.5 cursor-pointer min-w-0 ${
+            className={`dz-segmented-item px-2 sm:px-3.5 py-2.5 sm:py-2 text-[12px] sm:text-[13px] font-medium flex items-center justify-center sm:justify-start gap-1.5 cursor-pointer min-w-0 ${
               activeSubTab === 'history'
                 ? 'dz-segmented-item-active'
                 : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7]'
@@ -597,16 +595,16 @@ export default function StudentStudyTab({ currentUser, showToast }: StudentStudy
                 </div>
               </div>
 
-              {/* Subject Filter Bar */}
+              {/* Subject Filter Bar (Horizontally scrollable pills on mobile) */}
               {classSubjects.length > 0 && (
-                <div className="mt-5 pt-4 border-t border-black/[0.06] dark:border-white/[0.08] flex flex-wrap items-center gap-2">
-                  <span className="text-[12px] font-medium text-[#6E6E73] dark:text-[#98989D] mr-1 flex items-center gap-1">
-                    <FolderOpen size={14} /> Chọn môn học:
+                <div className="mt-4 pt-3.5 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center gap-2 overflow-x-auto pb-1">
+                  <span className="text-[12px] font-medium text-[#6E6E73] dark:text-[#98989D] mr-0.5 flex items-center gap-1 shrink-0">
+                    <FolderOpen size={14} /> Môn:
                   </span>
                   <button
                     type="button"
                     onClick={() => setSelectedClassSubject('ALL')}
-                    className={`px-3.5 py-1.5 rounded-full text-[12.5px] font-medium transition cursor-pointer ${
+                    className={`px-3.5 py-2 sm:py-1.5 rounded-full text-[12.5px] font-medium transition cursor-pointer whitespace-nowrap shrink-0 ${
                       selectedClassSubject === 'ALL'
                         ? 'bg-[#0071E3] dark:bg-[#0A84FF] text-white'
                         : 'bg-[#F5F5F7] dark:bg-[#2C2C2E] text-[#1D1D1F] dark:text-[#F5F5F7] hover:bg-[#E8E8ED] dark:hover:bg-[#3A3A3C]'
@@ -619,7 +617,7 @@ export default function StudentStudyTab({ currentUser, showToast }: StudentStudy
                       key={sub.name}
                       type="button"
                       onClick={() => setSelectedClassSubject(sub.name)}
-                      className={`px-3.5 py-1.5 rounded-full text-[12.5px] font-medium transition cursor-pointer ${
+                      className={`px-3.5 py-2 sm:py-1.5 rounded-full text-[12.5px] font-medium transition cursor-pointer whitespace-nowrap shrink-0 ${
                         selectedClassSubject === sub.name
                           ? 'bg-[#0071E3] dark:bg-[#0A84FF] text-white'
                           : 'bg-[#F5F5F7] dark:bg-[#2C2C2E] text-[#1D1D1F] dark:text-[#F5F5F7] hover:bg-[#E8E8ED] dark:hover:bg-[#3A3A3C]'
@@ -1135,8 +1133,61 @@ export default function StudentStudyTab({ currentUser, showToast }: StudentStudy
               <p className="text-xs text-slate-400 mt-0.5">Chọn một bài thi bất kỳ ở mục Bài Thi Được Giao để bắt đầu rèn luyện!</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
+            <>
+              {/* Mobile History Cards */}
+              <div className="sm:hidden space-y-2.5">
+                {studyData.history.map((h, i) => {
+                  const dateStr = new Date(h.createdAt).toLocaleString('vi-VN', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    day: '2-digit',
+                    month: '2-digit',
+                  })
+                  const timeSpentMins = Math.floor((h.timeSpent || 0) / 60)
+                  const timeSpentSecs = (h.timeSpent || 0) % 60
+                  return (
+                    <div
+                      key={h.id || i}
+                      className="rounded-2xl p-3.5 bg-[#F5F5F7]/80 dark:bg-[#2C2C2E]/60 border border-black/[0.06] dark:border-white/[0.08] space-y-2.5"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] text-[14px] leading-snug line-clamp-2">
+                          {h.quizTitle}
+                        </div>
+                        <span
+                          className={`shrink-0 font-bold px-2.5 py-0.5 rounded-full text-[12px] tabular-nums ${
+                            h.score >= 8
+                              ? 'bg-[#1E8E3E]/12 text-[#1E8E3E] dark:text-[#30D158]'
+                              : h.score >= 5
+                              ? 'bg-[#0071E3]/12 text-[#0071E3] dark:text-[#0A84FF]'
+                              : 'bg-[#D93025]/12 text-[#D93025] dark:text-[#FF453A]'
+                          }`}
+                        >
+                          {h.score}/10
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between text-[12px] text-[#6E6E73] dark:text-[#98989D]">
+                        <span>
+                          {h.correctCount}/{h.totalCount} câu · {timeSpentMins > 0 ? `${timeSpentMins}p${timeSpentSecs}s` : `${timeSpentSecs}s`} · {dateStr}
+                        </span>
+                        <a
+                          href={`/?id=${h.quizId}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#0071E3] text-white font-medium text-[12px] no-underline active:scale-95 transition"
+                        >
+                          <RotateCcw size={11} />
+                          <span>Làm lại</span>
+                        </a>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+
+              {/* Desktop History Table */}
+              <div className="hidden sm:block overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-400 uppercase tracking-wider font-extrabold text-[11px]">
                     <th className="py-3 px-3">Tên Bài Thi</th>
@@ -1201,6 +1252,7 @@ export default function StudentStudyTab({ currentUser, showToast }: StudentStudy
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </div>
       )}

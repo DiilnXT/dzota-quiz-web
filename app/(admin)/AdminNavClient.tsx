@@ -166,6 +166,19 @@ export default function AdminNavClient({ session }: AdminNavClientProps) {
             {isDark ? <Sun size={16} /> : <Moon size={16} />}
           </button>
 
+          {isStudent && (
+            <form action="/api/auth/logout" method="POST">
+              <button
+                type="submit"
+                className="px-2.5 py-1.5 rounded-full bg-[#F5F5F7] dark:bg-[#2C2C2E] hover:bg-[#D93025]/10 text-[#6E6E73] dark:text-[#98989D] hover:text-[#D93025] text-[12px] font-medium flex items-center gap-1 transition cursor-pointer"
+                title="Đăng xuất"
+              >
+                <LogOut size={13} />
+                <span>Thoát</span>
+              </button>
+            </form>
+          )}
+
           {!isStudent && (
             <a
               href="/creator"

@@ -30,7 +30,7 @@ export interface VerifiedAuthUser {
 }
 
 export const SESSION_COOKIE_OPTIONS = {
-  maxAge: 60 * 60 * 24 * 30, // 30 days
+  maxAge: 60 * 60 * 24 * 365, // 365 days persistent login
   httpOnly: true,
   sameSite: 'lax' as const,
   secure: process.env.NODE_ENV === 'production',

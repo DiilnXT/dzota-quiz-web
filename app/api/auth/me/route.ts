@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { getVerifiedAuthUser } from '@/lib/auth'
+import { getVerifiedAuthUser, setSessionCookie } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,6 +14,19 @@ export async function GET() {
       }
     )
   }
+
+  // Sliding 365-day session renewal so users stay logged in seamlessly
+  try {
+    await setSessionCookie({
+      id: user.id,
+      role: user.role,
+      username: user.username,
+      email: user.email,
+      name: user.name,
+      avatar: user.avatar,
+      phone: user.phone,
+    })
+  } catch {}
 
   return NextResponse.json(
     {

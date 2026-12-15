@@ -39,6 +39,11 @@ export async function GET(request: Request) {
       viewParam === 'bank' ||
       viewParam === 'banks'
 
+    // Học sinh đã đăng nhập khi mở trang chủ sẽ vào thẳng giao diện Lớp học của bạn luôn (không cần bấm lại)
+    if (!shouldServeQuizApp && verifiedUser?.isStudent && !searchParams.has('landing')) {
+      return NextResponse.redirect(new URL('/dashboard', request.url))
+    }
+
     if (shouldServeQuizApp) {
       let html = fs.readFileSync(path.join(process.cwd(), 'public/index.html'), 'utf8')
       if (sessionData) {
