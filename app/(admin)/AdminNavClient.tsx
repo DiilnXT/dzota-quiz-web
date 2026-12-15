@@ -70,15 +70,23 @@ export default function AdminNavClient({ session }: AdminNavClientProps) {
 
   useEffect(() => {
     const handleTabChange = (e: any) => {
+      if (isStudent) {
+        setActiveTab('study')
+        return
+      }
       if (e.detail) setActiveTab(e.detail)
     }
     window.addEventListener('dzota_tab_change', handleTabChange)
 
     if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search)
-      const tab = params.get('tab')
-      if (tab) {
-        setActiveTab(tab)
+      if (isStudent) {
+        setActiveTab('study')
+      } else {
+        const params = new URLSearchParams(window.location.search)
+        const tab = params.get('tab')
+        if (tab) {
+          setActiveTab(tab)
+        }
       }
     }
 
@@ -88,13 +96,14 @@ export default function AdminNavClient({ session }: AdminNavClientProps) {
   }, [isStudent])
 
   const handleNavigateTab = (tab: string) => {
+    const safeTab = isStudent ? 'study' : tab
     setMobileMenuOpen(false)
-    setActiveTab(tab)
+    setActiveTab(safeTab)
     if (pathname === '/dashboard') {
-      window.history.pushState({}, '', `/dashboard?tab=${tab}`)
-      window.dispatchEvent(new CustomEvent('dzota_tab_change', { detail: tab }))
+      window.history.pushState({}, '', `/dashboard?tab=${safeTab}`)
+      window.dispatchEvent(new CustomEvent('dzota_tab_change', { detail: safeTab }))
     } else {
-      window.location.href = `/dashboard?tab=${tab}`
+      window.location.href = `/dashboard?tab=${safeTab}`
     }
   }
 
@@ -227,62 +236,13 @@ export default function AdminNavClient({ session }: AdminNavClientProps) {
             </h3>
             <div className="space-y-0.5">
               {isStudent ? (
-                <>
-                  <button
-                    onClick={() => handleNavigateTab('study')}
-                    className={getNavItemClass(isStudyActive)}
-                  >
-                    <GraduationCap size={16} />
-                    <span>Học tập & Đề thi</span>
-                  </button>
-
-                  <button
-                    onClick={() => handleNavigateTab('mistakes')}
-                    className={getNavItemClass(isMistakesActive)}
-                  >
-                    <Sparkles size={16} />
-                    <span>Sổ tay lỗi sai</span>
-                  </button>
-
-                  <Link
-                    href="/notebook"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-[10px] text-[13.5px] transition-all duration-150 text-left cursor-pointer no-underline ${
-                      isNotebookNDActive
-                        ? 'bg-[#0071E3]/10 dark:bg-[#0A84FF]/16 text-[#0071E3] dark:text-[#0A84FF] font-semibold'
-                        : 'text-[#424245] dark:text-[#AEAEB2] font-medium hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <BookOpen size={16} />
-                      <span>NoteBook ND</span>
-                    </div>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-md font-medium bg-black/[0.05] dark:bg-white/[0.08] text-[#6E6E73] dark:text-[#98989D]">
-                      AI
-                    </span>
-                  </Link>
-
-                  <Link
-                    href="/dynex"
-                    target="_blank"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="w-full flex items-center justify-between px-3 py-2 rounded-[10px] text-[13.5px] font-medium text-[#424245] dark:text-[#AEAEB2] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-all text-left cursor-pointer no-underline group"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <Activity size={16} className="shrink-0 text-[#1E8E3E] dark:text-[#30D158]" />
-                      <span className="truncate">Giải Phẫu OSCE</span>
-                    </div>
-                    <ExternalLink size={13} className="text-[#86868B] shrink-0" />
-                  </Link>
-
-                  <button
-                    onClick={() => handleNavigateTab('history')}
-                    className={getNavItemClass(isHistoryActive)}
-                  >
-                    <Clock size={16} />
-                    <span>Lịch sử làm bài</span>
-                  </button>
-                </>
+                <button
+                  onClick={() => handleNavigateTab('study')}
+                  className={getNavItemClass(isStudyActive)}
+                >
+                  <GraduationCap size={16} />
+                  <span>Học tập & Đề thi</span>
+                </button>
               ) : (
                 <>
                   <button
@@ -439,20 +399,22 @@ export default function AdminNavClient({ session }: AdminNavClientProps) {
           )}
 
           {/* Section 4: Tài khoản */}
-          <div>
-            <h3 className="px-3 text-[11px] font-medium text-[#86868B] mb-1.5">
-              Cá nhân
-            </h3>
-            <div className="space-y-0.5">
-              <button
-                onClick={() => handleNavigateTab('profile')}
-                className={getNavItemClass(isProfileActive)}
-              >
-                <UserIcon size={16} />
-                <span>Hồ sơ & Zalo</span>
-              </button>
+          {!isStudent && (
+            <div>
+              <h3 className="px-3 text-[11px] font-medium text-[#86868B] mb-1.5">
+                Cá nhân
+              </h3>
+              <div className="space-y-0.5">
+                <button
+                  onClick={() => handleNavigateTab('profile')}
+                  className={getNavItemClass(isProfileActive)}
+                >
+                  <UserIcon size={16} />
+                  <span>Hồ sơ & Zalo</span>
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Sidebar Footer */}
@@ -503,6 +465,7 @@ export default function AdminNavClient({ session }: AdminNavClientProps) {
       </aside>
 
       {/* ─── 4. NATIVE IOS TRANSLUCENT BOTTOM TAB BAR (MOBILE) ─── */}
+      {!isStudent && (
       <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white/85 dark:bg-[#1C1C1E]/88 backdrop-blur-xl border-t border-black/[0.07] dark:border-white/[0.08] z-40 px-2 pt-1.5 pb-[max(0.35rem,env(safe-area-inset-bottom))] flex items-center justify-around">
         {isStudent ? (
           <>
@@ -626,6 +589,7 @@ export default function AdminNavClient({ session }: AdminNavClientProps) {
           </>
         )}
       </nav>
+      )}
 
       {/* ─── 5. MODAL NGÂN HÀNG CÂU HỎI ─── */}
       {activeModal === 'bank' && (

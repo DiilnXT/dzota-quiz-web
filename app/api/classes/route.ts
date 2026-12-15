@@ -1,25 +1,16 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
-import { cookies } from 'next/headers'
+import { getVerifiedAuthUser } from '@/lib/auth'
+import { normalizeEmailList } from '@/lib/quiz-access'
 
-async function getAuth() {
-  const cookieStore = await cookies()
-  const sessionStr = cookieStore.get('dzota_session')?.value
-  if (!sessionStr) return null
-  try {
-    const session = JSON.parse(sessionStr)
-    const isSuperAdminEmail = session.email?.toLowerCase() === 'lenhatduy.vietnam@gmail.com'
-    const isDuylni = session.username?.toLowerCase() === 'duylniedu'
-    const isAdmin = session.role?.toLowerCase() === 'admin' || isDuylni || isSuperAdminEmail
-    return { ...session, isAdmin }
-  } catch (e) {
-    return null
-  }
-}
+export const dynamic = 'force-dynamic'
 
 export async function GET() {
-  const auth = await getAuth()
+  const auth = await getVerifiedAuthUser()
   if (!auth) return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 })
+  if (auth.isStudent) {
+    return NextResponse.json({ error: 'Chỉ Giáo viên hoặc Admin mới có quyền quản lý lớp học' }, { status: 403 })
+  }
 
   try {
     const whereClause: any = {}
@@ -31,13 +22,13 @@ export async function GET() {
       where: whereClause,
       include: {
         students: {
-          orderBy: { createdAt: 'desc' }
+          orderBy: { createdAt: 'desc' },
         },
         teacher: {
-          select: { id: true, name: true, username: true, email: true }
-        }
+          select: { id: true, name: true, username: true, email: true },
+        },
       },
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: 'desc' },
     })
 
     return NextResponse.json({ classes })
@@ -47,8 +38,11 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const auth = await getAuth()
+  const auth = await getVerifiedAuthUser()
   if (!auth) return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 })
+  if (auth.isStudent) {
+    return NextResponse.json({ error: 'Chỉ Giáo viên hoặc Admin mới có quyền tạo lớp học' }, { status: 403 })
+  }
 
   try {
     const body = await request.json()
@@ -58,18 +52,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Vui lòng nhập tên Lớp học' }, { status: 400 })
     }
 
-    // Parse student emails
-    const rawEmails: string[] = Array.isArray(studentEmails)
-      ? studentEmails
-      : String(studentEmails || '').split('\n')
-
-    const cleanEmails = Array.from(
-      new Set(
-        rawEmails
-          .map(e => e.trim().toLowerCase())
-          .filter(e => e.length > 0 && e.includes('@'))
-      )
-    )
+    const cleanEmails = normalizeEmailList(studentEmails)
 
     const classroom = await prisma.classroom.create({
       data: {
@@ -77,15 +60,15 @@ export async function POST(request: Request) {
         description: description ? description.trim() : null,
         teacherId: auth.id,
         students: {
-          create: cleanEmails.map(email => ({
+          create: cleanEmails.map((email) => ({
             email,
-            name: email.split('@')[0]
-          }))
-        }
+            name: email.split('@')[0],
+          })),
+        },
       },
       include: {
-        students: true
-      }
+        students: true,
+      },
     })
 
     return NextResponse.json({ success: true, classroom })
@@ -95,8 +78,11 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  const auth = await getAuth()
+  const auth = await getVerifiedAuthUser()
   if (!auth) return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 })
+  if (auth.isStudent) {
+    return NextResponse.json({ error: 'Bạn không có quyền chỉnh sửa lớp học' }, { status: 403 })
+  }
 
   try {
     const body = await request.json()
@@ -106,7 +92,7 @@ export async function PUT(request: Request) {
 
     const existing = await prisma.classroom.findUnique({
       where: { id },
-      include: { students: true }
+      include: { students: true },
     })
 
     if (!existing) return NextResponse.json({ error: 'Không tìm thấy lớp học' }, { status: 404 })
@@ -114,28 +100,22 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: 'Bạn không có quyền chỉnh sửa lớp học này' }, { status: 403 })
     }
 
-    // Parse emails if provided
     let studentsUpdate: any = undefined
     if (studentEmails !== undefined) {
-      const rawEmails: string[] = Array.isArray(studentEmails)
-        ? studentEmails
-        : String(studentEmails || '').split('\n')
+      const cleanEmails = normalizeEmailList(studentEmails)
+      const oldMap = new Map(existing.students.map((s) => [s.email.toLowerCase(), s]))
 
-      const cleanEmails = Array.from(
-        new Set(
-          rawEmails
-            .map(e => e.trim().toLowerCase())
-            .filter(e => e.length > 0 && e.includes('@'))
-        )
-      )
-
-      // Xóa học sinh cũ và thêm danh sách mới
       await prisma.classroomStudent.deleteMany({ where: { classId: id } })
       studentsUpdate = {
-        create: cleanEmails.map(email => ({
-          email,
-          name: email.split('@')[0]
-        }))
+        create: cleanEmails.map((email) => {
+          const prev = oldMap.get(email)
+          return {
+            email,
+            name: prev?.name || email.split('@')[0],
+            allowedSubjects: prev?.allowedSubjects || null,
+            allowedQuizIds: prev?.allowedQuizIds || null,
+          }
+        }),
       }
     }
 
@@ -143,10 +123,10 @@ export async function PUT(request: Request) {
       where: { id },
       data: {
         ...(name ? { name: name.trim() } : {}),
-        description: description !== undefined ? (description?.trim() || null) : existing.description,
-        ...(studentsUpdate ? { students: studentsUpdate } : {})
+        description: description !== undefined ? description?.trim() || null : existing.description,
+        ...(studentsUpdate ? { students: studentsUpdate } : {}),
       },
-      include: { students: true }
+      include: { students: true },
     })
 
     return NextResponse.json({ success: true, classroom: updated })
@@ -156,8 +136,11 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const auth = await getAuth()
+  const auth = await getVerifiedAuthUser()
   if (!auth) return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 })
+  if (auth.isStudent) {
+    return NextResponse.json({ error: 'Bạn không có quyền xóa lớp học' }, { status: 403 })
+  }
 
   try {
     const { id } = await request.json()

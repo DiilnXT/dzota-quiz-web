@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
-import { cookies } from 'next/headers'
+import { getVerifiedAuthUser } from '@/lib/auth'
 
 const DEFAULT_GOOGLE_CLIENT_ID = '900284408463-uie2edl4gq37pkk81a7bkhuud3fooeh2.apps.googleusercontent.com'
 
@@ -49,15 +49,8 @@ export async function POST(request: Request) {
     }
 
     // Kiểm tra quyền: nếu đã có phiên admin hoặc chưa có client id nào trong hệ thống
-    const cookieStore = await cookies()
-    const sessionStr = cookieStore.get('dzota_session')?.value
-    let isUserAdmin = false
-    if (sessionStr) {
-      try {
-        const session = JSON.parse(sessionStr)
-        isUserAdmin = session.role?.toLowerCase() === 'admin' || session.username?.toLowerCase() === 'duylniedu'
-      } catch (e) {}
-    }
+    const verifiedUser = await getVerifiedAuthUser()
+    const isUserAdmin = Boolean(verifiedUser?.isAdmin)
 
     let existingSetting: any = null
     try {

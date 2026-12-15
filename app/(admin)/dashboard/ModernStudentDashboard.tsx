@@ -152,7 +152,7 @@ export default function ModernStudentDashboard({
               className="px-4 py-2 rounded-full bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] text-white font-medium text-[13px] flex items-center gap-1.5 transition active:scale-[0.98] cursor-pointer"
             >
               <BookOpen className="w-4 h-4" />
-              <span>Vào đề thi được giao</span>
+              <span>Vào Lớp học của bạn</span>
             </button>
 
             <Link

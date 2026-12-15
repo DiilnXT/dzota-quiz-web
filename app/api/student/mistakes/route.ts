@@ -1,18 +1,11 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
-import { cookies } from 'next/headers'
+import { getVerifiedAuthUser } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
 
 async function getUser() {
-  const cookieStore = await cookies()
-  const sessionStr = cookieStore.get('dzota_session')?.value
-  if (!sessionStr) return null
-  try {
-    return JSON.parse(sessionStr)
-  } catch (e) {
-    return null
-  }
+  return getVerifiedAuthUser()
 }
 
 export async function GET() {

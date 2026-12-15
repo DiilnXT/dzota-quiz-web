@@ -1,16 +1,9 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
-import { cookies } from 'next/headers'
+import { getVerifiedAuthUser } from '@/lib/auth'
 
 async function getSession() {
-  const cookieStore = await cookies()
-  const sessionStr = cookieStore.get('dzota_session')?.value
-  if (!sessionStr) return null
-  try {
-    return JSON.parse(sessionStr)
-  } catch (e) {
-    return null
-  }
+  return getVerifiedAuthUser()
 }
 
 // GET: Lấy danh sách thông báo của user hiện tại

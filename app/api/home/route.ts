@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
-import { cookies } from 'next/headers'
+import { getVerifiedAuthUser } from '@/lib/auth'
+import { evaluateQuizAccess } from '@/lib/quiz-access'
 import fs from 'fs'
 import path from 'path'
 
@@ -11,9 +12,24 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url)
     const id = searchParams.get('id') || searchParams.get('test') || searchParams.get('editId')
     const viewParam = searchParams.get('view')
+
+    const verifiedUser = await getVerifiedAuthUser()
+    const sessionData = verifiedUser
+      ? {
+          id: verifiedUser.id,
+          role: verifiedUser.role,
+          username: verifiedUser.username,
+          email: verifiedUser.email,
+          name: verifiedUser.name,
+          avatar: verifiedUser.avatar,
+          phone: verifiedUser.phone,
+        }
+      : null
+
     if (viewParam === 'login') {
       return NextResponse.redirect(new URL(sessionData ? '/dashboard' : '/login', request.url))
     }
+
     const shouldServeQuizApp =
       !!id ||
       searchParams.get('mode') === 'editor' ||
@@ -22,15 +38,6 @@ export async function GET(request: Request) {
       searchParams.has('battle') ||
       viewParam === 'bank' ||
       viewParam === 'banks'
-
-    const cookieStore = await cookies()
-    const sessionStr = cookieStore.get('dzota_session')?.value
-    let sessionData = null
-    if (sessionStr) {
-      try {
-        sessionData = JSON.parse(sessionStr)
-      } catch (e) {}
-    }
 
     if (shouldServeQuizApp) {
       let html = fs.readFileSync(path.join(process.cwd(), 'public/index.html'), 'utf8')
@@ -46,10 +53,28 @@ export async function GET(request: Request) {
         try {
           const quiz = await prisma.quickQuiz.findUnique({ where: { id } })
           if (quiz && quiz.title) {
-            const safeTitle = quiz.title.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-            html = html.replace(/<meta property="og:title" content="[^"]*"/, `<meta property="og:title" content="${safeTitle}"`)
-            html = html.replace(/<meta property="og:description" content="[^"]*"/, `<meta property="og:description" content="Nhấn để bắt đầu làm bài thi: ${safeTitle}"`)
-            html = html.replace(/<title>.*?<\/title>/, `<title>${safeTitle} — Dzota</title>`)
+            // Only expose quiz title in OG meta tags if the viewer has access or the quiz is public
+            const access = await evaluateQuizAccess(verifiedUser, quiz)
+            if (access.allowed) {
+              const safeTitle = quiz.title
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+              html = html.replace(
+                /<meta property="og:title" content="[^"]*"/,
+                `<meta property="og:title" content="${safeTitle}"`
+              )
+              html = html.replace(
+                /<meta property="og:description" content="[^"]*"/,
+                `<meta property="og:description" content="Nhấn để bắt đầu làm bài thi: ${safeTitle}"`
+              )
+              html = html.replace(/<title>.*?<\/title>/, `<title>${safeTitle} — Dzota</title>`)
+            } else {
+              html = html.replace(
+                /<title>.*?<\/title>/,
+                `<title>Bài thi bảo mật — Dzota</title>`
+              )
+            }
           }
         } catch (dbErr) {
           console.warn('Warning: Could not fetch quiz OG metadata in /api/home:', dbErr)
@@ -58,9 +83,9 @@ export async function GET(request: Request) {
       return new NextResponse(html, {
         headers: {
           'Content-Type': 'text/html; charset=utf-8',
-          'Cache-Control': 'no-cache, no-store, max-age=0, must-revalidate',
-          'Pragma': 'no-cache'
-        }
+          'Cache-Control': 'no-cache, no-store, max-age=0, must-revalidate, private',
+          Pragma: 'no-cache',
+        },
       })
     } else {
       let landingHtml = fs.readFileSync(path.join(process.cwd(), 'public/landing.html'), 'utf8')
@@ -75,9 +100,9 @@ export async function GET(request: Request) {
       return new NextResponse(landingHtml, {
         headers: {
           'Content-Type': 'text/html; charset=utf-8',
-          'Cache-Control': 'no-cache, no-store, max-age=0, must-revalidate',
-          'Pragma': 'no-cache'
-        }
+          'Cache-Control': 'no-cache, no-store, max-age=0, must-revalidate, private',
+          Pragma: 'no-cache',
+        },
       })
     }
   } catch (error) {

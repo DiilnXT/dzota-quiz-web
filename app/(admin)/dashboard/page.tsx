@@ -1,29 +1,17 @@
 import React from 'react'
 import prisma from '@/lib/prisma'
-import { cookies } from 'next/headers'
+import { getVerifiedAuthUser } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import DashboardClient from './DashboardClient'
 
 export const dynamic = 'force-dynamic'
 
 export default async function AdminDashboard() {
-  const cookieStore = await cookies()
-  const sessionStr = cookieStore.get('dzota_session')?.value
-  
-  if (!sessionStr) {
+  const verifiedUser = await getVerifiedAuthUser()
+  if (!verifiedUser) {
     redirect('/login')
   }
-  
-  let session: any = null
-  try {
-    session = JSON.parse(sessionStr)
-  } catch (e) {
-    redirect('/login')
-  }
-
-  if (!session) {
-    redirect('/login')
-  }
+  const session = verifiedUser
 
   // Lấy thông tin user hiện tại từ database an toàn
   let currentUser: any = null

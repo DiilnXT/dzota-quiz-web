@@ -473,6 +473,20 @@
           transition-duration: 0.01ms !important;
         }
       }
+      /* Anti-scraping & anti-print exam shield */
+      body.dzota-exam-shield {
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+      }
+      @media print {
+        body.dzota-exam-shield, body.dzota-exam-shield * {
+          display: none !important;
+          visibility: hidden !important;
+        }
+      }
         </style>
   </head>
   <body>
@@ -814,11 +828,69 @@
         // Quản lý phiên đăng nhập và phân quyền giáo viên / admin
         const [currentUser, setCurrentUser] = useState(window.__DZOTA_SESSION__ || null);
         const [accessDeniedInfo, setAccessDeniedInfo] = useState(null);
+        const [attemptToken, setAttemptToken] = useState(null);
+        const [requiresServerPassword, setRequiresServerPassword] = useState(false);
+        const [viewerWatermark, setViewerWatermark] = useState('');
         const [userNotifications, setUserNotifications] = useState([]);
         const [showNotifModal, setShowNotifModal] = useState(false);
         const unreadNotifCount = userNotifications.filter(n => !n.isRead).length;
         const [adminScope, setAdminScope] = useState('all'); // 'all' hoặc 'mine'
         const isUserAdmin = currentUser?.role === 'ADMIN' || currentUser?.username?.toLowerCase() === 'duylniedu';
+
+        // Giải mã payload bài thi được mã hóa theo phiên từ máy chủ (CHỈ lưu trên RAM, không lưu localStorage)
+        const deobfuscateQuizPayload = async (payloadB64, nonce, token) => {
+          const enc = new TextEncoder();
+          const hashBuf = await crypto.subtle.digest('SHA-256', enc.encode(`${nonce}:${token}`));
+          const key = new Uint8Array(hashBuf);
+          const binStr = atob(payloadB64);
+          const out = new Uint8Array(binStr.length);
+          for (let i = 0; i < binStr.length; i++) {
+            out[i] = binStr.charCodeAt(i) ^ key[i % key.length];
+          }
+          const jsonStr = new TextDecoder().decode(out);
+          return JSON.parse(jsonStr);
+        };
+
+        // Lá chắn chống sao chép / chống in ấn / chống trích xuất nội dung khi làm bài thi
+        useEffect(() => {
+          const isProtectedMode = appMode === 'taking' || appMode === 'result';
+          if (!isProtectedMode) {
+            document.body.classList.remove('dzota-exam-shield');
+            return;
+          }
+          document.body.classList.add('dzota-exam-shield');
+
+          const blockContext = (e) => { e.preventDefault(); };
+          const blockCopy = (e) => { e.preventDefault(); };
+          const blockKeys = (e) => {
+            const k = (e.key || '').toLowerCase();
+            if (e.key === 'F12') { e.preventDefault(); return; }
+            if ((e.ctrlKey || e.metaKey) && ['c', 'u', 's', 'p', 'a'].includes(k)) {
+              const tag = (e.target && e.target.tagName) || '';
+              if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+                e.preventDefault();
+              }
+            }
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i', 'j', 'c'].includes(k)) {
+              e.preventDefault();
+            }
+          };
+
+          document.addEventListener('contextmenu', blockContext);
+          document.addEventListener('copy', blockCopy);
+          document.addEventListener('cut', blockCopy);
+          document.addEventListener('dragstart', blockCopy);
+          document.addEventListener('keydown', blockKeys);
+
+          return () => {
+            document.body.classList.remove('dzota-exam-shield');
+            document.removeEventListener('contextmenu', blockContext);
+            document.removeEventListener('copy', blockCopy);
+            document.removeEventListener('cut', blockCopy);
+            document.removeEventListener('dragstart', blockCopy);
+            document.removeEventListener('keydown', blockKeys);
+          };
+        }, [appMode]);
 
         useEffect(() => {
           fetch('/api/auth/me')
@@ -3487,100 +3559,106 @@ Bảng đáp án:
               syncBackgroundData();
             }
 
-            const handleLoadQuiz = async (id, isEditMode = false) => {
-                // 1. FAST PATH HYDRATION: Kiểm tra cache để mở bài thi <10ms không độ trễ
-                let hasCachedData = false;
+            const handleLoadQuiz = async (id, isEditMode = false, submittedPass = '') => {
+                // SECURITY: Luôn xác thực quyền truy cập trực tiếp từ máy chủ, KHÔNG đọc cache đề thi cũ từ localStorage
                 try {
-                    const cachedRaw = sessionStorage.getItem('dzota_quiz_cache_' + id) || 
-                                     localStorage.getItem('dzota_quiz_cache_' + id) || 
-                                     localStorage.getItem('dzota_offline_quiz_' + id);
-                    if (cachedRaw) {
-                        const cachedObj = JSON.parse(cachedRaw);
-                        const cData = cachedObj.test || cachedObj;
-                        if (cData && (cData.questions || cData.title || cData.config)) {
-                            hasCachedData = true;
-                            if (cData.config && cData.config.title) {
-                                document.title = (isEditMode ? "Chỉnh sửa: " : "") + cData.config.title + " | Dzota";
-                            }
-                            setQuizConfig({
-                                title: cData.config?.title || cData.title || 'Bài Thi',
-                                timeLimit: cData.config?.timeLimit || cData.timeLimit || 15,
-                                mode: cData.config?.mode || cData.mode || 'exam',
-                                category: cData.config?.category || cData.category || 'Chung',
-                                password: cData.config?.password || '',
-                                shuffleQuestions: !!cData.config?.shuffleQuestions,
-                                shuffleOptions: !!cData.config?.shuffleOptions,
-                                isActive: cData.config?.isActive !== false,
-                                randomPickCount: cData.config?.randomPickCount || 0,
-                                quizType: cData.config?.quizType || (cData.config?.randomPickCount > 0 ? 'bank' : 'standard')
-                            });
-                            let qList = cData.questions || [];
-                            if (qList.length > 0 && !qList[0].variants) {
-                                qList = qList.map(q => ({ id: 'slot_' + (q.id || Math.random()), variants: [q] }));
-                            }
-                            setParsedQuestions(qList);
-                            if (!isEditMode) {
-                                setAppMode('entry');
-                                setIsLoading(false);
-                            }
-                        }
+                    localStorage.removeItem('dzota_quiz_cache_' + id);
+                    sessionStorage.removeItem('dzota_quiz_cache_' + id);
+                } catch (e) {}
+
+                setIsLoading(true);
+                setRequiresServerPassword(false);
+
+                try {
+                    const fetchUrl = '/api/quick-quiz?id=' + encodeURIComponent(id) + (isEditMode ? '&mode=edit' : '');
+                    const headers = {};
+                    if (submittedPass) {
+                        headers['x-quiz-password'] = submittedPass;
                     }
-                } catch(cErr) {}
-
-                if (!hasCachedData) {
-                    setIsLoading(true);
-                }
-
-                try {
-                    const res = await fetch('/api/quick-quiz?id=' + id);
+                    const res = await fetch(fetchUrl, { headers, cache: 'no-store' });
                     if (!res.ok) {
                         if (res.status === 403) {
                             const deniedData = await res.json().catch(() => ({}));
+                            try {
+                                localStorage.removeItem('dzota_offline_quiz_' + id);
+                                localStorage.removeItem('dzota_quiz_session_' + id);
+                            } catch (e) {}
                             if (deniedData.accessDenied) {
                                 setAccessDeniedInfo(deniedData);
                                 setAppMode('access_denied');
                                 setIsLoading(false);
-                                return;
+                                return false;
                             }
                         }
                         if (res.status === 404) {
-                            try { 
+                            try {
                                 localStorage.removeItem('dzota_quiz_cache_' + id);
                                 localStorage.removeItem('dzota_offline_quiz_' + id);
                                 sessionStorage.removeItem('dzota_quiz_cache_' + id);
                             } catch (e) {}
                             setAppMode('not_found');
                             setIsLoading(false);
-                            return;
+                            return false;
                         }
                         throw new Error("Not found");
                     }
-                    const data = await res.json();
-                    if (data.accessDenied) {
-                        setAccessDeniedInfo(data);
+                    const rawRes = await res.json();
+                    if (rawRes.accessDenied) {
+                        setAccessDeniedInfo(rawRes);
                         setAppMode('access_denied');
                         setIsLoading(false);
-                        return;
+                        return false;
                     }
 
-                    // Lưu cache cho các lần mở sau tức thì
-                    try {
-                        localStorage.setItem('dzota_quiz_cache_' + id, JSON.stringify(data));
-                        sessionStorage.setItem('dzota_quiz_cache_' + id, JSON.stringify(data));
-                    } catch (e) {}
-                    
+                    // Server-side password gate: KHÔNG trả về câu hỏi cho đến khi nhập đúng mật khẩu
+                    if (rawRes.requiresPassword) {
+                        setRequiresServerPassword(true);
+                        if (rawRes.invalidPassword) {
+                            addToast("Sai mật khẩu bài thi!", 'error');
+                        }
+                        if (rawRes.config) {
+                            document.title = (rawRes.config.title || 'Bài Thi') + " | Dzota";
+                            setQuizConfig({
+                                title: rawRes.config.title || 'Bài Thi',
+                                timeLimit: rawRes.config.timeLimit || 15,
+                                mode: rawRes.config.mode || 'exam',
+                                category: rawRes.config.category || 'Chung',
+                                password: '',
+                                shuffleQuestions: false,
+                                shuffleOptions: false,
+                                isActive: rawRes.config.isActive !== false,
+                                randomPickCount: 0,
+                                quizType: 'standard'
+                            });
+                        }
+                        setParsedQuestions([]);
+                        setAppMode('entry');
+                        setIsLoading(false);
+                        return false;
+                    }
+
+                    // Giải mã payload được mã hóa theo phiên từ máy chủ (CHỈ lưu trong RAM, không lưu localStorage)
+                    let data = rawRes;
+                    if (rawRes.secured && rawRes.payload && rawRes.nonce && rawRes.attemptToken) {
+                        data = await deobfuscateQuizPayload(rawRes.payload, rawRes.nonce, rawRes.attemptToken);
+                        setAttemptToken(rawRes.attemptToken);
+                        setViewerWatermark(rawRes.viewerEmail || currentUser?.email || currentUser?.username || '');
+                    } else {
+                        setAttemptToken(null);
+                    }
+
                     if (data.config && data.config.isActive === false && appMode !== 'editor' && !isEditMode) {
-                        setAppMode('blocked'); setIsLoading(false); return;
+                        setAppMode('blocked'); setIsLoading(false); return false;
                     }
                     if (data.config && data.config.title) {
                         document.title = (isEditMode ? "Chỉnh sửa: " : "") + data.config.title + " | Dzota";
                         const ogTitle = document.getElementById('og-title'); if (ogTitle) ogTitle.content = data.config.title;
                         const ogDesc = document.getElementById('og-desc'); if (ogDesc) ogDesc.content = "Bắt đầu làm bài thi: " + data.config.title;
                     }
-                    
+
                     setQuizConfig({
                         title: data.config?.title || 'Bài Thi', timeLimit: data.config?.timeLimit || 15, mode: data.config?.mode || 'exam',
-                        category: data.config?.category || 'Chung', password: data.config?.password || '',
+                        category: data.config?.category || 'Chung', password: isEditMode ? (data.config?.password || '') : '',
                         shuffleQuestions: !!data.config?.shuffleQuestions, shuffleOptions: !!data.config?.shuffleOptions,
                         isActive: data.config?.isActive !== false, randomPickCount: data.config?.randomPickCount || 0,
                         quizType: data.config?.quizType || (data.config?.randomPickCount > 0 ? 'bank' : 'standard')
@@ -3597,56 +3675,22 @@ Bảng đáp án:
                             addToast("Bạn không có quyền chỉnh sửa bài thi này!", 'error');
                             setAppMode('entry');
                             setIsLoading(false);
-                            return;
+                            return false;
                         }
                         setAppMode('editor');
                         setShowReview(true);
                         setIsLoading(false);
                         addToast(`✏️ Đang chỉnh sửa: ${data.config?.title || 'Bài thi'}`, 'info');
-                        return;
+                        return true;
                     }
 
                     setAppMode('entry'); setIsLoading(false);
+                    return loadedQuestions;
                 } catch (e) {
-                    if (hasCachedData) {
-                        return; // Đã mở thành công từ cache
-                    }
-                    // Thử tìm dữ liệu đề thi offline trong máy nếu đang mất kết nối
-                    try {
-                        const offlineRaw = localStorage.getItem('dzota_offline_quiz_' + id);
-                        if (offlineRaw) {
-                            const offlinePayload = JSON.parse(offlineRaw);
-                            const offData = offlinePayload.test || offlinePayload;
-                            if (offData && (offData.questions || offData.title)) {
-                                setQuizConfig({
-                                    title: offData.title || offData.config?.title || 'Bài Thi (Offline)',
-                                    timeLimit: offData.timeLimit || offData.config?.timeLimit || 15,
-                                    mode: offData.mode || offData.config?.mode || 'exam',
-                                    category: offData.category || offData.config?.category || 'Chung',
-                                    password: '',
-                                    shuffleQuestions: false,
-                                    shuffleOptions: false,
-                                    isActive: true,
-                                    randomPickCount: 0,
-                                    quizType: 'standard'
-                                });
-                                let qList = offData.questions || [];
-                                if (qList.length > 0 && !qList[0].variants) {
-                                    qList = qList.map(q => ({ id: 'slot_' + (q.id || Math.random()), variants: [q] }));
-                                }
-                                setParsedQuestions(qList);
-                                setIsSavedOffline(true);
-                                setAppMode('entry');
-                                setIsLoading(false);
-                                addToast('⚡ Đã mở đề thi từ bộ nhớ lưu trữ Offline (Không cần internet)!', 'success');
-                                return;
-                            }
-                        }
-                    } catch (offErr) {}
-
                     addToast("Không thể kết nối đến máy chủ hoặc bài thi không tồn tại.", 'error');
                     setAppMode('not_found');
                     setIsLoading(false);
+                    return false;
                 }
             };
 
@@ -5548,9 +5592,52 @@ Bảng đáp án:
           } catch(e) {}
         };
 
-        const startQuiz = (resume = false) => {
+        const startQuiz = async (resume = false) => {
+          let activeSlots = parsedQuestions;
           if (!resume) {
-            if (quizConfig.password && accessPassword !== quizConfig.password) { addToast("Sai mật khẩu!", 'error'); return; }
+            if (requiresServerPassword) {
+              if (!accessPassword || !accessPassword.trim()) {
+                addToast("Vui lòng nhập mật khẩu bài thi!", 'error');
+                return;
+              }
+              try {
+                setIsLoading(true);
+                const res = await fetch('/api/quick-quiz?id=' + encodeURIComponent(quizIdTracker), {
+                  headers: { 'x-quiz-password': accessPassword.trim() },
+                  cache: 'no-store'
+                });
+                const rawRes = await res.json().catch(() => ({}));
+                setIsLoading(false);
+                if (!res.ok || rawRes.accessDenied) {
+                  addToast(rawRes.reason || "Không có quyền truy cập bài thi!", 'error');
+                  return;
+                }
+                if (rawRes.requiresPassword) {
+                  addToast("Sai mật khẩu bài thi!", 'error');
+                  return;
+                }
+                let unlockedData = rawRes;
+                if (rawRes.secured && rawRes.payload && rawRes.nonce && rawRes.attemptToken) {
+                  unlockedData = await deobfuscateQuizPayload(rawRes.payload, rawRes.nonce, rawRes.attemptToken);
+                  setAttemptToken(rawRes.attemptToken);
+                  setViewerWatermark(rawRes.viewerEmail || currentUser?.email || currentUser?.username || '');
+                }
+                setRequiresServerPassword(false);
+                let unlockedQ = unlockedData.questions || [];
+                if (unlockedQ.length > 0 && !unlockedQ[0].variants) {
+                  unlockedQ = unlockedQ.map(q => ({ id: 'slot_' + (q.id || Math.random()), variants: [q] }));
+                }
+                setParsedQuestions(unlockedQ);
+                activeSlots = unlockedQ;
+              } catch (err) {
+                setIsLoading(false);
+                addToast("Lỗi xác thực mật khẩu với máy chủ.", 'error');
+                return;
+              }
+            } else if (quizConfig.password && accessPassword !== quizConfig.password) {
+              addToast("Sai mật khẩu!", 'error');
+              return;
+            }
             try {
               localStorage.removeItem('dzota_quiz_session_' + (quizIdTracker || 'default'));
               const qParam = new URLSearchParams(window.location.search).get('id');
@@ -5564,7 +5651,7 @@ Bảng đáp án:
             setInProgressSession(null);
           }
           
-          let finalQuestions = parsedQuestions.map((slot, sIdx) => {
+          let finalQuestions = activeSlots.map((slot, sIdx) => {
               const variants = slot.variants || []; 
               const picked = variants[Math.floor(Math.random() * variants.length)] || variants[0] || slot;
               const baseRawId = picked.id || slot.id || ('q_' + (sIdx + 1));
@@ -5611,8 +5698,16 @@ Bảng đáp án:
                const contents = keys.map(k => ({ key: k, text: q.options[k] })).filter(o => o.text);
                const shuffled = shuffleArray(contents);
                const newOpts = {}; let newCorrect = null;
-               keys.forEach((k, i) => { if (shuffled[i]) { newOpts[k] = shuffled[i].text; if (shuffled[i].key === q.correct) newCorrect = k; } });
-               return { ...q, options: newOpts, correct: newCorrect };
+               const optMap = {}; const revOptMap = {};
+               keys.forEach((k, i) => {
+                 if (shuffled[i]) {
+                   newOpts[k] = shuffled[i].text;
+                   optMap[k] = shuffled[i].key;
+                   revOptMap[shuffled[i].key] = k;
+                   if (q.correct && shuffled[i].key === q.correct) newCorrect = k;
+                 }
+               });
+               return { ...q, options: newOpts, correct: newCorrect, _optMap: optMap, _revOptMap: revOptMap };
              });
           }
           
@@ -5621,23 +5716,26 @@ Bảng đáp án:
           setCurrentQuestions(finalQuestions); setAppMode('taking'); setTimeLeft(quizConfig.timeLimit * 60);
           setSubmitted(false); setScore(0); setUserAnswers({}); setShowExplanation({}); setFlaggedQuestions({}); setCurrentQIndex(0);
 
-          const now = Date.now();
-          const sessionData = {
-            quizId: quizIdTracker,
-            appMode: 'taking',
-            currentQuestions: finalQuestions,
-            currentQIndex: 0,
-            userAnswers: {},
-            showExplanation: {},
-            flaggedQuestions: {},
-            timeLeft: quizConfig.timeLimit * 60,
-            endTime: quizConfig.mode === 'exam' ? (now + quizConfig.timeLimit * 60 * 1000) : null,
-            savedAt: now,
-            mode: quizConfig.mode
-          };
-          try {
-            localStorage.setItem('dzota_quiz_session_' + (quizIdTracker || 'default'), JSON.stringify(sessionData));
-          } catch(e) {}
+          // SECURITY: Không lưu toàn bộ đề thi (currentQuestions) vào localStorage khi đang ở chế độ bảo mật
+          if (!attemptToken) {
+            const now = Date.now();
+            const sessionData = {
+              quizId: quizIdTracker,
+              appMode: 'taking',
+              currentQuestions: finalQuestions,
+              currentQIndex: 0,
+              userAnswers: {},
+              showExplanation: {},
+              flaggedQuestions: {},
+              timeLeft: quizConfig.timeLimit * 60,
+              endTime: quizConfig.mode === 'exam' ? (now + quizConfig.timeLimit * 60 * 1000) : null,
+              savedAt: now,
+              mode: quizConfig.mode
+            };
+            try {
+              localStorage.setItem('dzota_quiz_session_' + (quizIdTracker || 'default'), JSON.stringify(sessionData));
+            } catch(e) {}
+          }
         };
 
         useEffect(() => {
@@ -5698,7 +5796,7 @@ Bảng đáp án:
 
         const formatTime = (sec) => `${Math.floor(sec / 60)}:${(sec % 60) < 10 ? '0' : ''}${sec % 60}`;
 
-        const handleSelectAnswer = (qId, option) => {
+        const handleSelectAnswer = async (qId, option) => {
           if (submitted && quizConfig.mode === 'exam') return;
           let currentFirst = { ...firstAttempts };
           if (!isWrongReviewMode) {
@@ -5713,19 +5811,57 @@ Bảng đáp án:
           if (quizConfig.mode === 'practice') {
               const q = currentQuestions.find(q => q.id === qId);
               if (q) {
-                  nextExp = { ...showExplanation, [qId]: q.correct === option ? 'correct' : 'incorrect' };
-                  setShowExplanation(nextExp);
-                  if (isWrongReviewMode && option === q.correct) {
-                      removeSingleWrongQuestion(q);
-                      addToast("✨ Tuyệt vời! Trả lời đúng đã loại câu này khỏi danh sách câu sai.", "success");
+                  if (q.correct) {
+                    nextExp = { ...showExplanation, [qId]: q.correct === option ? 'correct' : 'incorrect' };
+                    setShowExplanation(nextExp);
+                    if (isWrongReviewMode && option === q.correct) {
+                        removeSingleWrongQuestion(q);
+                        addToast("✨ Tuyệt vời! Trả lời đúng đã loại câu này khỏi danh sách câu sai.", "success");
+                    }
+                  } else if (attemptToken && quizIdTracker) {
+                    // Server-side single-question verification in practice mode (anti-scraping)
+                    try {
+                      const origSelected = (q._optMap && q._optMap[option]) ? q._optMap[option] : option;
+                      const gRes = await fetch('/api/quick-quiz/grade', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          quizId: quizIdTracker,
+                          action: 'check',
+                          attemptToken,
+                          qId: q.rawId || q.id,
+                          _sk: q._sk,
+                          selectedOption: origSelected
+                        })
+                      });
+                      if (gRes.ok) {
+                        const gData = await gRes.json();
+                        const mappedCorrect = (q._revOptMap && gData.correctOption && q._revOptMap[gData.correctOption])
+                          ? q._revOptMap[gData.correctOption]
+                          : gData.correctOption;
+                        setCurrentQuestions(prev => prev.map(item =>
+                          item.id === qId
+                            ? { ...item, correct: mappedCorrect, explanation: gData.explanation || item.explanation }
+                            : item
+                        ));
+                        nextExp = { ...showExplanation, [qId]: gData.isCorrect ? 'correct' : 'incorrect' };
+                        setShowExplanation(nextExp);
+                        if (isWrongReviewMode && gData.isCorrect) {
+                          removeSingleWrongQuestion(q);
+                          addToast("✨ Tuyệt vời! Trả lời đúng đã loại câu này khỏi danh sách câu sai.", "success");
+                        }
+                      }
+                    } catch (e) {}
                   }
               }
           }
-          saveSessionProgress({ 
-            userAnswers: nextAnswers, 
-            showExplanation: nextExp,
-            firstAttempts: currentFirst 
-          });
+          if (!attemptToken) {
+            saveSessionProgress({
+              userAnswers: nextAnswers,
+              showExplanation: nextExp,
+              firstAttempts: currentFirst
+            });
+          }
         };
 
         const handleNextQuestion = () => { 
@@ -5823,26 +5959,85 @@ Bảng đáp án:
             );
         };
 
-        const processSubmit = () => {
+        const processSubmit = async () => {
             try {
                 const uniqueList = (quizConfig.mode === 'exam' || !uniqueQuestions || uniqueQuestions.length === 0) ? currentQuestions : uniqueQuestions;
                 let count = 0;
-                uniqueList.forEach(q => {
-                    if (quizConfig.mode === 'exam') {
-                        if (userAnswers[q.id] === q.correct) {
-                            count++;
-                        }
-                    } else {
-                        const studentAns = (firstAttempts[q.id] !== undefined && firstAttempts[q.id] !== null)
-                            ? firstAttempts[q.id]
-                            : userAnswers[q.id];
-                        if (studentAns === q.correct) {
-                            count++;
-                        }
-                    }
-                });
+                let finalScore = 0;
                 const totalQ = Math.max(1, uniqueList.length);
-                const finalScore = parseFloat(((count / totalQ) * 10).toFixed(1));
+
+                // Server-side authoritative grading when secured attemptToken is active
+                if (attemptToken && quizIdTracker) {
+                    try {
+                        const gradeItems = uniqueList.map(q => {
+                            const dispSel = userAnswers[q.id] || null;
+                            const dispFirst = (firstAttempts[q.id] !== undefined && firstAttempts[q.id] !== null) ? firstAttempts[q.id] : null;
+                            const origSel = (dispSel && q._optMap && q._optMap[dispSel]) ? q._optMap[dispSel] : dispSel;
+                            const origFirst = (dispFirst && q._optMap && q._optMap[dispFirst]) ? q._optMap[dispFirst] : dispFirst;
+                            return {
+                                qId: q.id,
+                                _sk: q._sk,
+                                selected: origSel,
+                                firstAttempt: origFirst
+                            };
+                        });
+
+                        const gradeRes = await fetch('/api/quick-quiz/grade', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                quizId: quizIdTracker,
+                                action: 'submit',
+                                attemptToken,
+                                items: gradeItems
+                            })
+                        });
+
+                        if (gradeRes.ok) {
+                            const gradeData = await gradeRes.json();
+                            count = gradeData.correctCount || 0;
+                            finalScore = typeof gradeData.score === 'number' ? gradeData.score : parseFloat(((count / totalQ) * 10).toFixed(1));
+                            const gMap = gradeData.gradedMap || {};
+
+                            // Reveal ground-truth answers ONLY after official submission
+                            setCurrentQuestions(prev => prev.map(q => {
+                                const info = gMap[q.id];
+                                if (!info) return q;
+                                const mappedCorrect = (q._revOptMap && info.correctOption && q._revOptMap[info.correctOption])
+                                    ? q._revOptMap[info.correctOption]
+                                    : info.correctOption;
+                                return {
+                                    ...q,
+                                    correct: mappedCorrect,
+                                    explanation: info.explanation || q.explanation
+                                };
+                            }));
+                        } else {
+                            addToast("Không thể chấm điểm trên máy chủ. Vui lòng thử lại!", 'error');
+                            return;
+                        }
+                    } catch (gErr) {
+                        addToast("Lỗi kết nối máy chủ khi nộp bài!", 'error');
+                        return;
+                    }
+                } else {
+                    uniqueList.forEach(q => {
+                        if (quizConfig.mode === 'exam') {
+                            if (userAnswers[q.id] === q.correct) {
+                                count++;
+                            }
+                        } else {
+                            const studentAns = (firstAttempts[q.id] !== undefined && firstAttempts[q.id] !== null)
+                                ? firstAttempts[q.id]
+                                : userAnswers[q.id];
+                            if (studentAns === q.correct) {
+                                count++;
+                            }
+                        }
+                    });
+                    finalScore = parseFloat(((count / totalQ) * 10).toFixed(1));
+                }
+
                 setCorrectCount(count); 
                 setScore(finalScore);
                 setSubmitted(true); 
@@ -7803,7 +7998,7 @@ Bảng đáp án:
                   </div>
 
                   {/* Password if protected */}
-                  {quizConfig.password && (
+                  {(quizConfig.password || requiresServerPassword) && (
                     <div className="mb-4 w-full text-left animate-fade-in">
                       <div className="bg-[#FEF7E0] border border-[#FCE8B2] rounded-2xl p-2.5 mb-2">
                         <div className="flex items-start gap-2">
@@ -11742,6 +11937,25 @@ Bảng đáp án:
             {appMode === 'entry' && renderEntry()}
             {appMode === 'taking' && renderTaking()}
             {appMode === 'result' && renderResult()}
+
+            {(appMode === 'taking' || appMode === 'result') && viewerWatermark && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none fixed inset-0 z-[9990] overflow-hidden select-none"
+                style={{ opacity: 0.055 }}
+              >
+                <div className="w-[160%] h-[160%] -ml-[30%] -mt-[30%] grid grid-cols-3 gap-24 rotate-[-24deg] items-center justify-items-center">
+                  {Array.from({ length: 12 }).map((_, idx) => (
+                    <span
+                      key={idx}
+                      className="text-sm sm:text-base font-black tracking-widest text-slate-900 dark:text-white whitespace-nowrap"
+                    >
+                      DZOTA · {viewerWatermark}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {appMode !== 'taking' && appMode !== 'entry' && appMode !== 'not_found' && (
               <div className="w-full text-center py-8">

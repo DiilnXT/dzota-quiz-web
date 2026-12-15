@@ -1,50 +1,9 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
-import { cookies } from 'next/headers'
+import { getVerifiedAuthUser } from '@/lib/auth'
 
 async function getSessionUser() {
-  const cookieStore = await cookies()
-  const sessionStr = cookieStore.get('dzota_session')?.value
-  if (!sessionStr) return null
-  let sessionData: any = null
-  try {
-    sessionData = JSON.parse(sessionStr)
-  } catch (e) {
-    return null
-  }
-
-  const orConditions: any[] = []
-  if (sessionData.id) orConditions.push({ id: sessionData.id })
-  if (sessionData.email) orConditions.push({ email: sessionData.email })
-  if (sessionData.username) orConditions.push({ username: sessionData.username })
-  if (orConditions.length === 0) return null
-
-  const user = await prisma.user.findFirst({
-    where: { OR: orConditions },
-    select: {
-      id: true,
-      username: true,
-      email: true,
-      name: true,
-      role: true,
-      avatar: true,
-      phone: true
-    }
-  })
-
-  if (!user) return null
-
-  const isSuperAdmin =
-    user.email?.toLowerCase() === 'lenhatduy.vietnam@gmail.com' ||
-    user.username?.toLowerCase() === 'duylniedu' ||
-    sessionData.email?.toLowerCase() === 'lenhatduy.vietnam@gmail.com' ||
-    sessionData.username?.toLowerCase() === 'duylniedu'
-
-  const role = isSuperAdmin ? 'ADMIN' : (user.role?.toUpperCase() || 'STUDENT')
-  return {
-    ...user,
-    role
-  }
+  return getVerifiedAuthUser()
 }
 
 function isTeacherOrAdmin(user: any) {

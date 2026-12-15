@@ -1,67 +1,21 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
-import { cookies } from 'next/headers'
+import { getVerifiedAuthUser } from '@/lib/auth'
 
-async function getSessionUser() {
-  const cookieStore = await cookies()
-  const sessionStr = cookieStore.get('dzota_session')?.value
-  if (!sessionStr) return null
-  let sessionData: any = null
-  try {
-    sessionData = JSON.parse(sessionStr)
-  } catch (e) {
-    return null
-  }
-
-  const orConditions: any[] = []
-  if (sessionData.id) orConditions.push({ id: sessionData.id })
-  if (sessionData.email) orConditions.push({ email: sessionData.email })
-  if (sessionData.username) orConditions.push({ username: sessionData.username })
-  if (orConditions.length === 0) return null
-
-  const user = await prisma.user.findFirst({
-    where: { OR: orConditions },
-    select: {
-      id: true,
-      username: true,
-      email: true,
-      name: true,
-      role: true,
-      avatar: true,
-      phone: true
-    }
-  })
-
-  if (!user) return null
-
-  const isSuperAdmin =
-    user.email?.toLowerCase() === 'lenhatduy.vietnam@gmail.com' ||
-    user.username?.toLowerCase() === 'duylniedu' ||
-    sessionData.email?.toLowerCase() === 'lenhatduy.vietnam@gmail.com' ||
-    sessionData.username?.toLowerCase() === 'duylniedu'
-
-  const role = isSuperAdmin ? 'ADMIN' : (user.role?.toUpperCase() || 'STUDENT')
-  return {
-    ...user,
-    role
-  }
-}
-
-function isTeacherOrAdmin(user: any) {
-  if (!user) return false
-  const role = user.role?.toUpperCase() || ''
-  return role === 'ADMIN' || role === 'TEACHER' || role === 'USER'
-}
+export const dynamic = 'force-dynamic'
 
 // GET: Lấy danh sách đề thi của bạn bè (CHỈ XEM & LÀM BÀI, KHÔNG SỬA / XÓA)
 export async function GET(request: Request) {
-  const user = await getSessionUser()
+  const user = await getVerifiedAuthUser()
   if (!user?.id) {
     return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 })
   }
 
-  if (!isTeacherOrAdmin(user)) {
-    return NextResponse.json({ error: 'Chỉ Giáo viên mới có quyền xem kho đề chia sẻ' }, { status: 403 })
+  if (user.isStudent) {
+    return NextResponse.json(
+      { error: 'Chỉ Giáo viên mới có quyền xem kho đề chia sẻ' },
+      { status: 403 }
+    )
   }
 
   const { searchParams } = new URL(request.url)
@@ -72,31 +26,30 @@ export async function GET(request: Request) {
   }
 
   const myId = user.id
-  const isAdmin = user.role?.toUpperCase() === 'ADMIN'
 
-  // Kiểm tra quan hệ bạn bè (hoặc là Admin)
-  if (!isAdmin && teacherId !== myId) {
+  if (!user.isAdmin && teacherId !== myId) {
     const friendship = await prisma.friendship.findFirst({
       where: {
         status: 'ACCEPTED',
         OR: [
           { requesterId: myId, addresseeId: teacherId },
-          { requesterId: teacherId, addresseeId: myId }
-        ]
-      }
+          { requesterId: teacherId, addresseeId: myId },
+        ],
+      },
     })
 
     if (!friendship) {
-      return NextResponse.json({
-        error: 'Bạn chỉ có thể xem kho đề thi khi 2 giáo viên đã kết bạn với nhau!'
-      }, { status: 403 })
+      return NextResponse.json(
+        { error: 'Bạn chỉ có thể xem kho đề thi khi 2 giáo viên đã kết bạn với nhau!' },
+        { status: 403 }
+      )
     }
   }
 
   try {
     const teacher = await prisma.user.findUnique({
       where: { id: teacherId },
-      select: { id: true, name: true, username: true, avatar: true }
+      select: { id: true, name: true, username: true, avatar: true },
     })
 
     if (!teacher) {
@@ -105,22 +58,20 @@ export async function GET(request: Request) {
 
     const quizzes = await prisma.quickQuiz.findMany({
       where: { authorId: teacherId },
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: 'desc' },
     })
 
-    const formattedQuizzes = quizzes.map(q => {
+    const formattedQuizzes = quizzes.map((q) => {
       let subject = 'Tổng hợp'
       let questionCount = 0
       let timeLimit = 15
 
       try {
         const parsed = JSON.parse(q.data)
-        subject = parsed.subject || parsed.category || 'Tổng hợp'
+        subject = parsed.config?.category || parsed.subject || parsed.category || 'Tổng hợp'
         questionCount = Array.isArray(parsed.questions) ? parsed.questions.length : 0
-        timeLimit = parsed.timeLimit || 15
-      } catch (e) {
-        // fallback
-      }
+        timeLimit = parsed.config?.timeLimit || parsed.timeLimit || 15
+      } catch {}
 
       return {
         id: q.id,
@@ -130,7 +81,7 @@ export async function GET(request: Request) {
         timeLimit,
         createdAt: q.createdAt,
         authorName: teacher.name || teacher.username,
-        authorAvatar: teacher.avatar
+        authorAvatar: teacher.avatar,
       }
     })
 
@@ -139,9 +90,9 @@ export async function GET(request: Request) {
       teacher: {
         id: teacher.id,
         name: teacher.name || teacher.username,
-        avatar: teacher.avatar
+        avatar: teacher.avatar,
       },
-      quizzes: formattedQuizzes
+      quizzes: formattedQuizzes,
     })
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 })

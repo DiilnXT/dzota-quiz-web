@@ -1,63 +1,60 @@
 import prisma from '@/lib/prisma'
 import { notFound } from 'next/navigation'
-import { Metadata, ResolvingMetadata } from 'next'
-import { cache } from 'react'
-import { unstable_cache } from 'next/cache'
+import { Metadata } from 'next'
+import { getVerifiedAuthUser } from '@/lib/auth'
+import { evaluateQuizAccess } from '@/lib/quiz-access'
 import TestInterface from './TestInterface'
 import QuickQuizRedirect from './QuickQuizRedirect'
 
-export const revalidate = 60
+export const dynamic = 'force-dynamic'
 
-const getTestData = cache(async (id: string) => {
-  return await unstable_cache(
-    async () => {
-      return await prisma.test.findUnique({
-        where: { id },
+async function getTestData(id: string) {
+  return await prisma.test.findUnique({
+    where: { id },
+    include: {
+      questions: {
         include: {
-          questions: {
-            include: {
-              question: true
-            },
-            orderBy: { order: 'asc' }
-          }
-        }
-      })
+          question: true,
+        },
+        orderBy: { order: 'asc' },
+      },
     },
-    [`test-data-v2-${id}`],
-    { revalidate: 60, tags: [`test-${id}`] }
-  )()
-})
+  })
+}
 
-const getQuickQuizData = cache(async (id: string) => {
-  return await unstable_cache(
-    async () => {
-      return await prisma.quickQuiz.findUnique({
-        where: { id }
-      })
-    },
-    [`quick-quiz-v2-${id}`],
-    { revalidate: 60, tags: [`quickquiz-${id}`] }
-  )()
-})
+async function getQuickQuizData(id: string) {
+  return await prisma.quickQuiz.findUnique({
+    where: { id },
+  })
+}
 
-export async function generateMetadata(
-  { params }: { params: Promise<{ id: string }> },
-  parent: ResolvingMetadata
-): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}): Promise<Metadata> {
   const resolvedParams = await params
   const test = await getTestData(resolvedParams.id)
-  
+
   if (!test) {
     const quickQuiz = await getQuickQuizData(resolvedParams.id)
     if (quickQuiz) {
+      const user = await getVerifiedAuthUser()
+      const access = await evaluateQuizAccess(user, quickQuiz)
+      if (!access.allowed) {
+        return {
+          title: 'Bài thi bảo mật — Dzota',
+          description: 'Bài thi được phân quyền theo Lớp học / Gmail.',
+        }
+      }
       return {
         title: quickQuiz.title,
-        description: `Bắt đầu làm bài thi: ${quickQuiz.title}`
+        description: `Bắt đầu làm bài thi: ${quickQuiz.title}`,
       }
     }
     return { title: 'Bài Test Không Tồn Tại' }
   }
-  
+
   return {
     title: test.title,
     description: `Tham gia bài test ${test.title} - Thời gian: ${test.timeLimit} phút`,
@@ -65,16 +62,19 @@ export async function generateMetadata(
       title: test.title,
       description: `Tham gia bài test ${test.title} - Thời gian: ${test.timeLimit} phút`,
       type: 'website',
-    }
+    },
   }
 }
 
-export default async function TestPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function TestPage({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}) {
   const resolvedParams = await params
   const test = await getTestData(resolvedParams.id)
 
   if (!test) {
-    // Check if this ID is a QuickQuiz (created via creator or quick quiz)
     const quickQuiz = await getQuickQuizData(resolvedParams.id)
     if (quickQuiz) {
       return <QuickQuizRedirect id={resolvedParams.id} />

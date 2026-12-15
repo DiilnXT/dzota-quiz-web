@@ -32,7 +32,10 @@ import {
   Filter,
   Grid,
   List,
-  MessageCircle
+  MessageCircle,
+  ArrowLeft,
+  FolderOpen,
+  Users
 } from 'lucide-react'
 
 interface StudentStudyTabProps {
@@ -52,8 +55,10 @@ export default function StudentStudyTab({ currentUser, showToast }: StudentStudy
     history: []
   })
 
-  // State tab nội bộ của sinh viên: 'assigned' (bài thi) | 'osce' (chạy trạm) | 'docs' (tài liệu) | 'history' (lịch sử)
-  const [activeSubTab, setActiveSubTab] = useState<'assigned' | 'osce' | 'docs' | 'history'>('assigned')
+  // State tab nội bộ của sinh viên: 'classes' (Lớp học của bạn) | 'assigned' (tất cả bài thi) | 'osce' (chạy trạm) | 'docs' (tài liệu) | 'history' (lịch sử)
+  const [activeSubTab, setActiveSubTab] = useState<'classes' | 'assigned' | 'osce' | 'docs' | 'history'>('classes')
+  const [selectedClassId, setSelectedClassId] = useState<string | null>(null)
+  const [selectedClassSubject, setSelectedClassSubject] = useState<string>('ALL')
   const [viewLayout, setViewLayout] = useState<'grid' | 'table'>('grid')
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('ALL')
@@ -287,7 +292,7 @@ export default function StudentStudyTab({ currentUser, showToast }: StudentStudy
                 Xin chào, {currentUser?.name || currentUser?.username || 'bạn học viên'}
               </h1>
               <p className="text-[13px] sm:text-[14px] text-[#6E6E73] dark:text-[#98989D] mt-1 max-w-xl leading-relaxed">
-                Đề thi phân quyền lớp học, mô phỏng chạy trạm giải phẫu DYNEX OSCE và tài liệu ôn thi chọn lọc.
+                Không gian lớp học riêng tư theo Gmail: xem môn học, danh sách bài test được giáo viên phân quyền và theo dõi kết quả làm bài.
               </p>
             </div>
           </div>
@@ -295,19 +300,11 @@ export default function StudentStudyTab({ currentUser, showToast }: StudentStudy
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={fetchStudyData}
-              className="px-4 py-2 rounded-full bg-[#F5F5F7] dark:bg-[#2C2C2E] hover:bg-[#E8E8ED] dark:hover:bg-[#3A3A3C] text-[#1D1D1F] dark:text-[#F5F5F7] font-medium text-[13px] flex items-center gap-1.5 transition active:scale-[0.98] cursor-pointer"
+              className="px-4 py-2 rounded-full bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] text-white font-medium text-[13px] flex items-center gap-1.5 transition active:scale-[0.98] cursor-pointer"
             >
               <RotateCcw size={14} />
-              <span>Đồng bộ</span>
+              <span>Đồng bộ lớp học</span>
             </button>
-            <a
-              href="/dynex"
-              target="_blank"
-              className="px-4 py-2 rounded-full bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] text-white font-medium text-[13px] flex items-center gap-1.5 transition active:scale-[0.98] no-underline cursor-pointer"
-            >
-              <Activity size={14} />
-              <span>Mở DYNEX OSCE</span>
-            </a>
           </div>
         </div>
 
@@ -330,7 +327,7 @@ export default function StudentStudyTab({ currentUser, showToast }: StudentStudy
             <span className="text-[20px] sm:text-[22px] font-semibold text-[#0071E3] dark:text-[#0A84FF] tabular-nums mt-0.5 block">
               {studyData.assignedQuizzes.length > 0
                 ? `${Math.round((completedCount / studyData.assignedQuizzes.length) * 100)}%`
-                : '100%'}
+                : '0%'}
             </span>
           </div>
           <div>
@@ -346,6 +343,18 @@ export default function StudentStudyTab({ currentUser, showToast }: StudentStudy
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="dz-segmented grid grid-cols-2 sm:inline-flex items-center gap-0.5 w-full sm:w-auto">
           <button
+            onClick={() => { setActiveSubTab('classes'); setSelectedClassId(null); setSelectedClassSubject('ALL') }}
+            className={`dz-segmented-item px-3.5 py-2 text-[13px] font-medium flex items-center justify-center sm:justify-start gap-1.5 cursor-pointer min-w-0 ${
+              activeSubTab === 'classes'
+                ? 'dz-segmented-item-active'
+                : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7]'
+            }`}
+          >
+            <School size={14} className="shrink-0" />
+            <span className="truncate">Lớp học của bạn ({studyData.enrolledClasses.length})</span>
+          </button>
+
+          <button
             onClick={() => setActiveSubTab('assigned')}
             className={`dz-segmented-item px-3.5 py-2 text-[13px] font-medium flex items-center justify-center sm:justify-start gap-1.5 cursor-pointer min-w-0 ${
               activeSubTab === 'assigned'
@@ -355,30 +364,6 @@ export default function StudentStudyTab({ currentUser, showToast }: StudentStudy
           >
             <BookOpen size={14} className="shrink-0" />
             <span className="truncate">Đề được giao ({studyData.assignedQuizzes.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveSubTab('osce')}
-            className={`dz-segmented-item px-3.5 py-2 text-[13px] font-medium flex items-center justify-center sm:justify-start gap-1.5 cursor-pointer min-w-0 ${
-              activeSubTab === 'osce'
-                ? 'dz-segmented-item-active'
-                : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7]'
-            }`}
-          >
-            <Activity size={14} className="shrink-0" />
-            <span className="truncate">Chạy trạm OSCE ({osceStationExams.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveSubTab('docs')}
-            className={`dz-segmented-item px-3.5 py-2 text-[13px] font-medium flex items-center justify-center sm:justify-start gap-1.5 cursor-pointer min-w-0 ${
-              activeSubTab === 'docs'
-                ? 'dz-segmented-item-active'
-                : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7]'
-            }`}
-          >
-            <FileText size={14} className="shrink-0" />
-            <span className="truncate">Tài liệu ({studyMaterialsList.length})</span>
           </button>
 
           <button
@@ -421,6 +406,329 @@ export default function StudentStudyTab({ currentUser, showToast }: StudentStudy
           </div>
         )}
       </div>
+
+      {/* ─── 2B. TAB CONTENT 0: LỚP HỌC CỦA BẠN (CLASSROOMS -> SUBJECTS -> TEST LINKS) ─── */}
+      {activeSubTab === 'classes' && (() => {
+        const activeClass = studyData.enrolledClasses.find((c: any) => c.id === selectedClassId) || null
+
+        if (!activeClass) {
+          return (
+            <div className="space-y-4">
+              {studyData.enrolledClasses.length === 0 ? (
+                <div className="bg-white dark:bg-[#1C1C1E] rounded-[22px] p-10 sm:p-12 text-center border border-black/[0.07] dark:border-white/[0.08] space-y-3">
+                  <div className="w-14 h-14 rounded-2xl bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 text-[#0071E3] dark:text-[#0A84FF] flex items-center justify-center mx-auto">
+                    <School size={28} />
+                  </div>
+                  <h3 className="text-[18px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                    Bạn chưa được thêm vào Lớp học nào
+                  </h3>
+                  <p className="text-[13.5px] text-[#6E6E73] dark:text-[#98989D] max-w-md mx-auto leading-relaxed">
+                    Gmail hiện tại của bạn (<strong className="text-[#1D1D1F] dark:text-[#F5F5F7]">{currentUser?.email || currentUser?.username}</strong>) chưa có trong danh sách lớp học nào. Khi Admin hoặc Giáo viên thêm Gmail này vào lớp, toàn bộ môn học và link bài test sẽ tự động hiển thị tại đây.
+                  </p>
+                  <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5">
+                    <button
+                      onClick={fetchStudyData}
+                      className="px-4 py-2 rounded-full bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] text-white font-medium text-[13px] inline-flex items-center gap-1.5 transition cursor-pointer"
+                    >
+                      <RotateCcw size={14} />
+                      <span>Kiểm tra lại lớp học</span>
+                    </button>
+                    {studyData.assignedQuizzes.length > 0 && (
+                      <button
+                        onClick={() => setActiveSubTab('assigned')}
+                        className="px-4 py-2 rounded-full bg-[#F5F5F7] dark:bg-[#2C2C2E] hover:bg-[#E8E8ED] dark:hover:bg-[#3A3A3C] text-[#1D1D1F] dark:text-[#F5F5F7] font-medium text-[13px] inline-flex items-center gap-1.5 transition cursor-pointer"
+                      >
+                        <BookOpen size={14} />
+                        <span>Xem đề được cấp riêng ({studyData.assignedQuizzes.length})</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {studyData.enrolledClasses.map((cls: any) => {
+                    const subjectsList = Array.isArray(cls.subjects) ? cls.subjects : []
+                    const totalQ = cls.quizzesCount || 0
+                    const doneQ = cls.completedCount || 0
+                    const pct = totalQ > 0 ? Math.round((doneQ / totalQ) * 100) : 0
+
+                    return (
+                      <button
+                        key={cls.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedClassId(cls.id)
+                          setSelectedClassSubject('ALL')
+                        }}
+                        className="text-left bg-white dark:bg-[#1C1C1E] rounded-[22px] p-5 sm:p-6 border border-black/[0.07] dark:border-white/[0.08] shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_30px_-12px_rgba(0,113,227,0.22)] hover:border-[#0071E3]/40 dark:hover:border-[#0A84FF]/40 transition-all flex flex-col justify-between group cursor-pointer"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between gap-2 mb-3">
+                            <div className="w-11 h-11 rounded-2xl bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 text-[#0071E3] dark:text-[#0A84FF] flex items-center justify-center shrink-0">
+                              <School size={22} />
+                            </div>
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#1E8E3E]/10 dark:bg-[#30D158]/15 text-[#1E8E3E] dark:text-[#30D158] text-[11px] font-semibold">
+                              <ShieldCheck size={12} />
+                              Đã xác thực Gmail
+                            </span>
+                          </div>
+
+                          <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-[#1D1D1F] dark:text-[#F5F5F7] group-hover:text-[#0071E3] dark:group-hover:text-[#0A84FF] transition-colors line-clamp-2">
+                            {cls.name}
+                          </h3>
+
+                          {cls.description && (
+                            <p className="text-[13px] text-[#6E6E73] dark:text-[#98989D] mt-1.5 line-clamp-2 leading-relaxed">
+                              {cls.description}
+                            </p>
+                          )}
+
+                          <div className="mt-3 text-[12px] text-[#6E6E73] dark:text-[#98989D]">
+                            Giảng viên:{' '}
+                            <strong className="text-[#1D1D1F] dark:text-[#F5F5F7] font-medium">
+                              {cls.teacher?.name || cls.teacher?.username || 'Giáo viên'}
+                            </strong>
+                          </div>
+
+                          {/* Subject chips preview */}
+                          {subjectsList.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5 mt-3">
+                              {subjectsList.slice(0, 4).map((sub: any) => (
+                                <span
+                                  key={sub.name}
+                                  className="px-2.5 py-0.5 rounded-full bg-[#F5F5F7] dark:bg-[#2C2C2E] text-[#1D1D1F] dark:text-[#F5F5F7] text-[11px] font-medium"
+                                >
+                                  {sub.name} ({sub.quizzes?.length || 0})
+                                </span>
+                              ))}
+                              {subjectsList.length > 4 && (
+                                <span className="px-2 py-0.5 rounded-full bg-[#F5F5F7] dark:bg-[#2C2C2E] text-[#6E6E73] text-[11px]">
+                                  +{subjectsList.length - 4} môn
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="mt-5 pt-4 border-t border-black/[0.06] dark:border-white/[0.08] space-y-2.5">
+                          <div className="flex items-center justify-between text-[12px]">
+                            <span className="text-[#6E6E73] dark:text-[#98989D]">
+                              {subjectsList.length} môn · <strong className="text-[#1D1D1F] dark:text-[#F5F5F7]">{totalQ} bài test</strong>
+                            </span>
+                            <span className="font-semibold text-[#0071E3] dark:text-[#0A84FF] tabular-nums">
+                              {doneQ}/{totalQ} đã làm
+                            </span>
+                          </div>
+                          <div className="h-1.5 w-full rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-[#0071E3] dark:bg-[#0A84FF] transition-all"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                          <div className="flex items-center justify-between pt-1 text-[13px] font-semibold text-[#0071E3] dark:text-[#0A84FF]">
+                            <span>Mở danh sách môn & bài test</span>
+                            <ChevronRight size={16} className="group-hover:translate-x-1 transition-transform" />
+                          </div>
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          )
+        }
+
+        // CLASS DETAIL VIEW: Subjects + Test Links inside this Classroom
+        const classSubjects = Array.isArray(activeClass.subjects) ? activeClass.subjects : []
+        const visibleSubjects =
+          selectedClassSubject === 'ALL'
+            ? classSubjects
+            : classSubjects.filter((s: any) => s.name === selectedClassSubject)
+
+        return (
+          <div className="space-y-5">
+            {/* Classroom Detail Header */}
+            <div className="bg-white dark:bg-[#1C1C1E] rounded-[22px] p-5 sm:p-6 border border-black/[0.07] dark:border-white/[0.08] shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedClassId(null)
+                  setSelectedClassSubject('ALL')
+                }}
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#0071E3] dark:text-[#0A84FF] hover:underline mb-3 cursor-pointer"
+              >
+                <ArrowLeft size={15} />
+                <span>Quay lại Lớp học của bạn</span>
+              </button>
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 text-[#0071E3] dark:text-[#0A84FF] text-[11.5px] font-semibold">
+                      <School size={12} /> Lớp học bảo mật
+                    </span>
+                    <span className="text-[12px] text-[#6E6E73] dark:text-[#98989D]">
+                      GV: <strong className="text-[#1D1D1F] dark:text-[#F5F5F7]">{activeClass.teacher?.name || activeClass.teacher?.username || 'Giáo viên'}</strong>
+                    </span>
+                  </div>
+                  <h2 className="text-[22px] sm:text-[24px] font-semibold tracking-[-0.025em] text-[#1D1D1F] dark:text-[#F5F5F7]">
+                    {activeClass.name}
+                  </h2>
+                  {activeClass.description && (
+                    <p className="text-[13px] text-[#6E6E73] dark:text-[#98989D] mt-1">{activeClass.description}</p>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-3 bg-[#F5F5F7] dark:bg-[#2C2C2E]/70 px-4 py-3 rounded-2xl shrink-0">
+                  <div>
+                    <span className="text-[11px] text-[#6E6E73] dark:text-[#98989D] block">Môn học</span>
+                    <strong className="text-[18px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] tabular-nums">
+                      {classSubjects.length}
+                    </strong>
+                  </div>
+                  <div className="w-px h-8 bg-black/[0.08] dark:bg-white/[0.1]" />
+                  <div>
+                    <span className="text-[11px] text-[#6E6E73] dark:text-[#98989D] block">Bài test</span>
+                    <strong className="text-[18px] font-semibold text-[#0071E3] dark:text-[#0A84FF] tabular-nums">
+                      {activeClass.quizzesCount || 0}
+                    </strong>
+                  </div>
+                </div>
+              </div>
+
+              {/* Subject Filter Bar */}
+              {classSubjects.length > 0 && (
+                <div className="mt-5 pt-4 border-t border-black/[0.06] dark:border-white/[0.08] flex flex-wrap items-center gap-2">
+                  <span className="text-[12px] font-medium text-[#6E6E73] dark:text-[#98989D] mr-1 flex items-center gap-1">
+                    <FolderOpen size={14} /> Chọn môn học:
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedClassSubject('ALL')}
+                    className={`px-3.5 py-1.5 rounded-full text-[12.5px] font-medium transition cursor-pointer ${
+                      selectedClassSubject === 'ALL'
+                        ? 'bg-[#0071E3] dark:bg-[#0A84FF] text-white'
+                        : 'bg-[#F5F5F7] dark:bg-[#2C2C2E] text-[#1D1D1F] dark:text-[#F5F5F7] hover:bg-[#E8E8ED] dark:hover:bg-[#3A3A3C]'
+                    }`}
+                  >
+                    Tất cả ({activeClass.quizzesCount || 0})
+                  </button>
+                  {classSubjects.map((sub: any) => (
+                    <button
+                      key={sub.name}
+                      type="button"
+                      onClick={() => setSelectedClassSubject(sub.name)}
+                      className={`px-3.5 py-1.5 rounded-full text-[12.5px] font-medium transition cursor-pointer ${
+                        selectedClassSubject === sub.name
+                          ? 'bg-[#0071E3] dark:bg-[#0A84FF] text-white'
+                          : 'bg-[#F5F5F7] dark:bg-[#2C2C2E] text-[#1D1D1F] dark:text-[#F5F5F7] hover:bg-[#E8E8ED] dark:hover:bg-[#3A3A3C]'
+                      }`}
+                    >
+                      {sub.name} ({sub.quizzes?.length || 0})
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Subjects & Test Links List */}
+            {visibleSubjects.length === 0 ? (
+              <div className="bg-white dark:bg-[#1C1C1E] rounded-[22px] p-10 text-center border border-dashed border-black/[0.1] dark:border-white/[0.12]">
+                <BookOpen size={38} className="mx-auto text-[#86868B] mb-2.5" />
+                <h4 className="text-[15px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  Chưa có bài test nào được giao trong lớp này
+                </h4>
+                <p className="text-[13px] text-[#6E6E73] dark:text-[#98989D] mt-1">
+                  Khi giáo viên phân quyền môn học hoặc bài thi cho tài khoản của bạn, danh sách sẽ xuất hiện ngay tại đây.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-5">
+                {visibleSubjects.map((sub: any) => (
+                  <div
+                    key={sub.name}
+                    className="bg-white dark:bg-[#1C1C1E] rounded-[22px] p-5 sm:p-6 border border-black/[0.07] dark:border-white/[0.08] space-y-4"
+                  >
+                    <div className="flex items-center justify-between pb-3 border-b border-black/[0.06] dark:border-white/[0.08]">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-9 h-9 rounded-xl bg-[#0071E3]/10 dark:bg-[#0A84FF]/15 text-[#0071E3] dark:text-[#0A84FF] flex items-center justify-center">
+                          <FolderOpen size={18} />
+                        </div>
+                        <div>
+                          <h3 className="text-[16px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                            Môn: {sub.name}
+                          </h3>
+                          <p className="text-[12px] text-[#6E6E73] dark:text-[#98989D]">
+                            {sub.quizzes?.length || 0} bài kiểm tra & ôn luyện
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {(!sub.quizzes || sub.quizzes.length === 0) ? (
+                      <p className="text-[13px] text-[#86868B] py-3">
+                        Chưa có đề thi nào trong môn này.
+                      </p>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                        {sub.quizzes.map((quiz: any) => (
+                          <div
+                            key={quiz.id}
+                            className="rounded-2xl p-4 bg-[#F5F5F7]/70 dark:bg-[#2C2C2E]/60 border border-black/[0.05] dark:border-white/[0.07] hover:border-[#0071E3]/40 transition flex flex-col justify-between gap-3"
+                          >
+                            <div>
+                              <div className="flex items-center justify-between gap-2 mb-2">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white dark:bg-[#1C1C1E] text-[11px] font-medium text-[#6E6E73] dark:text-[#98989D] border border-black/[0.06] dark:border-white/[0.08]">
+                                  <Lock size={10} className="text-[#0071E3] dark:text-[#0A84FF]" />
+                                  Riêng tư lớp học
+                                </span>
+                                {quiz.hasTaken ? (
+                                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1E8E3E] dark:text-[#30D158] bg-[#1E8E3E]/10 dark:bg-[#30D158]/16 px-2 py-0.5 rounded-full">
+                                    <Award size={11} /> {quiz.highestScore}/10
+                                  </span>
+                                ) : (
+                                  <span className="text-[11px] font-medium text-[#C97A00] dark:text-[#FF9F0A] bg-[#C97A00]/10 px-2 py-0.5 rounded-full">
+                                    Chưa làm
+                                  </span>
+                                )}
+                              </div>
+
+                              <h4 className="text-[14.5px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] leading-snug line-clamp-2">
+                                {quiz.title}
+                              </h4>
+
+                              <div className="flex flex-wrap items-center gap-2.5 text-[12px] text-[#6E6E73] dark:text-[#98989D] mt-2.5">
+                                <span className="inline-flex items-center gap-1">
+                                  <Clock size={12} /> {quiz.timeLimit} phút
+                                </span>
+                                <span>·</span>
+                                <span className="inline-flex items-center gap-1">
+                                  <FileText size={12} /> {quiz.questionsCount} câu
+                                </span>
+                              </div>
+                            </div>
+
+                            <a
+                              href={quiz.link}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="w-full py-2.5 rounded-full bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] text-white font-medium text-[13px] flex items-center justify-center gap-1.5 transition active:scale-[0.98] no-underline"
+                            >
+                              <Play size={13} fill="currentColor" />
+                              <span>{quiz.hasTaken ? 'Làm lại bài test' : 'Vào làm bài test'}</span>
+                            </a>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )
+      })()}
 
       {/* ─── 3. TAB CONTENT 1: BÀI THI ĐƯỢC GIAO (ASSIGNED QUIZZES) ─── */}
       {activeSubTab === 'assigned' && (
@@ -477,18 +785,24 @@ export default function StudentStudyTab({ currentUser, showToast }: StudentStudy
                   className="bg-white dark:bg-[#1E293B] rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-indigo-500/40 transition-all flex flex-col justify-between group relative"
                 >
                   <div>
-                    {/* Header: Category & Share */}
+                    {/* Header: Category & Share (ẩn nút chia sẻ nếu là đề bảo mật lớp học/Gmail) */}
                     <div className="flex items-center justify-between gap-2 mb-3">
                       <span className="px-2.5 py-1 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-extrabold text-[11px] rounded-lg border border-indigo-100 dark:border-indigo-900/40">
                         {quiz.category}
                       </span>
-                      <button
-                        onClick={() => handleOpenShare(quiz)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-slate-800 transition cursor-pointer"
-                        title="Chia sẻ link bài thi cho bạn bè"
-                      >
-                        <Share2 size={16} />
-                      </button>
+                      {quiz.isRestricted ? (
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-[#0071E3] dark:text-[#0A84FF] bg-[#0071E3]/10 px-2 py-0.5 rounded-full">
+                          <Lock size={11} /> Bảo mật Gmail
+                        </span>
+                      ) : (
+                        <button
+                          onClick={() => handleOpenShare(quiz)}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-slate-800 transition cursor-pointer"
+                          title="Chia sẻ link bài thi cho bạn bè"
+                        >
+                          <Share2 size={16} />
+                        </button>
+                      )}
                     </div>
 
                     <h3 className="font-black text-slate-800 dark:text-slate-100 text-base group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-2">
@@ -538,14 +852,16 @@ export default function StudentStudyTab({ currentUser, showToast }: StudentStudy
                       <Play size={13} fill="currentColor" />
                       <span>{quiz.hasTaken ? 'Làm lại' : 'Bắt đầu làm bài'}</span>
                     </a>
-                    <button
-                      onClick={() => handleOpenShare(quiz)}
-                      className="px-3.5 py-2.5 rounded-full bg-[#F2F2F7] hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] text-[#1D1D1F] dark:text-[#F5F5F7] font-medium text-[12.5px] transition cursor-pointer flex items-center gap-1"
-                      title="Chia sẻ mã đề"
-                    >
-                      <Share2 size={13} />
-                      <span className="hidden sm:inline">Chia sẻ</span>
-                    </button>
+                    {!quiz.isRestricted && (
+                      <button
+                        onClick={() => handleOpenShare(quiz)}
+                        className="px-3.5 py-2.5 rounded-full bg-[#F2F2F7] hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] text-[#1D1D1F] dark:text-[#F5F5F7] font-medium text-[12.5px] transition cursor-pointer flex items-center gap-1"
+                        title="Chia sẻ mã đề"
+                      >
+                        <Share2 size={13} />
+                        <span className="hidden sm:inline">Chia sẻ</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}

@@ -585,9 +585,8 @@ export default function DashboardClient({
   // Listen for tab navigation from the left vertical sidebar
   useEffect(() => {
     const handleSidebarTabChange = (e: any) => {
-      if (e.detail) {
-        setActiveTab(e.detail)
-      }
+      if (isStudent) { setActiveTab('study'); return }
+      if (e.detail) { setActiveTab(e.detail) }
     }
     window.addEventListener('dzota_tab_change', handleSidebarTabChange)
     return () => {
@@ -605,9 +604,7 @@ export default function DashboardClient({
         return
       }
       if (tab && ['dashboard', 'overview', 'quizzes', 'classes', 'teachers', 'friends', 'settings', 'profile', 'history', 'notebook_nd', 'study', 'mistakes'].includes(tab)) {
-        if (isStudent && (tab === 'history' || tab === 'profile' || tab === 'study' || tab === 'mistakes' || tab === 'notebook_nd')) {
-          setActiveTab(tab)
-        } else if (isStudent && tab === 'quizzes') {
+        if (isStudent) {
           setActiveTab('study')
         } else if (!isStudent) {
           setActiveTab(tab)

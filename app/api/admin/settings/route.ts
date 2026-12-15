@@ -1,21 +1,10 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
-import { cookies } from 'next/headers'
+import { getVerifiedAuthUser } from '@/lib/auth'
 
 async function isAdmin() {
-  const cookieStore = await cookies()
-  const sessionStr = cookieStore.get('dzota_session')?.value
-  if (!sessionStr) return false
-  try {
-    const session = JSON.parse(sessionStr)
-    return (
-      session.role?.toLowerCase() === 'admin' ||
-      session.username?.toLowerCase() === 'duylniedu' ||
-      session.email?.toLowerCase() === 'lenhatduy.vietnam@gmail.com'
-    )
-  } catch (e) {
-    return false
-  }
+  const user = await getVerifiedAuthUser()
+  return Boolean(user?.isAdmin)
 }
 
 // GET: Lấy cài đặt Gemini API & Models (chỉ admin xem được đầy đủ keys, client làm test chỉ gọi qua server API giải thích)

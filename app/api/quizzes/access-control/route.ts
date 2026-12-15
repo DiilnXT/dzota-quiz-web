@@ -1,83 +1,69 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
-import { cookies } from 'next/headers'
+import { getVerifiedAuthUser } from '@/lib/auth'
+import { normalizeEmailList } from '@/lib/quiz-access'
 
-export async function POST(request: Request) {
+export const dynamic = 'force-dynamic'
+
+export async function PUT(request: Request) {
+  const auth = await getVerifiedAuthUser()
+  if (!auth) return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 })
+  if (auth.isStudent) {
+    return NextResponse.json({ error: 'Bạn không có quyền thay đổi phân quyền đề thi' }, { status: 403 })
+  }
+
   try {
-    const cookieStore = await cookies()
-    const sessionStr = cookieStore.get('dzota_session')?.value
-    if (!sessionStr) {
-      return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 })
-    }
-
-    const session = JSON.parse(sessionStr)
-    const isSuperAdminEmail = session.email?.toLowerCase() === 'lenhatduy.vietnam@gmail.com'
-    const isDuylni = session.username?.toLowerCase() === 'duylniedu'
-    const isUserAdmin = session.role?.toLowerCase() === 'admin' || isDuylni || isSuperAdminEmail
-
     const body = await request.json()
-    const { quizIds, accessType, allowedGmails, mode } = body
+    const { quizId, accessType, allowedGmails, classIds } = body
 
-    if (!Array.isArray(quizIds) || quizIds.length === 0) {
-      return NextResponse.json({ error: 'Vui lòng chọn ít nhất 1 bài thi' }, { status: 400 })
+    if (!quizId) {
+      return NextResponse.json({ error: 'Thiếu ID bài thi' }, { status: 400 })
     }
 
-    // Chuẩn hóa danh sách Gmail (viết thường, loại bỏ trùng lặp và khoảng trắng)
-    const cleanGmails: string[] = Array.from(
-      new Set(
-        (Array.isArray(allowedGmails) ? allowedGmails : String(allowedGmails || '').split('\n'))
-          .map(g => String(g).trim().toLowerCase())
-          .filter(g => g.length > 0 && g.includes('@'))
-      )
-    )
-
-    let updatedCount = 0
-
-    for (const qId of quizIds) {
-      const quiz = await prisma.quickQuiz.findUnique({
-        where: { id: qId },
-        select: { id: true, authorId: true, data: true }
-      })
-
-      if (!quiz) continue
-
-      // Kiểm tra quyền: Admin hoặc tác giả mới được sửa quyền đề
-      if (!isUserAdmin && quiz.authorId && quiz.authorId !== session.id) {
-        continue
-      }
-
-      let parsed: any = {}
-      try {
-        parsed = JSON.parse(quiz.data)
-      } catch (e) {
-        parsed = {}
-      }
-
-      if (!parsed.config) parsed.config = {}
-
-      parsed.config.accessType = accessType || (cleanGmails.length > 0 ? 'restricted' : 'public')
-
-      if (mode === 'append' && Array.isArray(parsed.config.allowedGmails)) {
-        const existingSet = new Set(parsed.config.allowedGmails.map((e: string) => e.toLowerCase()))
-        cleanGmails.forEach(g => existingSet.add(g))
-        parsed.config.allowedGmails = Array.from(existingSet)
-      } else {
-        parsed.config.allowedGmails = cleanGmails
-      }
-
-      await prisma.quickQuiz.update({
-        where: { id: qId },
-        data: {
-          data: JSON.stringify(parsed)
-        }
-      })
-      updatedCount++
+    const quiz = await prisma.quickQuiz.findUnique({ where: { id: quizId } })
+    if (!quiz) {
+      return NextResponse.json({ error: 'Không tìm thấy bài thi' }, { status: 404 })
     }
+
+    if (!auth.isAdmin && quiz.authorId !== auth.id) {
+      return NextResponse.json({ error: 'Bạn không có quyền sửa bài thi này' }, { status: 403 })
+    }
+
+    let finalGmails = new Set<string>(normalizeEmailList(allowedGmails))
+    const cleanClassIds: string[] = Array.isArray(classIds)
+      ? classIds.map((c: unknown) => String(c).trim()).filter(Boolean)
+      : []
+
+    // Also include emails from selected classes
+    if (cleanClassIds.length > 0) {
+      const classStudents = await prisma.classroomStudent.findMany({
+        where: { classId: { in: cleanClassIds } },
+        select: { email: true },
+      })
+      classStudents.forEach((s) => finalGmails.add(s.email.trim().toLowerCase()))
+    }
+
+    let parsed: any = {}
+    try {
+      parsed = JSON.parse(quiz.data)
+    } catch {}
+    if (!parsed.config) parsed.config = {}
+
+    const resolvedAccessType = accessType === 'restricted' ? 'restricted' : 'public'
+    parsed.config.accessType = resolvedAccessType
+    parsed.config.allowedGmails = resolvedAccessType === 'restricted' ? Array.from(finalGmails) : []
+    parsed.config.allowedClassIds = resolvedAccessType === 'restricted' ? cleanClassIds : []
+
+    await prisma.quickQuiz.update({
+      where: { id: quizId },
+      data: { data: JSON.stringify(parsed) },
+    })
 
     return NextResponse.json({
       success: true,
-      updatedCount,
-      message: `Đã cập nhật quyền làm bài cho ${updatedCount} bài thi thành công!`
+      accessType: parsed.config.accessType,
+      allowedGmails: parsed.config.allowedGmails,
+      allowedClassIds: parsed.config.allowedClassIds,
     })
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 })

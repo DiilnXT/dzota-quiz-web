@@ -1,85 +1,102 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
-import { cookies } from 'next/headers'
+import {
+  getVerifiedAuthUser,
+  createSignedAttemptToken,
+  obfuscatePayload,
+} from '@/lib/auth'
+import {
+  evaluateQuizAccess,
+  buildSanitizedStudentQuiz,
+  normalizeEmailList,
+} from '@/lib/quiz-access'
+
+export const dynamic = 'force-dynamic'
+
+const NO_STORE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate, private',
+  Pragma: 'no-cache',
+}
 
 export async function POST(request: Request) {
   try {
-    const data = await request.json()
-    const { id, title } = data
-    
-    const cookieStore = await cookies()
-    const sessionStr = cookieStore.get('dzota_session')?.value
-    let authorId = null
-    let isUserAdmin = false
-    let currentUsername = 'DuylniEdu'
-    
-    if (sessionStr) {
-      try {
-        const session = JSON.parse(sessionStr)
-        authorId = session.id
-        currentUsername = session.username || 'DuylniEdu'
-        isUserAdmin =
-          session.role?.toLowerCase() === 'admin' ||
-          session.username?.toLowerCase() === 'duylniedu' ||
-          session.email?.toLowerCase() === 'lenhatduy.vietnam@gmail.com'
-        
-        // Check max limits for non-admin only when creating a new standard quiz
-        const isBankType = data.config?.quizType === 'bank' || data.config?.isMatrixBank
-        if (!isUserAdmin && !isBankType) {
-          const existingCheck = await prisma.quickQuiz.findUnique({ where: { id }, select: { id: true } })
-          if (!existingCheck) {
-            const user = await prisma.user.findUnique({ where: { id: authorId }, include: { _count: { select: { quizzes: true } } } })
-            if (user && user._count.quizzes >= user.maxTests) {
-              return NextResponse.json({ error: `Bạn đã đạt giới hạn tạo tối đa ${user.maxTests} bài test.` }, { status: 403 })
-            }
-          }
-        }
-      } catch (e) {}
+    const user = await getVerifiedAuthUser()
+    if (!user) {
+      return NextResponse.json(
+        { error: 'Bạn cần đăng nhập tài khoản Giáo viên hoặc Admin để lưu đề thi.' },
+        { status: 401, headers: NO_STORE_HEADERS }
+      )
     }
-    
-    // Check permission if updating an existing quiz
-    const existing = await prisma.quickQuiz.findUnique({ 
-      where: { id }, 
-      select: { authorId: true, author: { select: { username: true } } } 
-    })
+    if (user.isStudent) {
+      return NextResponse.json(
+        { error: 'Tài khoản Học sinh không có quyền tạo hoặc chỉnh sửa đề thi.' },
+        { status: 403, headers: NO_STORE_HEADERS }
+      )
+    }
+
+    const body = await request.json()
+    const { id, title, data } = body || {}
+
+    if (!id || !data) {
+      return NextResponse.json(
+        { error: 'Missing required fields' },
+        { status: 400, headers: NO_STORE_HEADERS }
+      )
+    }
+
+    const existing = await prisma.quickQuiz.findUnique({ where: { id } })
+    const stringData = typeof data === 'string' ? data : JSON.stringify(data)
 
     if (existing) {
-      // Đề đã tồn tại: Chỉ tác giả hoặc Admin mới được phép chỉnh sửa
-      if (!isUserAdmin && existing.authorId && existing.authorId !== authorId) {
-        return NextResponse.json({ 
-          error: 'Bạn không có quyền chỉnh sửa đề thi của người khác! Chỉ tác giả tạo đề hoặc Admin mới có quyền này.' 
-        }, { status: 403 })
+      if (!user.isAdmin && existing.authorId !== user.id) {
+        return NextResponse.json(
+          { error: 'Bạn không có quyền chỉnh sửa đề thi của người khác.' },
+          { status: 403, headers: NO_STORE_HEADERS }
+        )
+      }
+
+      await prisma.quickQuiz.update({
+        where: { id },
+        data: {
+          title: title || existing.title || 'Bài Thi Trắc Nghiệm',
+          data: stringData,
+        },
+      })
+
+      return NextResponse.json({ success: true, id }, { headers: NO_STORE_HEADERS })
+    }
+
+    // Creating a new quiz: check teacher quota
+    if (!user.isAdmin) {
+      const currentCount = await prisma.quickQuiz.count({
+        where: { authorId: user.id },
+      })
+      if (user.maxTests > 0 && currentCount >= user.maxTests) {
+        return NextResponse.json(
+          {
+            error: `Bạn đã đạt giới hạn tạo tối đa ${user.maxTests} đề thi. Vui lòng liên hệ Admin để nâng cấp.`,
+          },
+          { status: 403, headers: NO_STORE_HEADERS }
+        )
       }
     }
 
-    // Attach author info into data object for convenience
-    if (!data.author) {
-      data.author = { id: authorId, username: currentUsername }
-    }
-    data.authorId = authorId || existing?.authorId || null
-
-    const updatePayload: any = {
-      title: title || 'Quiz',
-      data: JSON.stringify(data)
-    }
-    if (authorId && (!existing || !existing.authorId)) {
-      updatePayload.authorId = authorId
-    }
-
-    await prisma.quickQuiz.upsert({
-      where: { id },
-      update: updatePayload,
-      create: {
+    await prisma.quickQuiz.create({
+      data: {
         id,
-        title: title || 'Quiz',
-        data: JSON.stringify(data),
-        authorId
-      }
+        title: title || 'Bài Thi Trắc Nghiệm',
+        data: stringData,
+        authorId: user.id,
+      },
     })
-    
-    return NextResponse.json({ success: true, id })
+
+    return NextResponse.json({ success: true, id }, { headers: NO_STORE_HEADERS })
   } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    console.error('[quick-quiz POST] error:', error)
+    return NextResponse.json(
+      { error: error?.message || 'Failed to save quiz' },
+      { status: 500, headers: NO_STORE_HEADERS }
+    )
   }
 }
 
@@ -87,244 +104,219 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url)
     const id = searchParams.get('id')
-    const filter = searchParams.get('filter') // 'all' (only for admin), 'mine' or undefined
-    
-    const cookieStore = await cookies()
-    const sessionStr = cookieStore.get('dzota_session')?.value
-    let currentSession: any = null
-    let isUserAdmin = false
-    
-    if (sessionStr) {
-      try {
-        currentSession = JSON.parse(sessionStr)
-        isUserAdmin =
-          currentSession.role?.toLowerCase() === 'admin' ||
-          currentSession.username?.toLowerCase() === 'duylniedu' ||
-          currentSession.email?.toLowerCase() === 'lenhatduy.vietnam@gmail.com'
-      } catch (e) {}
+    const filter = searchParams.get('filter')
+    const mode = searchParams.get('mode')
+
+    if (!id) {
+      return NextResponse.json(
+        { error: 'Missing id' },
+        { status: 400, headers: NO_STORE_HEADERS }
+      )
     }
 
-    // ─── 1. LẤY TOÀN BỘ DANH SÁCH CHO CREATOR / THƯ VIỆN ──────────────
-    if (!id || id === 'all') {
-      // Build filter query:
-      // - Nếu là Admin và filter !== 'mine': cho phép xem tất cả
-      // - Nếu là Admin và filter === 'mine': chỉ xem đề của Admin
-      // - Nếu là Giáo viên bình thường (non-admin): xem đề của chính mình và các đề/ngân hàng không gán tác giả
-      // - Nếu chưa đăng nhập: cho phép xem đề/ngân hàng không gán tác giả (guest tạo)
-      let whereClause: any = {}
-      if (!isUserAdmin) {
-        if (currentSession?.id) {
-          whereClause = {
-            OR: [
-              { authorId: currentSession.id },
-              { authorId: null }
-            ]
-          }
-        } else {
-          whereClause = { authorId: null }
-        }
-      } else {
-        // Admin
-        if (filter === 'mine' && currentSession?.id) {
-          whereClause = { authorId: currentSession.id }
-        }
+    const user = await getVerifiedAuthUser()
+
+    // ─── LIST ALL QUIZZES (ADMIN & TEACHERS ONLY — NEVER GUESTS/STUDENTS) ───
+    if (id === 'all') {
+      if (!user || user.isStudent) {
+        return NextResponse.json(
+          { error: 'Bạn không có quyền xem danh sách toàn bộ đề thi.' },
+          { status: 403, headers: NO_STORE_HEADERS }
+        )
+      }
+
+      const whereClause: any = {}
+      if (!user.isAdmin || filter === 'mine') {
+        whereClause.authorId = user.id
       }
 
       const quizzes = await prisma.quickQuiz.findMany({
         where: whereClause,
         orderBy: { createdAt: 'desc' },
         include: {
-          author: { select: { id: true, username: true } }
-        }
+          author: { select: { id: true, username: true, name: true } },
+        },
       })
 
-      const list = quizzes.filter(q => !String(q.id).startsWith('dynex_')).map(q => {
-        try {
-          const parsed = JSON.parse(q.data)
-          return {
-            ...parsed,
-            id: q.id,
-            title: q.title,
-            authorId: q.authorId,
-            author: q.author ? { id: q.author.id, username: q.author.username } : (parsed.author || null)
-          }
-        } catch (e) {
+      const formatted = quizzes
+        .filter((q) => !String(q.id).startsWith('dynex_'))
+        .map((q) => {
+          let parsed: any = {}
+          try {
+            parsed = JSON.parse(q.data)
+          } catch {}
           return {
             id: q.id,
             title: q.title,
             authorId: q.authorId,
-            author: q.author ? { id: q.author.id, username: q.author.username } : null,
-            config: { title: q.title },
-            questions: []
+            authorName: q.author?.name || q.author?.username || 'Giáo viên',
+            createdAt: q.createdAt,
+            data: parsed,
           }
-        }
-      })
-      return NextResponse.json(list)
-    }
-    
-    // ─── 2. LẤY MỘT ĐỀ CỤ THỂ ĐỂ LÀM BÀI HOẶC CHỈNH SỬA ───────────────
-    const quiz = await prisma.quickQuiz.findUnique({
-      where: { id },
-      include: {
-        author: { select: { id: true, username: true, name: true, phone: true, avatar: true } }
-      }
-    })
-    
-    if (!quiz) {
-      return NextResponse.json({ error: 'Not found' }, { status: 404 })
-    }
-    
-    let parsed: any = {}
-    try {
-      parsed = JSON.parse(quiz.data)
-    } catch (e) {
-      parsed = {}
-    }
-
-    const isOwner = quiz.authorId && currentSession?.id === quiz.authorId
-    const isConfigRestricted =
-      parsed.config?.accessType === 'restricted' ||
-      (Array.isArray(parsed.config?.allowedGmails) && parsed.config.allowedGmails.length > 0)
-
-    if (isConfigRestricted && !isUserAdmin && !isOwner) {
-      const allowedGmails: string[] = Array.isArray(parsed.config?.allowedGmails)
-        ? parsed.config.allowedGmails.map((g: string) => String(g).trim().toLowerCase())
-        : []
-
-      const visitorEmail = currentSession?.email ? String(currentSession.email).trim().toLowerCase() : ''
-
-      if (!visitorEmail || !allowedGmails.includes(visitorEmail)) {
-        return NextResponse.json({
-          accessDenied: true,
-          id: quiz.id,
-          title: quiz.title,
-          category: parsed.config?.category || 'Chung',
-          author: {
-            name: quiz.author?.name || quiz.author?.username || 'Chủ sở hữu đề thi',
-            phone: quiz.author?.phone || null,
-            avatar: quiz.author?.avatar || null
-          },
-          visitorEmail: visitorEmail || null,
-          isLoggedIn: !!currentSession?.id
-        }, { 
-          status: 403,
-          headers: { 'Cache-Control': 'no-store, max-age=0' }
         })
+
+      return NextResponse.json(formatted, { headers: NO_STORE_HEADERS })
+    }
+
+    // ─── SINGLE QUIZ ACCESS ──────────────────────────────────────────────────
+    const quiz = await prisma.quickQuiz.findUnique({ where: { id } })
+    if (!quiz) {
+      return NextResponse.json(
+        { error: 'Quiz not found' },
+        { status: 404, headers: NO_STORE_HEADERS }
+      )
+    }
+
+    const access = await evaluateQuizAccess(user, quiz)
+    if (!access.allowed) {
+      return NextResponse.json(
+        {
+          accessDenied: true,
+          isBlocked: access.isBlocked,
+          requireLogin: Boolean(access.requireLogin),
+          reason: access.reason || 'Bạn không có quyền truy cập bài thi này.',
+          userEmail: user?.email || null,
+        },
+        { status: 403, headers: NO_STORE_HEADERS }
+      )
+    }
+
+    // ─── EDIT MODE: ONLY ADMIN OR QUIZ OWNER ─────────────────────────────────
+    if (mode === 'edit') {
+      if (!access.isOwnerOrAdmin) {
+        return NextResponse.json(
+          {
+            accessDenied: true,
+            reason: 'Chỉ Quản trị viên hoặc tác giả mới có quyền chỉnh sửa bài thi này.',
+          },
+          { status: 403, headers: NO_STORE_HEADERS }
+        )
+      }
+
+      return NextResponse.json(
+        {
+          ...access.parsed,
+          id: quiz.id,
+          authorId: quiz.authorId,
+        },
+        { headers: NO_STORE_HEADERS }
+      )
+    }
+
+    // ─── SERVER-SIDE PASSWORD GATE (FOR NON-OWNER/NON-ADMIN) ─────────────────
+    const quizPassword = String(access.config?.password || '').trim()
+    if (quizPassword && !access.isOwnerOrAdmin) {
+      const providedPassword = String(
+        request.headers.get('x-quiz-password') || searchParams.get('pass') || ''
+      ).trim()
+
+      if (!providedPassword || providedPassword !== quizPassword) {
+        return NextResponse.json(
+          {
+            requiresPassword: true,
+            invalidPassword: Boolean(providedPassword),
+            config: {
+              title: access.config?.title || quiz.title || 'Bài Thi',
+              category: access.config?.category || 'Chung',
+              timeLimit: access.config?.timeLimit || 15,
+              mode: access.config?.mode || 'exam',
+              isActive: access.config?.isActive !== false,
+              hasPassword: true,
+              isRestricted: access.isRestricted,
+            },
+          },
+          { status: 200, headers: NO_STORE_HEADERS }
+        )
       }
     }
 
-    const payload = {
-      ...parsed,
-      id: quiz.id,
-      title: quiz.title,
-      authorId: quiz.authorId,
-      author: quiz.author ? {
-        id: quiz.author.id,
-        username: quiz.author.username,
-        name: quiz.author.name,
-        phone: quiz.author.phone,
-        avatar: quiz.author.avatar
-      } : (parsed.author || null)
-    }
-
-    return NextResponse.json(payload, {
-      headers: {
-        'Cache-Control': isConfigRestricted 
-          ? 'private, no-cache' 
-          : 'public, s-maxage=60, stale-while-revalidate=300'
-      }
+    // ─── SECURED ANTI-SCRAPING STUDENT DELIVERY ──────────────────────────────
+    // Strip correct answers, explanations, allowedGmails, and password;
+    // sample randomPickCount server-side; obfuscate payload with per-request ephemeral key.
+    const sanitized = buildSanitizedStudentQuiz(access.parsed, quiz.id, quiz.authorId)
+    const attemptToken = createSignedAttemptToken({
+      quizId: quiz.id,
+      userId: user?.id || null,
+      email: user?.email || null,
+      isRestricted: access.isRestricted,
     })
+
+    const { nonce, payload } = obfuscatePayload(sanitized, attemptToken)
+
+    return NextResponse.json(
+      {
+        secured: true,
+        attemptToken,
+        nonce,
+        payload,
+        viewerEmail: user?.email || user?.username || null,
+        isOwnerOrAdmin: access.isOwnerOrAdmin,
+        configPreview: {
+          title: sanitized.config.title,
+          category: sanitized.config.category,
+          timeLimit: sanitized.config.timeLimit,
+          mode: sanitized.config.mode,
+          isActive: sanitized.config.isActive,
+          hasPassword: sanitized.config.hasPassword,
+          isRestricted: sanitized.config.isRestricted,
+        },
+      },
+      { headers: NO_STORE_HEADERS }
+    )
   } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    console.error('[quick-quiz GET] error:', error)
+    return NextResponse.json(
+      { error: error?.message || 'Failed to fetch quiz' },
+      { status: 500, headers: NO_STORE_HEADERS }
+    )
   }
 }
 
 export async function DELETE(request: Request) {
   try {
-    const { id } = await request.json()
-    if (!id) return NextResponse.json({ error: 'Missing id' }, { status: 400 })
-
-    const cookieStore = await cookies()
-    const sessionStr = cookieStore.get('dzota_session')?.value
-    if (!sessionStr) {
-      return NextResponse.json({ error: 'Bạn chưa đăng nhập' }, { status: 401 })
+    const user = await getVerifiedAuthUser()
+    if (!user || user.isStudent) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 403, headers: NO_STORE_HEADERS }
+      )
     }
 
-    const session = JSON.parse(sessionStr)
-    const isUserAdmin =
-      session.role?.toLowerCase() === 'admin' ||
-      session.username?.toLowerCase() === 'duylniedu' ||
-      session.email?.toLowerCase() === 'lenhatduy.vietnam@gmail.com'
-
-    const existing = await prisma.quickQuiz.findUnique({ where: { id }, select: { authorId: true } })
-    if (!existing) {
-      return NextResponse.json({ error: 'Không tìm thấy đề thi' }, { status: 404 })
+    const { searchParams } = new URL(request.url)
+    let id = searchParams.get('id')
+    if (!id) {
+      const body = await request.json().catch(() => ({}))
+      id = body.id
     }
 
-    // Phân quyền xóa: Admin hoặc chính tác giả
-    if (!isUserAdmin && existing.authorId && existing.authorId !== session.id) {
-      return NextResponse.json({ 
-        error: 'Bạn không thể xóa đề thi của người khác! Chỉ tác giả tạo đề mới có quyền này.' 
-      }, { status: 403 })
+    if (!id) {
+      return NextResponse.json(
+        { error: 'Missing id' },
+        { status: 400, headers: NO_STORE_HEADERS }
+      )
     }
-
-    await prisma.quickQuiz.delete({ where: { id } })
-    return NextResponse.json({ success: true, message: 'Đã xóa đề thi thành công!' })
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
-  }
-}
-
-export async function PUT(request: Request) {
-  try {
-    const { id, isActive, password } = await request.json()
-    if (!id) return NextResponse.json({ error: 'Missing id' }, { status: 400 })
-
-    const cookieStore = await cookies()
-    const sessionStr = cookieStore.get('dzota_session')?.value
-    if (!sessionStr) {
-      return NextResponse.json({ error: 'Bạn chưa đăng nhập' }, { status: 401 })
-    }
-
-    const session = JSON.parse(sessionStr)
-    const isUserAdmin =
-      session.role?.toLowerCase() === 'admin' ||
-      session.username?.toLowerCase() === 'duylniedu' ||
-      session.email?.toLowerCase() === 'lenhatduy.vietnam@gmail.com'
 
     const existing = await prisma.quickQuiz.findUnique({ where: { id } })
     if (!existing) {
-      return NextResponse.json({ error: 'Không tìm thấy đề thi' }, { status: 404 })
+      return NextResponse.json(
+        { error: 'Không tìm thấy bài thi' },
+        { status: 404, headers: NO_STORE_HEADERS }
+      )
     }
 
-    // Phân quyền bật/tắt (khóa/mở) & đổi mật khẩu: Admin hoặc chính tác giả
-    if (!isUserAdmin && existing.authorId && existing.authorId !== session.id) {
-      return NextResponse.json({ 
-        error: 'Bạn không có quyền chỉnh sửa đề thi của người khác!' 
-      }, { status: 403 })
+    if (!user.isAdmin && existing.authorId !== user.id) {
+      return NextResponse.json(
+        { error: 'Bạn không có quyền xóa bài thi của người khác.' },
+        { status: 403, headers: NO_STORE_HEADERS }
+      )
     }
 
-    let parsed: any = {}
-    try { parsed = JSON.parse(existing.data) } catch (e) {}
-    if (!parsed.config) parsed.config = {}
-    if (isActive !== undefined) {
-      parsed.config.isActive = Boolean(isActive)
-    }
-    if (password !== undefined) {
-      parsed.config.password = String(password).trim()
-    }
-
-    await prisma.quickQuiz.update({
-      where: { id },
-      data: { data: JSON.stringify(parsed) }
-    })
-
-    return NextResponse.json({
-      success: true,
-      isActive: parsed.config.isActive,
-      password: parsed.config.password
-    })
+    await prisma.quickQuiz.delete({ where: { id } })
+    return NextResponse.json({ success: true }, { headers: NO_STORE_HEADERS })
   } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json(
+      { error: error?.message || 'Failed to delete quiz' },
+      { status: 500, headers: NO_STORE_HEADERS }
+    )
   }
 }
