@@ -3440,8 +3440,11 @@ Bảng đáp án:
                             }
                         });
                         // 3. Cập nhật dữ liệu từ server (nguồn dữ liệu chính xác)
-                        serverQuizzes.forEach(sq => {
-                            if (sq && sq.id) {
+                        serverQuizzes.forEach(rawSq => {
+                            if (rawSq && rawSq.id) {
+                                const sq = (rawSq.data && typeof rawSq.data === 'object' && (!Array.isArray(rawSq.questions) || !rawSq.config))
+                                    ? { ...rawSq.data, ...rawSq, config: rawSq.config || rawSq.data.config || {}, questions: Array.isArray(rawSq.questions) ? rawSq.questions : (Array.isArray(rawSq.data.questions) ? rawSq.data.questions : []) }
+                                    : rawSq;
                                 const localItem = map.get(sq.id);
                                 if (localItem && localItem.config?.quizType === 'bank' && (localItem.questions?.length || 0) >= (sq.questions?.length || 0)) {
                                     map.set(sq.id, { ...sq, ...localItem });

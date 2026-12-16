@@ -160,12 +160,14 @@ export async function GET(request: Request) {
             parsed = JSON.parse(q.data)
           } catch {}
           return {
+            ...parsed,
             id: q.id,
-            title: q.title,
+            title: q.title || parsed?.title || parsed?.config?.title || 'Bài Thi Trắc Nghiệm',
+            config: parsed?.config || {},
+            questions: Array.isArray(parsed?.questions) ? parsed.questions : [],
             authorId: q.authorId,
             authorName: q.author?.name || q.author?.username || 'Giáo viên',
             createdAt: q.createdAt,
-            data: parsed,
           }
         })
 
