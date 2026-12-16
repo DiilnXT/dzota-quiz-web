@@ -36,8 +36,14 @@ export async function POST(request: Request) {
 
     const body = await request.json()
     const { id, title, data } = body || {}
+    const resolvedPayload =
+      data !== undefined && data !== null
+        ? data
+        : body && (Array.isArray(body.questions) || body.config)
+          ? body
+          : null
 
-    if (!id || !data) {
+    if (!id || !resolvedPayload) {
       return NextResponse.json(
         { error: 'Missing required fields' },
         { status: 400, headers: NO_STORE_HEADERS }
@@ -45,7 +51,15 @@ export async function POST(request: Request) {
     }
 
     const existing = await prisma.quickQuiz.findUnique({ where: { id } })
-    const stringData = typeof data === 'string' ? data : JSON.stringify(data)
+    const stringData =
+      typeof resolvedPayload === 'string'
+        ? resolvedPayload
+        : JSON.stringify(resolvedPayload)
+    const resolvedTitle =
+      title ||
+      (typeof resolvedPayload === 'object' ? resolvedPayload?.config?.title : undefined) ||
+      existing?.title ||
+      'Bài Thi Trắc Nghiệm'
 
     if (existing) {
       if (!user.isAdmin && existing.authorId !== user.id) {
@@ -58,7 +72,7 @@ export async function POST(request: Request) {
       await prisma.quickQuiz.update({
         where: { id },
         data: {
-          title: title || existing.title || 'Bài Thi Trắc Nghiệm',
+          title: resolvedTitle,
           data: stringData,
         },
       })
@@ -84,7 +98,7 @@ export async function POST(request: Request) {
     await prisma.quickQuiz.create({
       data: {
         id,
-        title: title || 'Bài Thi Trắc Nghiệm',
+        title: resolvedTitle,
         data: stringData,
         authorId: user.id,
       },
@@ -316,6 +330,61 @@ export async function DELETE(request: Request) {
   } catch (error: any) {
     return NextResponse.json(
       { error: error?.message || 'Failed to delete quiz' },
+      { status: 500, headers: NO_STORE_HEADERS }
+    )
+  }
+}
+
+export async function PUT(request: Request) {
+  try {
+    const user = await getVerifiedAuthUser()
+    if (!user || user.isStudent) {
+      return NextResponse.json(
+        { error: 'Bạn cần đăng nhập tài khoản Giáo viên hoặc Admin để cập nhật trạng thái.' },
+        { status: 403, headers: NO_STORE_HEADERS }
+      )
+    }
+
+    const body = await request.json().catch(() => ({}))
+    const { id, isActive } = body || {}
+    if (!id || typeof isActive !== 'boolean') {
+      return NextResponse.json(
+        { error: 'Missing id or isActive' },
+        { status: 400, headers: NO_STORE_HEADERS }
+      )
+    }
+
+    const existing = await prisma.quickQuiz.findUnique({ where: { id } })
+    if (!existing) {
+      return NextResponse.json(
+        { error: 'Không tìm thấy bài thi' },
+        { status: 404, headers: NO_STORE_HEADERS }
+      )
+    }
+
+    if (!user.isAdmin && existing.authorId !== user.id) {
+      return NextResponse.json(
+        { error: 'Bạn không có quyền thay đổi trạng thái bài thi của người khác.' },
+        { status: 403, headers: NO_STORE_HEADERS }
+      )
+    }
+
+    let parsed: any = {}
+    try {
+      parsed = JSON.parse(existing.data)
+    } catch {}
+    parsed.config = { ...(parsed.config || {}), isActive }
+
+    await prisma.quickQuiz.update({
+      where: { id },
+      data: { data: JSON.stringify(parsed) },
+    })
+
+    return NextResponse.json({ success: true, id, isActive }, { headers: NO_STORE_HEADERS })
+  } catch (error: any) {
+    console.error('[quick-quiz PUT] error:', error)
+    return NextResponse.json(
+      { error: error?.message || 'Failed to update quiz status' },
       { status: 500, headers: NO_STORE_HEADERS }
     )
   }

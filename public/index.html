@@ -4256,9 +4256,12 @@ Bảng đáp án:
                const res = await fetch('/api/quick-quiz', {
                  method: 'POST',
                  headers: { 'Content-Type': 'application/json' },
-                 body: JSON.stringify(updatedQuiz)
+                 body: JSON.stringify({ id: updatedQuiz.id, title: updatedQuiz.title, data: updatedQuiz })
                });
-               if (!res.ok) throw new Error("Lỗi khi lưu cài đặt");
+               if (!res.ok) {
+                 const errData = await res.json().catch(() => ({}));
+                 throw new Error(errData.error || "Lỗi khi lưu cài đặt");
+               }
 
                const next = savedQuizzes.map(q => q.id === updatedQuiz.id ? updatedQuiz : q);
                setSavedQuizzes(next);
@@ -4820,7 +4823,7 @@ Bảng đáp án:
                 const res = await fetch('/api/quick-quiz', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(bankData)
+                    body: JSON.stringify({ id: bankData.id, title: bankData.title, data: bankData })
                 });
                 if (!res.ok) {
                     const err = await res.json().catch(() => ({}));
@@ -4919,17 +4922,21 @@ Bảng đáp án:
                 const res = await fetch('/api/quick-quiz', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(newQuizData)
+                    body: JSON.stringify({ id: newQuizId, title: finalTitle, data: newQuizData })
                 });
                 if (!res.ok) {
                     const err = await res.json().catch(() => ({}));
                     throw new Error(err.error || 'Lỗi khi tạo đề thi');
                 }
 
-                const cur = JSON.parse(localStorage.getItem('myQuizzes') || '[]');
-                const nextSaved = [newQuizData, ...cur.filter(q => q.id !== newQuizId)];
-                localStorage.setItem('myQuizzes', JSON.stringify(nextSaved));
-                setSavedQuizzes(nextSaved);
+                try {
+                    const cur = JSON.parse(localStorage.getItem('myQuizzes') || '[]');
+                    const nextSaved = [newQuizData, ...cur.filter(q => q.id !== newQuizId)];
+                    localStorage.setItem('myQuizzes', JSON.stringify(nextSaved));
+                    setSavedQuizzes(nextSaved);
+                } catch (storageErr) {
+                    setSavedQuizzes(prev => [newQuizData, ...prev.filter(q => q.id !== newQuizId)]);
+                }
 
                 const testUrl = `${window.location.origin}/?id=${newQuizId}`;
                 setGeneratedTestResult({
@@ -4969,14 +4976,21 @@ Bảng đáp án:
                 const res = await fetch('/api/quick-quiz', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(clonedBank)
+                    body: JSON.stringify({ id: clonedId, title: title, data: clonedBank })
                 });
-                if (!res.ok) throw new Error("Lỗi lưu bản sao");
+                if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    throw new Error(errData.error || "Lỗi lưu bản sao");
+                }
 
-                const cur = JSON.parse(localStorage.getItem('myQuizzes') || '[]');
-                const nextSaved = [clonedBank, ...cur];
-                localStorage.setItem('myQuizzes', JSON.stringify(nextSaved));
-                setSavedQuizzes(nextSaved);
+                try {
+                    const cur = JSON.parse(localStorage.getItem('myQuizzes') || '[]');
+                    const nextSaved = [clonedBank, ...cur];
+                    localStorage.setItem('myQuizzes', JSON.stringify(nextSaved));
+                    setSavedQuizzes(nextSaved);
+                } catch (storageErr) {
+                    setSavedQuizzes(prev => [clonedBank, ...prev]);
+                }
                 setShowBankCloneModal(null);
                 setCloneNewTitle('');
                 addToast(`📋 Đã nhân bản ngân hàng đề thành công thành "${title}"!`, "success");
@@ -5478,19 +5492,26 @@ Bảng đáp án:
                const res = await fetch('/api/quick-quiz', {
                    method: 'POST',
                    headers: { 'Content-Type': 'application/json' },
-                   body: JSON.stringify(quizData)
+                   body: JSON.stringify({ id: quizId, title: quizData.title, data: quizData })
                });
-               if (!res.ok) throw new Error("Save failed");
+               if (!res.ok) {
+                   const errData = await res.json().catch(() => ({}));
+                   throw new Error(errData.error || `Save failed (HTTP ${res.status})`);
+               }
                
                const finalUrl = `${window.location.origin}/?id=${quizId}`;
                setGeneratedLink(finalUrl);
                setQuizIdTracker(quizId);
                
-               const currentSaved = JSON.parse(localStorage.getItem('myQuizzes') || '[]');
-               const updatedSaved = currentSaved.filter(q => q.id !== quizId);
-               updatedSaved.unshift(quizData);
-               localStorage.setItem('myQuizzes', JSON.stringify(updatedSaved));
-               setSavedQuizzes(updatedSaved);
+               try {
+                   const currentSaved = JSON.parse(localStorage.getItem('myQuizzes') || '[]');
+                   const updatedSaved = currentSaved.filter(q => q.id !== quizId);
+                   updatedSaved.unshift(quizData);
+                   localStorage.setItem('myQuizzes', JSON.stringify(updatedSaved));
+                   setSavedQuizzes(updatedSaved);
+               } catch (storageErr) {
+                   setSavedQuizzes(prev => [quizData, ...prev.filter(q => q.id !== quizId)]);
+               }
                addToast("Đã lưu lên Vercel Postgres thành công!", 'success');
            } catch(e) {
                addToast("Lỗi kết nối Server: " + e.message, 'error');
