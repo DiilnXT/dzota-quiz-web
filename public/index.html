@@ -7397,79 +7397,84 @@ Bảng đáp án:
           <div className="min-h-screen bg-slate-50 p-6 flex justify-center animate-fade-in font-sans">
             <div className="w-full max-w-5xl space-y-6">
                 
-                <div className="glass-panel bg-white rounded-2xl p-4 sm:p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sticky top-4 z-20">
-                    <div className="flex items-center gap-3">
-                        <div className={`p-2.5 rounded-xl ${quizConfig.quizType === 'bank' ? 'bg-emerald-50 text-emerald-600' : 'bg-indigo-50 text-indigo-600'}`}>
-                            {quizConfig.quizType === 'bank' ? <Icons.Folder size={22} /> : <Icons.Edit3 size={22} />}
+                <header className="bg-white border border-slate-200/80 rounded-2xl px-4 py-3.5 sm:px-6 sm:py-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)] sticky top-3 z-20">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                            <button
+                                type="button"
+                                onClick={() => setAppMode('home')}
+                                className="w-9 h-9 rounded-xl bg-slate-100/80 hover:bg-slate-200/80 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                                title="Quay về Thư viện đề"
+                            >
+                                <Icons.Home size={17} />
+                            </button>
+                            <div className="min-w-0">
+                                <h2 className="text-[17px] sm:text-[19px] font-semibold text-slate-900 tracking-tight leading-snug truncate">
+                                    {quizConfig.quizType === 'bank' ? 'Soạn thảo Ngân hàng đề' : 'Soạn thảo Đề thi'}
+                                </h2>
+                                <p className="text-[12px] text-slate-500 leading-tight hidden sm:block">
+                                    Dán đề, tải file Word hoặc chuẩn hóa tự động
+                                </p>
+                            </div>
                         </div>
-                        <div>
-                            <h2 className="text-xl sm:text-2xl font-bold text-slate-800 leading-tight">
-                                {quizConfig.quizType === 'bank' ? 'Soạn Thảo Ngân Hàng' : 'Soạn Thảo Đề Thi'}
-                            </h2>
-                            <p className="text-xs text-slate-400 font-medium">Bộ công cụ tạo đề thi và xử lý tự động</p>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                            <button
+                                type="button"
+                                onClick={() => setShowDzotaModal(true)}
+                                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[10px] text-[13px] font-medium bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-slate-900 border border-slate-200/90 transition-all active:scale-[0.98] whitespace-nowrap cursor-pointer"
+                                title="Chuẩn hóa đề thi từ Markdown AI (ChatGPT, Gemini, Claude)"
+                            >
+                                <Icons.Wand2 size={15} className="text-slate-500" />
+                                <span>Chuẩn hóa</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => { handleCreateNew('standard'); addToast('Đã mở form tạo đề mới!', 'info'); }}
+                                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] text-[13px] font-semibold bg-[#0066CC] text-white hover:bg-[#0055B3] shadow-[0_1px_2px_rgba(0,102,204,0.25)] transition-all active:scale-[0.98] whitespace-nowrap cursor-pointer"
+                                title="Làm mới trình soạn thảo để tạo đề thi mới ngay"
+                            >
+                                <Icons.Plus size={15} />
+                                <span>Tạo đề mới</span>
+                            </button>
                         </div>
                     </div>
-                    
-                    {/* Navigation Buttons back to Dashboard and other tabs */}
-                    <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
-                        <button
-                            onClick={() => { handleCreateNew('standard'); addToast('Đã mở form tạo đề mới!', 'info'); }}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 border border-emerald-600 transition-all active:scale-95 whitespace-nowrap shadow-xs cursor-pointer"
-                            title="Làm mới trình soạn thảo để tạo đề thi mới ngay"
-                        >
-                            <Icons.Plus size={15}/>
-                            <span>Tạo đề mới</span>
-                        </button>
-                        <button 
-                            onClick={() => setShowDzotaModal(true)}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-violet-50 text-violet-700 hover:bg-violet-100 hover:text-violet-800 border border-violet-200 transition-all active:scale-95 whitespace-nowrap shadow-xs cursor-pointer"
-                            title="Chuẩn hóa đề thi từ Markdown AI (ChatGPT, Gemini, Claude)"
-                        >
-                            <Icons.Wand2 size={15}/> 
-                            <span>Chuẩn hóa Dzota</span>
-                        </button>
-                        <a 
-                            href="/notebook" 
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-50 to-indigo-50 text-indigo-700 hover:from-blue-100 hover:to-indigo-100 border border-indigo-100/80 transition-all active:scale-95 whitespace-nowrap shadow-xs"
-                            title="Mở NoteBook ND - Trợ lý AI tạo đề từ tài liệu"
-                        >
-                            <Icons.Sparkles size={15} className="text-indigo-600"/> 
-                            <span>NoteBook ND</span>
-                        </a>
-                        <a 
-                            href="/dashboard" 
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 hover:text-indigo-800 border border-indigo-100 transition-all active:scale-95 whitespace-nowrap shadow-xs"
+
+                    <nav className="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-1">
+                        <a
+                            href="/dashboard"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 transition-colors whitespace-nowrap"
                             title="Về bảng điều khiển Quản trị viên"
                         >
-                            <Icons.LayoutDashboard size={15}/> 
+                            <Icons.LayoutDashboard size={14} className="text-slate-400" />
                             <span>Dashboard</span>
                         </a>
-                        <a 
-                            href="/tests" 
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition-all active:scale-95 whitespace-nowrap shadow-xs"
+                        <a
+                            href="/tests"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 transition-colors whitespace-nowrap"
                             title="Xem tất cả đề thi & bảng thống kê"
                         >
-                            <Icons.List size={15}/> 
+                            <Icons.List size={14} className="text-slate-400" />
                             <span>Danh sách đề</span>
                         </a>
-                        <a 
-                            href="/creator?view=bank" 
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-all active:scale-95 whitespace-nowrap shadow-xs"
+                        <a
+                            href="/creator?view=bank"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 transition-colors whitespace-nowrap"
                             title="Mở Thư Viện Ngân Hàng Câu Hỏi & Đề Thi"
                         >
-                            <Icons.Folder size={15} className="text-emerald-600"/> 
-                            <span>Ngân Hàng Câu Hỏi</span>
+                            <Icons.Folder size={14} className="text-slate-400" />
+                            <span>Ngân hàng câu hỏi</span>
                         </a>
-                        <Button 
-                            variant="secondary" 
-                            onClick={() => setAppMode('home')} 
-                            icon={<Icons.Home size={15}/>} 
-                            className="text-xs sm:text-sm px-3.5 py-2 whitespace-nowrap"
+                        <a
+                            href="/notebook"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 transition-colors whitespace-nowrap"
+                            title="Mở NoteBook ND - Trợ lý AI tạo đề từ tài liệu"
                         >
-                            Thư viện
-                        </Button>
-                    </div>
-                </div>
+                            <Icons.Sparkles size={14} className="text-slate-400" />
+                            <span>NoteBook ND</span>
+                        </a>
+                    </nav>
+                </header>
 
                 <div className="glass-panel bg-white p-8 rounded-2xl shadow-sm">
                   <div className="mb-6">
