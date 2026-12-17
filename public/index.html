@@ -4210,6 +4210,11 @@ Bảng đáp án:
                quizType: 'standard'
              });
              setParsedQuestions([]); setGeneratedLink(''); setShowReview(false); setAppMode('editor');
+             try {
+               const ed = window.tinymce && window.tinymce.get('quiz-editor-area');
+               if (ed) ed.setContent('');
+             } catch (e) {}
+             try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
         };
 
         const handleOpenMatrixEditModal = (quiz) => {
@@ -7407,6 +7412,14 @@ Bảng đáp án:
                     
                     {/* Navigation Buttons back to Dashboard and other tabs */}
                     <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
+                        <button
+                            onClick={() => { handleCreateNew('standard'); addToast('Đã mở form tạo đề mới!', 'info'); }}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 border border-emerald-600 transition-all active:scale-95 whitespace-nowrap shadow-xs cursor-pointer"
+                            title="Làm mới trình soạn thảo để tạo đề thi mới ngay"
+                        >
+                            <Icons.Plus size={15}/>
+                            <span>Tạo đề mới</span>
+                        </button>
                         <button 
                             onClick={() => setShowDzotaModal(true)}
                             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-violet-50 text-violet-700 hover:bg-violet-100 hover:text-violet-800 border border-violet-200 transition-all active:scale-95 whitespace-nowrap shadow-xs cursor-pointer"
@@ -7685,12 +7698,18 @@ Bảng đáp án:
                        </div>
                        
                        {generatedLink && (
-                         <div className="w-full mt-4 p-4 bg-emerald-50 border border-emerald-200 rounded-xl animate-pop-in flex flex-col md:flex-row items-center justify-between gap-3">
-                            <div className="flex items-center gap-3 overflow-hidden w-full">
-                                <div className="bg-emerald-100 p-2 rounded-lg text-emerald-600 flex-shrink-0"><Icons.LinkIcon size={20}/></div>
-                                <div className="truncate text-sm font-medium text-emerald-800 flex-1">{generatedLink}</div>
+                         <div className="w-full mt-4 p-4 bg-emerald-50 border border-emerald-200 rounded-xl animate-pop-in flex flex-col gap-3">
+                            <div className="flex flex-col md:flex-row items-center justify-between gap-3 w-full">
+                               <div className="flex items-center gap-3 overflow-hidden w-full">
+                                   <div className="bg-emerald-100 p-2 rounded-lg text-emerald-600 flex-shrink-0"><Icons.LinkIcon size={20}/></div>
+                                   <div className="truncate text-sm font-medium text-emerald-800 flex-1">{generatedLink}</div>
+                               </div>
+                               <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full md:w-auto shrink-0">
+                                   <Button onClick={() => {navigator.clipboard.writeText(generatedLink); addToast('Đã copy link!', 'success');}} variant="success" className="flex-1 md:flex-none py-2 px-4 text-sm shadow-none">Copy</Button>
+                                   <Button onClick={() => window.open(generatedLink, '_blank')} variant="ghost" icon={<Icons.Eye size={15}/>} className="flex-1 md:flex-none py-2 px-4 text-sm bg-white border border-emerald-200 text-emerald-800 hover:bg-emerald-100/60">Mở đề</Button>
+                                   <Button onClick={() => { handleCreateNew('standard'); addToast('Đã sẵn sàng tạo đề thi mới!', 'info'); }} variant="primary" icon={<Icons.Plus size={16}/>} className="flex-1 md:flex-none py-2 px-5 text-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">Tạo đề mới</Button>
+                               </div>
                             </div>
-                            <Button onClick={() => {navigator.clipboard.writeText(generatedLink); addToast('Đã copy link!', 'success');}} variant="success" className="w-full md:w-auto py-2 px-6 text-sm shadow-none">Copy</Button>
                          </div>
                        )}
                     </div>
