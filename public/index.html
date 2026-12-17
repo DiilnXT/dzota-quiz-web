@@ -8427,7 +8427,7 @@ Bảng đáp án:
                       let optionClass = 'focus-medical-option';
                       let letterClass = 'focus-medical-letter';
 
-                      if (isPractice && status === 'correct' && (isUserPick || isRightOpt)) {
+                      if (isPractice && ((status === 'correct' && (isUserPick || isRightOpt)) || (status === 'incorrect' && isRightOpt))) {
                         optionClass += ' focus-medical-option-correct';
                         letterClass += ' focus-medical-letter-correct';
                       } else if (isPractice && status === 'incorrect' && isUserPick) {
@@ -8444,7 +8444,7 @@ Bảng đáp án:
                           <span className="font-times text-[15px] sm:text-[16px] text-[#17324D] leading-snug font-normal flex-1">
                             <MathText text={q.options[optKey]} />
                           </span>
-                          {isPractice && status === 'correct' && (isUserPick || isRightOpt) && (
+                          {isPractice && ((status === 'correct' && (isUserPick || isRightOpt)) || (status === 'incorrect' && isRightOpt)) && (
                             <div className="ml-auto text-[#087F8C] flex-shrink-0 pl-1.5"><Icons.CheckCircle size={20}/></div>
                           )}
                           {isPractice && status === 'incorrect' && isUserPick && (
@@ -8456,7 +8456,7 @@ Bảng đáp án:
                   </div>
 
                   {/* Practice Feedback Bar: Phản hồi đúng #E7F5EE & Nút Hỏi Giảng Viên AI (?) */}
-                  {isPractice && isSelected && (
+                  {isPractice && isSelected && (status === 'correct' || status === 'incorrect') && (
                     <div className="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 animate-fade-in">
                       <div className="text-xs font-semibold flex items-center gap-1.5">
                         {status === 'correct' ? (

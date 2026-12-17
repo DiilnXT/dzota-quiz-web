@@ -218,16 +218,34 @@ export async function evaluateQuizAccess(
  * Normalize a question object and assign a deterministic server key (`_sk`)
  * while stripping `correct`, `correctOption`, `answer`, and `explanation`.
  */
-function sanitizeQuestionItem(q: any, slotIndex: number, variantIndex: number) {
+function sanitizeQuestionItem(
+  q: any,
+  slotIndex: number,
+  variantIndex: number,
+  includeAnswers = false
+) {
   const {
-    correct: _c,
-    correctOption: _co,
-    answer: _a,
-    explanation: _e,
+    correct,
+    correctOption,
+    answer,
+    explanation,
     ...rest
   } = q || {}
 
   const serverKey = `s${slotIndex}_v${variantIndex}`
+  if (includeAnswers) {
+    const normalizedCorrect = String(correct || correctOption || answer || '')
+      .trim()
+      .toUpperCase()
+    return {
+      ...rest,
+      id: rest.id || serverKey,
+      _sk: serverKey,
+      ...(normalizedCorrect ? { correct: normalizedCorrect } : {}),
+      ...(explanation ? { explanation: String(explanation).trim() } : {}),
+    }
+  }
+
   return {
     ...rest,
     id: rest.id || serverKey,
@@ -262,6 +280,7 @@ export function buildSanitizedStudentQuiz(parsed: any, quizId: string, authorId:
     password: '', // NEVER send plaintext password to student browser
   }
 
+  const isPracticeMode = safeConfig.mode === 'practice'
   const rawQuestions: any[] = Array.isArray(parsed.questions) ? parsed.questions : []
   let indexedSlots = rawQuestions.map((slot, slotIdx) => {
     if (slot && Array.isArray(slot.variants)) {
@@ -269,14 +288,14 @@ export function buildSanitizedStudentQuiz(parsed: any, quizId: string, authorId:
         slotIdx,
         id: slot.id || `slot_${slotIdx}`,
         variants: slot.variants.map((v: any, vIdx: number) =>
-          sanitizeQuestionItem(v, slotIdx, vIdx)
+          sanitizeQuestionItem(v, slotIdx, vIdx, isPracticeMode)
         ),
       }
     }
     return {
       slotIdx,
       id: `slot_${slot?.id || slotIdx}`,
-      variants: [sanitizeQuestionItem(slot, slotIdx, 0)],
+      variants: [sanitizeQuestionItem(slot, slotIdx, 0, isPracticeMode)],
     }
   })
 
