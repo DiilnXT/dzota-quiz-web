@@ -55,7 +55,8 @@ import {
   ChevronLeft,
   User as UserIcon,
   LayoutDashboard,
-  Upload
+  Upload,
+  Link2
 } from 'lucide-react'
 import TeacherChatTab from './TeacherChatTab'
 import StudentStudyTab from './StudentStudyTab'
@@ -63,6 +64,7 @@ import MistakeNotebookTab from './MistakeNotebookTab'
 import NoteBookNDTab from './NoteBookNDTab'
 import ModernAdminDashboard from './ModernAdminDashboard'
 import ModernStudentDashboard from './ModernStudentDashboard'
+import StudyBundleModal from './StudyBundleModal'
 
 interface TeacherQuiz {
   id: string
@@ -268,6 +270,7 @@ export default function DashboardClient({
 
   // Batch Quiz Selection State
   const [selectedQuizIds, setSelectedQuizIds] = useState<string[]>([])
+  const [showBundleModal, setShowBundleModal] = useState(false)
 
   // Quiz Access Control Modal State
   const [isAccessModalOpen, setIsAccessModalOpen] = useState(false)
@@ -1695,7 +1698,15 @@ export default function DashboardClient({
                   Thao tác hàng loạt trên các đề thi đã tick
                 </span>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => setShowBundleModal(true)}
+                  className="bg-teal-600 hover:bg-teal-500 text-white px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-sm"
+                >
+                  <Link2 size={15} />
+                  <span>Gộp link ôn ({selectedQuizIds.length} đề)</span>
+                </button>
                 <button
                   onClick={() => {
                     const targets = quizzes.filter(q => selectedQuizIds.includes(q.id))
@@ -1753,6 +1764,17 @@ export default function DashboardClient({
                   <option value="active">Đang mở</option>
                   <option value="inactive">Đã khóa</option>
                 </select>
+
+                {/* Gộp link ôn tập */}
+                <button
+                  type="button"
+                  onClick={() => setShowBundleModal(true)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0066CC] hover:bg-[#0055B3] text-white shadow-xs active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+                  title="Đóng gói nhiều đề thành 1 link ôn tập chung"
+                >
+                  <Link2 size={14} />
+                  <span>Gộp link ôn</span>
+                </button>
               </div>
             </div>
 
@@ -3869,6 +3891,18 @@ export default function DashboardClient({
             </div>
           </div>
         </div>
+      )}
+
+      {/* Modal Gộp Link Ôn Tập */}
+      {!isStudent && (
+        <StudyBundleModal
+          isOpen={showBundleModal}
+          onClose={() => setShowBundleModal(false)}
+          quizzes={quizzes}
+          initialSelectedIds={selectedQuizIds}
+          initialCategory={selectedCategory}
+          onToast={(msg, type) => showToast(msg, type || 'info')}
+        />
       )}
     </div>
   )

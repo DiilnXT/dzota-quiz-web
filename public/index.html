@@ -3456,7 +3456,7 @@ Bảng đáp án:
                             }
                         });
 
-                        const merged = Array.from(map.values()).filter(item => item && item.id && !String(item.id).startsWith('dynex_'));
+                        const merged = Array.from(map.values()).filter(item => item && item.id && !String(item.id).startsWith('dynex_') && !String(item.id).startsWith('bundle_'));
                         setSavedQuizzes(merged);
                         try { localStorage.setItem('myQuizzes', JSON.stringify(merged)); } catch (e) {}
                     }

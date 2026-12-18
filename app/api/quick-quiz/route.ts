@@ -153,7 +153,7 @@ export async function GET(request: Request) {
       })
 
       const formatted = quizzes
-        .filter((q) => !String(q.id).startsWith('dynex_'))
+        .filter((q) => !String(q.id).startsWith('dynex_') && !String(q.id).startsWith('bundle_'))
         .map((q) => {
           let parsed: any = {}
           try {
