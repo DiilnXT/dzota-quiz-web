@@ -93,13 +93,41 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!data) {
     return {
       title: 'Không tìm thấy bộ đề · Dzota',
+      openGraph: {
+        title: 'Không tìm thấy bộ đề · Dzota',
+        siteName: 'Dzota',
+      },
     }
   }
+  const fullTitle = `${data.title} (${data.quizCount} đề · ${data.totalQuestions} câu)`
+  const desc =
+    data.description ||
+    `Tổng hợp ${data.quizCount} đề trắc nghiệm (${data.totalQuestions} câu hỏi) trên Dzota.`
+
   return {
-    title: `${data.title} (${data.quizCount} đề · ${data.totalQuestions} câu) · Dzota`,
-    description:
-      data.description ||
-      `Tổng hợp ${data.quizCount} đề trắc nghiệm (${data.totalQuestions} câu hỏi) trên Dzota.`,
+    title: `${fullTitle} · Dzota`,
+    description: desc,
+    openGraph: {
+      title: fullTitle,
+      description: desc,
+      type: 'website',
+      siteName: 'Dzota',
+      url: `https://dzota.vercel.app/bo-de/${data.id}`,
+      images: [
+        {
+          url: 'https://dzota.vercel.app/logo-dzota.png',
+          width: 512,
+          height: 512,
+          alt: data.title,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary',
+      title: fullTitle,
+      description: desc,
+      images: ['https://dzota.vercel.app/logo-dzota.png'],
+    },
   }
 }
 

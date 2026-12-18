@@ -313,7 +313,7 @@ export default function StudyBundleModal({
                 className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
                   activeView === 'create'
                     ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
-                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
                 }`}
               >
                 {editingId ? 'Sửa link gộp' : 'Tạo link mới'}
@@ -327,7 +327,7 @@ export default function StudyBundleModal({
                 className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
                   activeView === 'list'
                     ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
-                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
                 }`}
               >
                 Đã gộp ({bundles.length})
@@ -336,7 +336,7 @@ export default function StudyBundleModal({
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               aria-label="Đóng"
             >
               <X size={18} />
@@ -379,7 +379,7 @@ export default function StudyBundleModal({
                   <button
                     type="button"
                     onClick={resetForNew}
-                    className="h-9 px-3 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[12.5px] font-semibold inline-flex items-center gap-1 hover:bg-slate-50 cursor-pointer"
+                    className="h-9 px-3 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[12.5px] font-semibold inline-flex items-center gap-1 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
                   >
                     <Plus size={14} />
                     <span>Gộp bộ khác</span>
@@ -564,7 +564,7 @@ export default function StudyBundleModal({
                               type="button"
                               onClick={() => movePicked(idx, -1)}
                               disabled={idx === 0}
-                              className="p-1 rounded text-slate-400 hover:text-slate-700 disabled:opacity-30 cursor-pointer"
+                              className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-white disabled:opacity-30 cursor-pointer"
                               title="Đưa lên"
                             >
                               <ArrowUp size={13} />
@@ -573,7 +573,7 @@ export default function StudyBundleModal({
                               type="button"
                               onClick={() => movePicked(idx, 1)}
                               disabled={idx === pickedIds.length - 1}
-                              className="p-1 rounded text-slate-400 hover:text-slate-700 disabled:opacity-30 cursor-pointer"
+                              className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-white disabled:opacity-30 cursor-pointer"
                               title="Đưa xuống"
                             >
                               <ArrowDown size={13} />
@@ -659,7 +659,7 @@ export default function StudyBundleModal({
                           href={b.url}
                           target="_blank"
                           rel="noreferrer"
-                          className="h-8 px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[12px] font-semibold inline-flex items-center gap-1 hover:bg-slate-100"
+                          className="h-8 px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[12px] font-semibold inline-flex items-center gap-1 hover:bg-slate-100 dark:hover:bg-slate-700"
                         >
                           <ExternalLink size={13} />
                           <span>Mở</span>
@@ -667,7 +667,7 @@ export default function StudyBundleModal({
                         <button
                           type="button"
                           onClick={() => handleEditBundle(b)}
-                          className="h-8 px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[12px] font-semibold inline-flex items-center gap-1 hover:bg-slate-100 cursor-pointer"
+                          className="h-8 px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[12px] font-semibold inline-flex items-center gap-1 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
                         >
                           <Edit2 size={13} />
                           <span>Sửa</span>
@@ -699,7 +699,7 @@ export default function StudyBundleModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="h-9 px-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[13px] font-semibold hover:bg-slate-100 cursor-pointer"
+                className="h-9 px-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[13px] font-semibold hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
               >
                 Đóng
               </button>
